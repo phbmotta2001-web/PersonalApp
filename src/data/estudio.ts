@@ -757,7 +757,7 @@ export async function importarAlunos(estudioId: string, texto: string): Promise<
 
 /** Decisão 127: pausa do aluno do estúdio (viagem…): as aulas do período viram falta avisada com reposição. */
 export async function criarPausaDoAluno(estudioAlunoId: string, de: string, ate: string): Promise<Resposta> {
-  if (!/^d{4}-d{2}-d{2}$/.test(de ?? "") || !/^d{4}-d{2}-d{2}$/.test(ate ?? "")) return { ok: false, erro: "Escolha as duas datas." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(de ?? "") || !/^\d{4}-\d{2}-\d{2}$/.test(ate ?? "")) return { ok: false, erro: "Escolha as duas datas." };
   if (ate < de) return { ok: false, erro: "A volta precisa ser depois do início." };
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("criar_pausa_estudio", { p_aluno: estudioAlunoId, p_de: de, p_ate: ate });
@@ -768,6 +768,21 @@ export async function encerrarPausaDoAluno(pausaId: string): Promise<Resposta> {
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("encerrar_pausa_estudio", { p_pausa: pausaId });
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível encerrar a pausa.") } : { ok: true };
+}
+
+/** Decisão 127: alunos com reposição da modalidade desta aula (a equipe escolhe quem repõe aqui). */
+export type AlunoParaReposicao = { id: string; nome: string; reposicoes: number; meu: boolean };
+
+export async function alunosParaReposicao(aulaId: string): Promise<AlunoParaReposicao[]> {
+  const supabase = await criarClienteSupabase();
+  const { data } = await supabase.rpc("alunos_para_reposicao", { p_aula: aulaId });
+  return ((data ?? []) as AlunoParaReposicao[]).map((a) => ({ id: a.id, nome: a.nome, reposicoes: Number(a.reposicoes), meu: !!a.meu }));
+}
+
+export async function marcarReposicaoPelaEquipe(aulaId: string, alunoId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("marcar_reposicao_pela_equipe", { p_aula: aulaId, p_aluno: alunoId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível marcar a reposição.") } : { ok: true };
 }
 
 export async function salvarTurmasDoAluno(alunoId: string, turmas: string[]): Promise<Resposta> {

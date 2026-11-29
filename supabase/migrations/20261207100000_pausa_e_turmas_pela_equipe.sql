@@ -5,6 +5,8 @@
 -- se ele tivesse avisado a falta no prazo. Aulas criadas depois (a grade vai sendo gerada) entram
 -- sozinhas. Encerrar a pausa antes desfaz as faltas e reposições das aulas que ainda não começaram.
 --
+-- Reposição pela equipe: na agenda do estúdio, toca a aula e escolhe o aluno (com quantas reposições tem).
+--
 -- Turmas do aluno: além da coordenação, o professor também troca (na ficha); a coordenação é avisada.
 
 begin;
@@ -195,6 +197,98 @@ begin
               '/estudio/' || a.estudio_id || '?aba=alunos', p_chave => 'turmas-equipe:' || a.id || ':' || now())
        from public.estudio_membros m
       where m.estudio_id = a.estudio_id and m.papel = 'coordenacao' and m.personal_id <> auth.uid();
+  end if;
+end
+$$;
+
+-- Reposição marcada pela equipe (decisão 127): na agenda do estúdio, toca a aula e escolhe o aluno.
+-- A lista traz os alunos ativos com reposição da modalidade válida no dia (e quantas cada um tem);
+-- "meu" = aluno de uma turma do professor que está marcando.
+create or replace function public.alunos_para_reposicao(p_aula uuid)
+returns table (id uuid, nome text, reposicoes integer, meu boolean)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  a public.aulas_turma;
+  t public.turmas;
+begin
+  select * into a from public.aulas_turma x where x.id = p_aula;
+  if not found or public.papel_no_estudio(a.estudio_id) is null then
+    raise exception 'Aula não encontrada.';
+  end if;
+  select * into t from public.turmas x where x.id = a.turma_id;
+  return query
+  select al.id, al.nome, count(*)::integer,
+         exists (select 1 from public.turma_alunos ta join public.turmas tt on tt.id = ta.turma_id
+                  where ta.estudio_aluno_id = al.id and tt.professor_id = auth.uid())
+    from public.estudio_alunos al
+    join public.estudio_reposicoes r on r.estudio_aluno_id = al.id and r.usada_aula_id is null
+     and r.valido_ate >= (a.inicio at time zone 'America/Sao_Paulo')::date
+     and lower(btrim(r.modalidade)) = lower(btrim(t.modalidade))
+   where al.estudio_id = a.estudio_id and al.situacao = 'ativo'
+     and not exists (select 1 from public.turma_alunos ta where ta.turma_id = t.id and ta.estudio_aluno_id = al.id)
+     and not exists (select 1 from public.presencas p where p.aula_turma_id = a.id and p.estudio_aluno_id = al.id)
+   group by al.id, al.nome
+   order by al.nome;
+end
+$$;
+
+create or replace function public.marcar_reposicao_pela_equipe(p_aula uuid, p_aluno uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  a      public.aulas_turma;
+  t      public.turmas;
+  al     public.estudio_alunos;
+  v_rep  uuid;
+begin
+  select * into a from public.aulas_turma where id = p_aula for update;
+  if not found or public.papel_no_estudio(a.estudio_id) is null then
+    raise exception 'Aula não encontrada.';
+  end if;
+  select * into t from public.turmas where id = a.turma_id;
+  select * into al from public.estudio_alunos where id = p_aluno and estudio_id = a.estudio_id and situacao = 'ativo';
+  if not found then
+    raise exception 'Aluno não encontrado.';
+  end if;
+  if t.tipo <> 'turma' or a.situacao = 'cancelada' then
+    raise exception 'Esta aula não recebe alunos.';
+  end if;
+  if a.fim <= now() then
+    raise exception 'Esta aula já terminou.';
+  end if;
+  if exists (select 1 from public.turma_alunos where turma_id = t.id and estudio_aluno_id = al.id) then
+    raise exception 'Esta já é a turma do aluno.';
+  end if;
+  if exists (select 1 from public.presencas where aula_turma_id = a.id and estudio_aluno_id = al.id) then
+    raise exception 'O aluno já está nesta aula.';
+  end if;
+  if public.ocupacao_aula_turma(a.id) >= t.vagas then
+    raise exception 'Esta aula está lotada.';
+  end if;
+  select r.id into v_rep from public.estudio_reposicoes r
+   where r.estudio_aluno_id = al.id and r.usada_aula_id is null
+     and r.valido_ate >= (a.inicio at time zone 'America/Sao_Paulo')::date
+     and lower(btrim(r.modalidade)) = lower(btrim(t.modalidade))
+   order by r.valido_ate
+   limit 1
+   for update;
+  if v_rep is null then
+    raise exception 'O aluno não tem reposição de % para usar.', t.modalidade;
+  end if;
+  insert into public.presencas (aula_turma_id, estudio_aluno_id, situacao, origem)
+  values (a.id, al.id, 'presente', 'reposicao');
+  update public.estudio_reposicoes set usada_aula_id = a.id where id = v_rep;
+  if a.professor_id is not null and a.professor_id <> auth.uid() then
+    perform public.notificar(a.professor_id, 'reposicao_aluno_estudio', 'Aluno em reposição',
+      split_part(btrim(al.nome), ' ', 1) || ' vai repor na sua turma de ' || public.texto_aula_turma(a.id) || '.',
+      '/agenda/turma/' || a.id, now(), null, null, null, null, null, true);
   end if;
 end
 $$;

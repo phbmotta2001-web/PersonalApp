@@ -48,7 +48,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/aluno/[codigo]
       <header className="flex flex-col gap-1">
         <p className="text-[15px] font-bold text-estudio">P-Bell Estúdio</p>
         <h1 className="text-[24px] leading-tight font-extrabold">
-          {convite.aluno}, o {convite.estudio} convidou você para o app
+          {convite.aluno}, {convite.estudio} convidou você para o app
         </h1>
       </header>
       <p className="text-ink-2">
@@ -87,6 +87,9 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/aluno/[codigo]
           </section>
           <section className="flex flex-col gap-1">
             <h2 className="px-[18px] text-[17px] font-semibold">Ou crie sua conta</h2>
+            <p className="px-[18px] text-[13.5px] text-ink-2">
+              É um caminho só: crie a conta, toque no link do e-mail de confirmação e complete seu perfil. O último botão já coloca você no estúdio.
+            </p>
             <p className="px-[18px] text-[13px] text-ink-3">Só maiores de 18 anos.</p>
             <div className="-mx-[18px]">
               <FormCadastro voltar={aqui} termos={TERMOS_PUBLICADOS} />

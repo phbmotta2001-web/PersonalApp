@@ -41,6 +41,8 @@ import {
   ESTILO_CAIXA,
 } from "../Formulario";
 import { Icone } from "../Icone";
+import { EntrarNoEstudioPeloPerfil } from "./EntrarNoEstudioPeloPerfil";
+import { conviteDoEstudio } from "@/lib/convite-estudio";
 
 // Peso e altura são digitados como texto ("68,5") e viram número na hora de conferir/salvar.
 interface SaudeDigitada {
@@ -92,6 +94,7 @@ const dataBr = (iso: string) => iso.split("-").reverse().join("/");
  * "Voltar ao convite" assim que o perfil fica completo.
  */
 export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?: string }) {
+  const estudioDoConvite = conviteDoEstudio(voltar);
   const [perfil, setPerfil] = useState(() => editavel(conta));
   const [perfilSalvo, setPerfilSalvo] = useState(() => editavel(conta));
   const [saude, setSaude] = useState(() => paraDigitada(conta.saude));
@@ -467,7 +470,9 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
       </div>
 
       <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-line bg-surface px-[18px] pt-3 pb-3.5">
-        {voltar && completo && !mudouAlgo ? (
+        {voltar && completo && !mudouAlgo && estudioDoConvite ? (
+          <EntrarNoEstudioPeloPerfil voltar={voltar} codigo={estudioDoConvite.codigo} geral={estudioDoConvite.geral} />
+        ) : voltar && completo && !mudouAlgo ? (
           <Link href={voltar} className={ESTILO_BOTAO_PRINCIPAL}>
             Perfil completo: voltar ao convite
           </Link>

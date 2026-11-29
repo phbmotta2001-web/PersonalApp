@@ -165,8 +165,8 @@ export function SemanaDoEstudio({
           {legenda}
           <p className="mt-3 text-[12.5px] text-ink-3">
             {base
-              ? "Toque numa aula para ver os alunos e fazer a chamada."
-              : "Toque num dia para ver por professor; para criar ou mudar aulas, use “Editar” embaixo da agenda."}
+              ? "Toque numa aula para ver os alunos, fazer a chamada ou marcar uma reposição."
+              : "Toque numa aula para marcar uma reposição; num dia, para ver por professor. Para criar ou mudar aulas, use “Editar” embaixo da agenda."}
           </p>
         </div>
 

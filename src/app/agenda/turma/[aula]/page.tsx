@@ -6,6 +6,7 @@ import { AlunosAntesDaAula } from "@/components/estudio/AlunosAntesDaAula";
 import { ChamadaDaTurma } from "@/components/estudio/ChamadaDaTurma";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { AlterarAulaDoEstudio } from "@/components/estudio/AlterarAulaDoEstudio";
+import { ReposicaoNaAula } from "@/components/estudio/ReposicaoNaAula";
 import { lerAulaParaChamada, lerEstudio } from "@/data/estudio";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { emBrasilia } from "@/lib/expediente";
@@ -51,6 +52,10 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
         </span>
         {aula.chamadaEm && !aula.turno && <span className="mt-1 text-[13px] font-bold">Chamada feita</span>}
       </section>
+      {/* Decisão 127: tocou a aula na agenda → marca a reposição de um aluno aqui. */}
+      {!aula.turno && !aula.cancelada && Date.parse(aula.fim) > new Date().getTime() && (
+        <ReposicaoNaAula aulaId={aula.id} livres={aula.vagas - aula.alunos.filter((a) => a.situacao !== "falta_avisada").length} />
+      )}
       {coordena && estudio && (
         <AlterarAulaDoEstudio
           aula={{
