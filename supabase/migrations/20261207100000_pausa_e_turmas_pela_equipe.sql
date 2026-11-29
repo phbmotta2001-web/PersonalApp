@@ -299,5 +299,9 @@ revoke all on function public.criar_pausa_estudio(uuid, date, date)       from p
 revoke all on function public.encerrar_pausa_estudio(uuid)                from public, anon;
 grant execute on function public.criar_pausa_estudio(uuid, date, date)    to authenticated;
 grant execute on function public.encerrar_pausa_estudio(uuid)             to authenticated;
+revoke all on function public.alunos_para_reposicao(uuid)                 from public, anon;
+revoke all on function public.marcar_reposicao_pela_equipe(uuid, uuid)    from public, anon;
+grant execute on function public.alunos_para_reposicao(uuid)              to authenticated;
+grant execute on function public.marcar_reposicao_pela_equipe(uuid, uuid) to authenticated;
 
 commit;
