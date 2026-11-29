@@ -755,6 +755,21 @@ export async function importarAlunos(estudioId: string, texto: string): Promise<
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível cadastrar a lista.") } : { ok: true, criados: data as number, linhas: linhas.length };
 }
 
+/** Decisão 127: pausa do aluno do estúdio (viagem…): as aulas do período viram falta avisada com reposição. */
+export async function criarPausaDoAluno(estudioAlunoId: string, de: string, ate: string): Promise<Resposta> {
+  if (!/^d{4}-d{2}-d{2}$/.test(de ?? "") || !/^d{4}-d{2}-d{2}$/.test(ate ?? "")) return { ok: false, erro: "Escolha as duas datas." };
+  if (ate < de) return { ok: false, erro: "A volta precisa ser depois do início." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("criar_pausa_estudio", { p_aluno: estudioAlunoId, p_de: de, p_ate: ate });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar a pausa.") } : { ok: true };
+}
+
+export async function encerrarPausaDoAluno(pausaId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("encerrar_pausa_estudio", { p_pausa: pausaId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível encerrar a pausa.") } : { ok: true };
+}
+
 export async function salvarTurmasDoAluno(alunoId: string, turmas: string[]): Promise<Resposta> {
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("salvar_turmas_do_aluno", { p_aluno: alunoId, p_turmas: turmas });
@@ -1052,15 +1067,46 @@ export interface FichaDoAlunoEstudio {
   treino: Record<number, string>;
   /** Reposições para usar (decisão 100), da que vence primeiro. */
   reposicoes: { modalidade: string; validoAte: string }[];
+  /** Decisão 127: turmas do aluno, as turmas do estúdio (para trocar) e as pausas de agora em diante. */
+  minhasTurmas: string[];
+  turmasDoEstudio: { id: string; dia: number; inicioMin: number; modalidade: string; livres: number }[];
+  pausas: { id: string; de: string; ate: string }[];
 }
 
 /** Limitações, objetivo e treino de cada dia (coordenação e professores do estúdio). */
 export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok: true; ficha: FichaDoAlunoEstudio } | { ok: false; erro: string }> {
   const supabase = await criarClienteSupabase();
-  const [{ data, error }, { data: reps }] = await Promise.all([
+  const [{ data, error }, { data: reps }, { data: al }, { data: pausas }] = await Promise.all([
     supabase.rpc("ficha_aluno_estudio", { p_estudio_aluno: estudioAlunoId }),
     supabase.rpc("reposicoes_do_aluno_estudio", { p_estudio_aluno: estudioAlunoId }),
+    supabase.from("estudio_alunos").select("estudio_id").eq("id", estudioAlunoId).maybeSingle(),
+    supabase
+      .from("estudio_pausas")
+      .select("id, de, ate")
+      .eq("estudio_aluno_id", estudioAlunoId)
+      .gte("ate", new Date(new Date().getTime() - 3 * 3600_000).toISOString().slice(0, 10))
+      .order("de"),
   ]);
+  // Decisão 127: as turmas do estúdio e as vagas, para trocar os horários do aluno na ficha.
+  const [{ data: turmas }, { data: matriculas }] = al?.estudio_id
+    ? await Promise.all([
+        supabase
+          .from("turmas")
+          .select("id, modalidade, dia_semana, inicio_min, vagas")
+          .eq("estudio_id", al.estudio_id)
+          .eq("tipo", "turma")
+          .eq("ativa", true)
+          .is("avulsa", null)
+          .order("dia_semana")
+          .order("inicio_min"),
+        supabase.from("turma_alunos").select("turma_id, estudio_aluno_id, estudio_alunos!inner(situacao)").eq("estudio_alunos.situacao", "ativo"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const ocupadas = new Map<string, number>();
+  for (const m of (matriculas ?? []) as { turma_id: string }[]) ocupadas.set(m.turma_id, (ocupadas.get(m.turma_id) ?? 0) + 1);
+  const minhasTurmas = ((matriculas ?? []) as { turma_id: string; estudio_aluno_id: string }[])
+    .filter((m) => m.estudio_aluno_id === estudioAlunoId)
+    .map((m) => m.turma_id);
   if (error || !data) return { ok: false, erro: doBanco(error?.message, "Não foi possível abrir a ficha (falta atualizar o banco: migração 42).") };
   const f = data as {
     com_app: boolean;
@@ -1086,6 +1132,15 @@ export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok:
       dias: (f.dias ?? []).map(Number),
       treino: Object.fromEntries((f.treino ?? []).map((t) => [t.dia, t.texto])),
       reposicoes: ((reps ?? []) as { modalidade: string; valido_ate: string }[]).map((r) => ({ modalidade: r.modalidade, validoAte: r.valido_ate })),
+      minhasTurmas,
+      turmasDoEstudio: ((turmas ?? []) as { id: string; modalidade: string; dia_semana: number; inicio_min: number; vagas: number }[]).map((t) => ({
+        id: t.id,
+        dia: t.dia_semana,
+        inicioMin: t.inicio_min,
+        modalidade: t.modalidade,
+        livres: t.vagas - (ocupadas.get(t.id) ?? 0),
+      })),
+      pausas: ((pausas ?? []) as { id: string; de: string; ate: string }[]).map((p) => ({ id: p.id, de: p.de, ate: p.ate })),
     },
   };
 }

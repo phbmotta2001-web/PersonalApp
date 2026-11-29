@@ -480,7 +480,6 @@ function Alunos({
                   <div className="flex flex-col gap-2.5 rounded-[14px] bg-surface-2 p-3">
                     <FichaDoAlunoEstudio alunoId={a.id} />
                     {!a.comApp && <ConviteDoAlunoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} />}
-                    <TurmasDoAluno alunoId={a.id} turmas={estudio.turmas.filter((t) => t.tipo === "turma")} escolhidas={a.turmas} atualizar={atualizar} />
                     {estudio.config.tipo === "estudio" && <MensalidadeDoAluno estudio={estudio} aluno={a} />}
                     <RemoverAluno alunoId={a.id} nome={a.nome} comApp={a.comApp} atualizar={atualizar} />
                   </div>

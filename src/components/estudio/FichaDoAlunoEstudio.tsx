@@ -5,6 +5,7 @@ import { fichaDoAlunoEstudio, salvarAnotacoesDoAluno, salvarTreinoDoAluno, type 
 import { dataCurta } from "@/lib/expediente";
 import { EditorDeTreino } from "../EditorDeTreino";
 import { RespostasDoAluno } from "./RespostasDoAluno";
+import { HorariosDoAluno, PausaDoAluno } from "./HorariosEPausaDoAluno";
 import { Aviso } from "../Formulario";
 
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" } as const;
@@ -18,6 +19,7 @@ const TITULO = "text-[12.5px] font-extrabold tracking-[0.05em] text-ink-3 upperc
 export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
 
   useEffect(() => {
     let vivo = true;
@@ -29,7 +31,8 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
     return () => {
       vivo = false;
     };
-  }, [alunoId]);
+  }, [alunoId, versao]);
+  const recarregar = () => setVersao((v) => v + 1);
 
   if (erro) return <Aviso>{erro}</Aviso>;
   if (!ficha) return <p className="text-[14px] text-ink-3">Abrindo a ficha…</p>;
@@ -56,6 +59,9 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
           </>
         )}
       </div>
+      {/* Decisão 127: trocar os horários de vez e pausar o aluno. */}
+      <HorariosDoAluno alunoId={alunoId} ficha={ficha} recarregar={recarregar} />
+      <PausaDoAluno alunoId={alunoId} ficha={ficha} recarregar={recarregar} />
       <Caixa
         alunoId={alunoId}
         campo="limitacoes"
