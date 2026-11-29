@@ -52,13 +52,13 @@ export function MensalidadesNoEstudio({
               <span className="text-[17px] font-extrabold tabular-nums">{centavosParaReais(c.valorCentavos)}</span>
             </div>
             {c.avisou ? (
-              <p className="text-[13px] text-ink-3">Você avisou que pagou. A coordenação do {estudio} confere e confirma por aqui.</p>
+              <p className="text-[13px] text-ink-3">Você avisou que pagou. A coordenação de {estudio} confere e confirma por aqui.</p>
             ) : (
               <>
                 {c.pix ? (
                   <CopiarPix codigo={c.pix.codigo} qrSvg={c.pix.qrSvg} />
                 ) : (
-                  <p className="text-[13px] text-ink-3">Combine a forma de pagamento com a coordenação do {estudio}.</p>
+                  <p className="text-[13px] text-ink-3">Combine a forma de pagamento com a coordenação de {estudio}.</p>
                 )}
                 <button
                   type="button"

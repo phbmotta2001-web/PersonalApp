@@ -39,7 +39,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
   const aberta = new Date().getTime() >= abre;
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-10">
-      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio p-4 text-white">
+      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="text-[13px] opacity-85">{aula.estudioNome}</span>
         <span className="font-display text-[24px] leading-tight font-extrabold">
           {emBrasilia(aula.inicio).hora} · {aula.modalidade}

@@ -30,7 +30,7 @@ export function AceitarConviteDoAluno({ codigo, estudio, geral = false }: { codi
         }
         className={ESTILO_BOTAO_PRINCIPAL}
       >
-        {ocupado ? "Entrando…" : `Entrar no ${estudio}`}
+        {ocupado ? "Entrando…" : `Entrar em ${estudio}`}
       </button>
     </div>
   );

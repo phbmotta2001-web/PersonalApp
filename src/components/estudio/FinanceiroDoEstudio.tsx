@@ -773,7 +773,7 @@ function contasDoMes(estudio: EstudioCompleto, mes: string, hoje: string, dados:
 /** Mensagem para cobrar a mensalidade pelo WhatsApp, com o Pix do estúdio. */
 function mensagemDeCobranca(estudio: EstudioCompleto, nome: string, valor: number, vencimento: string, hoje: string) {
   const atrasada = vencimento < hoje;
-  const linhas = [`Oi, ${nome.split(" ")[0]}! ${atrasada ? "Passando para lembrar" : "Lembrete"} do ${estudio.nome}: a mensalidade de ${centavosParaReais(valor)} ${textoDoVencimento(vencimento, hoje)}.`];
+  const linhas = [`Oi, ${nome.split(" ")[0]}! ${atrasada ? "Passando para lembrar" : "Lembrete"} de ${estudio.nome}: a mensalidade de ${centavosParaReais(valor)} ${textoDoVencimento(vencimento, hoje)}.`];
   const pix = estudio.config.pix;
   if (pix?.chave) {
     try {
@@ -810,7 +810,7 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
   const mostrar = todos ? devendo : proximos;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio p-5 text-white" aria-label="Projeção do mês">
+    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Projeção do mês">
       <span className="text-[14px] font-semibold opacity-85">Projeção do mês</span>
       <p className="font-display leading-none font-extrabold">
         <span className="text-[34px] sm:text-[44px]">{centavosParaReais(arrecadado)}</span>
@@ -822,7 +822,7 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
       <p className="text-[18px] font-bold">{falta > 0 ? `Faltam ${centavosParaReais(falta)}` : total > 0 ? "Tudo recebido!" : "Nenhuma mensalidade neste mês."}</p>
 
       {devendo.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-[18px] bg-white p-3.5 text-ink">
+        <div className="flex flex-col gap-1 rounded-[18px] bg-surface p-3.5 text-ink">
           <h3 className="text-[15px] font-bold">Alunos que ainda não pagaram ({devendo.length})</h3>
           {mostrar.length === 0 && <p className="py-1 text-[14px] text-ink-3">Ninguém vence nos próximos 7 dias.</p>}
           <ul className="flex flex-col divide-y divide-line">
@@ -839,7 +839,7 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
                       href={linkWhatsapp(aluno.whatsapp ?? "", mensagemDeCobranca(estudio, aluno.nome, c.valor, c.vencimento, hoje))}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-estudio px-3 py-1 text-[13px] font-bold text-white"
+                      className="rounded-full bg-estudio dark:bg-estudio-fundo px-3 py-1 text-[13px] font-bold text-white"
                     >
                       Cobrar no WhatsApp
                     </a>

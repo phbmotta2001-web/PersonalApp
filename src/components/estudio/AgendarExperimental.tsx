@@ -114,7 +114,7 @@ export function AgendarExperimental({
             <a
               href={linkWhatsapp(
                 feito.whatsapp || null,
-                `Olá, ${feito.nome.split(" ")[0]}! Sua aula experimental no ${estudioNome} está marcada para ${feito.quando}. Faça seu cadastro no P-Bell por este link: ${feito.link}${feito.formularios ? " Antes da aula, responda no app o ParQ e a anamnese (leva poucos minutos)." : ""}`,
+                `Olá, ${feito.nome.split(" ")[0]}! Sua aula experimental em ${estudioNome} está marcada para ${feito.quando}. Faça seu cadastro no P-Bell por este link: ${feito.link}${feito.formularios ? " Antes da aula, responda no app o ParQ e a anamnese (leva poucos minutos)." : ""}`,
               )}
               target="_blank"
               rel="noreferrer"

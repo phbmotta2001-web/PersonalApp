@@ -59,7 +59,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
               </button>
               {p.whatsapp && (
                 <a
-                  href={linkWhatsapp(p.whatsapp, `Olá, ${p.aluno.split(" ")[0]}! Sobre seu pedido no ${p.estudio}: ${oQue(p).toLowerCase()}.`)}
+                  href={linkWhatsapp(p.whatsapp, `Olá, ${p.aluno.split(" ")[0]}! Sobre seu pedido em ${p.estudio}: ${oQue(p).toLowerCase()}.`)}
                   target="_blank"
                   rel="noreferrer"
                   className="grid min-h-[48px] w-full place-items-center rounded-[13px] border border-line bg-surface px-4 font-bold text-brand"

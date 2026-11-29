@@ -32,7 +32,7 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
       {lista.map((x) => {
         const b = emBrasilia(x.inicio);
         const primeiro = x.nome.split(" ")[0];
-        const mensagem = `Olá, ${primeiro}! Aqui é do ${x.estudio}. ${
+        const mensagem = `Olá, ${primeiro}! Aqui é ${x.estudio}. ${
           x.faltou ? "Sentimos sua falta na aula experimental. Quer marcar outro dia?" : "Como foi sua aula experimental? Quer garantir sua vaga na turma?"
         }`;
         return (

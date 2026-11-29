@@ -23,7 +23,7 @@ export function MeusAlunosNoEstudio({
   const semAcento = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const lista = (verTodos ? alunos : meus).filter((a) => !busca.trim() || semAcento(a.nome).includes(semAcento(busca.trim())));
   const chip = (ativo: boolean) =>
-    `rounded-full border px-3 py-1.5 text-[14px] font-semibold ${ativo ? "border-estudio bg-estudio text-white" : "border-line bg-surface text-ink-2"}`;
+    `rounded-full border px-3 py-1.5 text-[14px] font-semibold ${ativo ? "border-estudio bg-estudio dark:bg-estudio-fundo text-white" : "border-line bg-surface text-ink-2"}`;
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Alunos do estúdio">
       <h2 className="text-[16px] font-semibold">Alunos do estúdio</h2>

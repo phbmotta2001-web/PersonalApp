@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { marcarPresenca, type AulaParaChamada } from "@/data/estudio";
 import { emBrasilia } from "@/lib/expediente";
 import { Aviso } from "../Formulario";
+import { FichaDoAlunoEstudio } from "./FichaDoAlunoEstudio";
 
 type Marca = "presente" | "falta";
 
@@ -17,6 +18,8 @@ export function AulaEmAndamento({ aula }: { aula: AulaParaChamada }) {
     Object.fromEntries(aula.alunos.map((a) => [a.id, a.situacao === "presente" || a.situacao === "falta" ? a.situacao : undefined])),
   );
   const [erro, setErro] = useState<string | null>(null);
+  // Decisão 127: toque no nome abre a ficha do aluno ali mesmo.
+  const [aberto, setAberto] = useState<string | null>(null);
   const [, iniciar] = useTransition();
 
   const marcar = (alunoId: string, situacao: Marca) => {
@@ -34,7 +37,7 @@ export function AulaEmAndamento({ aula }: { aula: AulaParaChamada }) {
 
   const presentes = Object.values(marcas).filter((m) => m === "presente").length;
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio p-5 text-white" aria-label="Aula em andamento">
+    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Aula em andamento">
       <div className="flex items-center gap-2">
         <span className="size-2.5 animate-pulse rounded-full bg-lime" aria-hidden="true" />
         <span className="text-[15px] font-extrabold tracking-[0.06em] uppercase">Aula em andamento</span>
@@ -47,15 +50,24 @@ export function AulaEmAndamento({ aula }: { aula: AulaParaChamada }) {
       </p>
 
       {aula.alunos.length === 0 ? (
-        <p className="rounded-[18px] bg-white p-3.5 text-ink-2">Nenhum aluno nesta turma.</p>
+        <p className="rounded-[18px] bg-surface p-3.5 text-ink-2">Nenhum aluno nesta turma.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[18px] bg-white px-3.5 text-ink">
+        <ul className="flex flex-col divide-y divide-line rounded-[18px] bg-surface px-3.5 text-ink">
           {aula.alunos.map((a) => {
             const m = marcas[a.id];
             return (
-              <li key={a.id} className="flex items-center gap-2 py-2.5">
+              <li key={a.id} className="flex flex-col gap-2 py-2.5">
+                <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[16px] font-semibold ${m === "falta" ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}>{a.nome}</span>
+                  <button
+                    type="button"
+                    aria-expanded={aberto === a.id}
+                    onClick={() => setAberto(aberto === a.id ? null : a.id)}
+                    className={`flex max-w-full items-center gap-1 text-left text-[16px] font-semibold ${m === "falta" ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}
+                  >
+                    <span className="truncate">{a.nome}</span>
+                    <span className="shrink-0 text-[13px] text-ink-3" aria-hidden="true">{aberto === a.id ? "▴" : "▾"}</span>
+                  </button>
                   {a.situacao === "falta_avisada" && m === undefined && <span className="block text-[13px] font-semibold text-gold">Avisou que ia faltar</span>}
                   {a.reposicao && <span className="block text-[13px] font-semibold text-estudio">Reposição</span>}
                   {a.experimental && <span className="block text-[13px] font-semibold text-info">Aula experimental</span>}
@@ -88,13 +100,19 @@ export function AulaEmAndamento({ aula }: { aula: AulaParaChamada }) {
                 >
                   <span aria-hidden="true">✕</span> Falta
                 </button>
+                </div>
+                {aberto === a.id && (
+                  <div className="rounded-[14px] border-2 border-estudio bg-surface-2 p-3">
+                    <FichaDoAlunoEstudio alunoId={a.id} />
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
       )}
       {erro && (
-        <div className="rounded-[14px] bg-white p-2">
+        <div className="rounded-[14px] bg-surface p-2">
           <Aviso tipo="erro">{erro}</Aviso>
         </div>
       )}

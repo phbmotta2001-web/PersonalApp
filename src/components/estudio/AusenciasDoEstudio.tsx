@@ -279,7 +279,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
 
   const mensagem = (para?: string) =>
     [
-      `${para ? `Olá, ${para.split(" ")[0]}! ` : ""}Reposição no ${estudioNome}: ${primeiro} ${resumo.tipo === "falta" ? "vai faltar" : "estará de férias"}.`,
+      `${para ? `Olá, ${para.split(" ")[0]}! ` : ""}Reposição em ${estudioNome}: ${primeiro} ${resumo.tipo === "falta" ? "vai faltar" : "estará de férias"}.`,
       `${aulas.length} ${aulas.length === 1 ? "aula" : "aulas"}:`,
       ...aulas.map((a) => `• ${quando(a.inicio)} · ${a.modalidade} · ${centavosParaReais(a.valor)}`),
       `Total: ${centavosParaReais(total)}.`,

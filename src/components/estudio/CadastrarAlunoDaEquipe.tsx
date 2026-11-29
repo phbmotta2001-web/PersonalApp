@@ -131,7 +131,7 @@ export function CadastrarAlunoDaEquipe({
                   aria-pressed={marcado}
                   onClick={() => alternarDia(d.valor)}
                   className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[14.5px] font-semibold ${
-                    marcado ? "border-estudio bg-estudio text-white" : "border-line bg-surface text-ink-2"
+                    marcado ? "border-estudio bg-estudio dark:bg-estudio-fundo text-white" : "border-line bg-surface text-ink-2"
                   }`}
                 >
                   {d.curto}

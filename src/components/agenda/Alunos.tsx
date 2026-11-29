@@ -249,7 +249,7 @@ export function Alunos({
           doEstudioVisiveis.length === 0 ? (
             <p className="text-[15px] text-ink-3">{busca.trim() ? "Nenhum aluno com esse nome." : "Nenhum aluno nas suas turmas ainda."}</p>
           ) : (
-            <ul className="larga-grade larga-estudio divide-y divide-line rounded-[20px] border border-estudio/30 bg-estudio-soft/50 px-3.5" aria-label={`Alunos do ${doEstudio.estudio}`}>
+            <ul className="larga-grade larga-estudio divide-y divide-line rounded-[20px] border border-estudio/30 bg-estudio-soft/50 px-3.5" aria-label={`Alunos de ${doEstudio.estudio}`}>
               {doEstudioVisiveis.map((a) => (
                 <AlunoDoEstudioNaLista key={a.id} id={a.id} nome={a.nome} turmas={a.turmas.join(", ")} convite={a.comApp ? null : { whatsapp: a.whatsapp, estudio: doEstudio.estudio, jaUsa: a.jaUsaOApp }} />
               ))}

@@ -211,7 +211,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
   const [copiado, setCopiado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
-  const mensagem = (l: string) => `Oi! Entre na equipe do ${estudio.nome} no P-Bell para ver suas turmas e fazer a chamada: ${l}`;
+  const mensagem = (l: string) => `Oi! Entre na equipe de ${estudio.nome} no P-Bell para ver suas turmas e fazer a chamada: ${l}`;
 
   return (
     <section className="flex flex-col gap-3" aria-label="Professores">
@@ -307,7 +307,7 @@ const SITUACAO_PAGAMENTO: Record<PagamentoDoAluno["situacao"], { rotulo: string;
 function mensagemDeCobrancaDoEstudio(estudio: EstudioCompleto, aluno: AlunoDoEstudio, p: PagamentoDoAluno, hoje: string): string {
   const total = p.situacao === "devendo" ? p.devido : p.valor;
   const linhas = [
-    `Oi, ${aluno.nome.split(" ")[0]}! ${p.situacao === "devendo" ? "Passando para lembrar" : "Lembrete"} do ${estudio.nome}: a mensalidade de ${centavosParaReais(p.valor)} ${p.vencimento ? textoDoVencimento(p.vencimento, hoje) : "está em aberto"}.`,
+    `Oi, ${aluno.nome.split(" ")[0]}! ${p.situacao === "devendo" ? "Passando para lembrar" : "Lembrete"} de ${estudio.nome}: a mensalidade de ${centavosParaReais(p.valor)} ${p.vencimento ? textoDoVencimento(p.vencimento, hoje) : "está em aberto"}.`,
   ];
   if (p.situacao === "devendo" && p.devido > p.valor) linhas.push(`Com as anteriores, o total em aberto é ${centavosParaReais(p.devido)}.`);
   const pix = estudio.config.pix;

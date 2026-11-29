@@ -23,7 +23,7 @@ export function LinkDeAlunos({ estudioId, estudio }: { estudioId: string; estudi
       setLink(r.link);
     });
   const mensagem = (l: string) =>
-    `Olá! O ${estudio} usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Cadastre-se por este link: ${l}`;
+    `Olá! ${estudio} usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Cadastre-se por este link: ${l}`;
 
   if (!link)
     return (

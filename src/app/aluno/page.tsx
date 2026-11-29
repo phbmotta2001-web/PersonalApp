@@ -319,7 +319,7 @@ async function Conteudo() {
       {fila.length > 0 && <FilaDeEspera lista={fila} />}
 
       {estudios.map(({ e, proxima: p, reposicoes, mensalidade }) => (
-        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-1 rounded-[24px] bg-estudio p-5 text-white">
+        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white">
           <span className="text-[14px] opacity-85">{e.nome}</span>
           <span className="font-display text-[24px] leading-tight font-extrabold">
             {p ? `${p.modalidade} · ${quando(p.inicio)}` : "Nenhuma aula sua nos próximos dias"}
@@ -356,21 +356,21 @@ async function Conteudo() {
       ) : (
         <>
           {doEstudio ? (
-            <section className="flex flex-col gap-3 rounded-[24px] bg-estudio p-5 text-white" aria-label="Próxima aula">
+            <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Próxima aula">
               <div>
                 <p className="text-[14px] opacity-85">Sua próxima aula · {quando(doEstudio.aula.inicio)}</p>
                 <p className="font-display text-[30px] leading-tight font-extrabold">
                   {textoDaAula(doEstudio.aula.inicio, null).replace(" às ", ", ")}
                 </p>
                 <p className="text-[14px] opacity-85">
-                  {doEstudio.aula.modalidade} no {doEstudio.e.nome}
+                  {doEstudio.aula.modalidade} em {doEstudio.e.nome}
                   {doEstudio.aula.professor ? ` · com ${doEstudio.aula.professor.split(" ")[0]}` : ""}
                   {doEstudio.aula.minha === "reposicao" ? " · reposição" : ""}
                 </p>
               </div>
               <Link
                 href={`/aluno/estudio/${doEstudio.e.id}`}
-                className="flex min-h-12 items-center justify-center rounded-[14px] bg-white text-[14.5px] font-bold text-estudio"
+                className="flex min-h-12 items-center justify-center rounded-[14px] bg-surface text-[14.5px] font-bold text-estudio"
               >
                 Ver no estúdio · avisar falta
               </Link>

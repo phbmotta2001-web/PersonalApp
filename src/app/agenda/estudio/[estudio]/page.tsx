@@ -84,7 +84,7 @@ async function Conteudo({
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-10">
       <AtualizarNaHora momentos={deHoje.flatMap((a) => [a.inicio, a.fim])} />
       {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} />}
-      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio p-4 text-white">
+      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="text-[13px] opacity-85">{estudio.papel === "coordenacao" ? "Você coordena" : "Você é professor"}</span>
         <span className="font-display text-[26px] leading-tight font-extrabold">{estudio.nome}</span>
         <span className="text-[14px] opacity-85">

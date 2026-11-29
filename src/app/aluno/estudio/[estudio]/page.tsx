@@ -70,7 +70,7 @@ async function Conteudo({
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-28 lg:px-8">
-      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio p-4 text-white">
+      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="font-display text-[24px] leading-tight font-extrabold">{estudio.nome}</span>
         <span className="text-[14px] opacity-90">
           {reposicoes.length === 0

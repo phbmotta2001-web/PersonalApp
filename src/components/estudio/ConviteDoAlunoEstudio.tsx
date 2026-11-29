@@ -12,7 +12,7 @@ export function ConviteDoAlunoEstudio({ alunoId, nome, whatsapp, estudio }: { al
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const mensagem = (l: string) =>
-    `Olá, ${nome.split(" ")[0]}! O ${estudio} agora usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Entre por este link: ${l}`;
+    `Olá, ${nome.split(" ")[0]}! ${estudio} agora usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Entre por este link: ${l}`;
 
   if (!link)
     return (

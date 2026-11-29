@@ -11,8 +11,8 @@ export function AtencaoAosAlunos({ estudio, alunos }: { estudio: string; alunos:
   const mensagem = (a: AlunoEmAtencao) => {
     const nome = a.nome.split(" ")[0];
     return a.tipo === "sumindo"
-      ? `Oi, ${nome}! Sentimos sua falta nas últimas aulas aqui no ${estudio}. Está tudo bem? Se precisar trocar de horário, é só falar.`
-      : `Oi, ${nome}! Você tem ${a.quantidade === 1 ? "1 reposição" : `${a.quantidade} reposições`} no ${estudio} que ${a.quantidade === 1 ? "vence" : "vencem"} até ${dataCurta(a.ate ?? "")}. Quer marcar?`;
+      ? `Oi, ${nome}! Sentimos sua falta nas últimas aulas aqui em ${estudio}. Está tudo bem? Se precisar trocar de horário, é só falar.`
+      : `Oi, ${nome}! Você tem ${a.quantidade === 1 ? "1 reposição" : `${a.quantidade} reposições`} em ${estudio} que ${a.quantidade === 1 ? "vence" : "vencem"} até ${dataCurta(a.ate ?? "")}. Quer marcar?`;
   };
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-gold/50 bg-surface p-4" aria-label="Alunos que precisam de atenção">

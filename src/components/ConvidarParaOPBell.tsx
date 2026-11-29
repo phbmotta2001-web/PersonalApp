@@ -9,8 +9,8 @@ import { linkDoConvite, linkWhatsapp, mensagemDoConvite } from "@/lib/convite";
 export function mensagemDoConviteDoEstudio(nome: string, estudio: string, link: string, jaUsa: boolean): string {
   const primeiro = nome.trim().split(" ")[0];
   return jaUsa
-    ? `Olá, ${primeiro}! Você já usa o P-Bell: toque no link para entrar na sua turma do ${estudio} e ver a agenda, avisar faltas e marcar reposições: ${link}`
-    : `Olá, ${primeiro}! O ${estudio} agora usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Entre por este link: ${link}`;
+    ? `Olá, ${primeiro}! Aqui é ${estudio}. Você já usa o P-Bell: toque no link para entrar na sua turma e ver a agenda, avisar faltas e marcar reposições: ${link}`
+    : `Olá, ${primeiro}! ${estudio} agora usa o P-Bell: veja a agenda com as vagas, avise suas faltas e marque reposições. Entre por este link: ${link}`;
 }
 
 const ESTILO = "shrink-0 rounded-full px-3 py-1.5 text-[13px] font-extrabold whitespace-nowrap";

@@ -21,7 +21,7 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
     const quando = ms <= 0 ? "Acontecendo agora" : `Começa em ${Math.max(1, Math.round(ms / 60_000))} min`;
     const seguintes = doDia.filter((a) => Date.parse(a.inicio) > Date.parse(atual.inicio));
     return (
-      <section className="flex flex-col gap-3 rounded-[24px] bg-estudio p-5 text-white" aria-label="Estúdio agora">
+      <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Estúdio agora">
         <div>
           <p className="text-[14px] opacity-85">
             {atual.estudioNome} · {quando}
@@ -37,7 +37,7 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/agenda/turma/${atual.id}`}
-            className="flex min-h-12 items-center justify-center rounded-[14px] bg-white text-[14.5px] font-bold text-estudio"
+            className="flex min-h-12 items-center justify-center rounded-[14px] bg-surface text-[14.5px] font-bold text-estudio"
           >
             {atual.turno ? "Ver turno" : atual.chamadaEm ? "Ver chamada" : "Fazer chamada"}
           </Link>
@@ -60,7 +60,7 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
           href={`/agenda/estudio/${e.id}`}
           className="flex items-center gap-2 rounded-full border border-estudio/30 bg-estudio-soft py-1.5 pr-3.5 pl-1.5 text-[14px] font-bold text-estudio"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-estudio text-white">
+          <span className="grid size-8 place-items-center rounded-full bg-estudio dark:bg-estudio-fundo text-white">
             <Icone nome="pessoas" className="size-4" />
           </span>
           {e.nome}

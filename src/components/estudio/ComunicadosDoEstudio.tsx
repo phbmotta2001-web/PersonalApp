@@ -41,7 +41,7 @@ export function ComunicadosDoEstudio({
     setEscolhidos(new Set());
     setErro(null);
   };
-  const mensagem = (nome: string, t: string) => `Olá, ${nome.split(" ")[0]}! Recado do ${estudio}:\n\n${t}`;
+  const mensagem = (nome: string, t: string) => `Olá, ${nome.split(" ")[0]}! Recado de ${estudio}:\n\n${t}`;
 
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Comunicados">

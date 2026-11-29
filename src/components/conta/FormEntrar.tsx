@@ -37,10 +37,11 @@ export function FormEntrar() {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
       {linkVencido && (
-        <Aviso>
-          O link de confirmação não funcionou: ele pode ter vencido ou ter sido aberto em outro
-          navegador. Tente entrar; se o e-mail ainda não estiver confirmado, avisaremos.
-        </Aviso>
+        // O link pode já ter sido usado (o Hotmail e o Outlook abrem os links sozinhos para conferir) e o
+        // e-mail já estar confirmado: o aviso não fala em erro, só pede para entrar.
+        <p role="status" className="rounded-[13px] bg-info-soft px-3.5 py-2.5 text-[14px] text-info">
+          Entre com seu e-mail e senha. Se o e-mail ainda não estiver confirmado, avisamos aqui e você pode pedir um novo link.
+        </p>
       )}
       {confirmadoEmOutroNavegador && (
         <Aviso tipo="ok">E-mail confirmado! Entre com seu e-mail e senha para continuar.</Aviso>

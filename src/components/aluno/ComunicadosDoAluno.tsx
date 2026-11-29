@@ -15,9 +15,9 @@ export function ComunicadosDoAluno({ lista }: { lista: ComunicadoDoAluno[] }) {
   return (
     <div className="flex flex-col gap-2">
       {visiveis.map((c) => (
-        <section key={c.id} className="flex flex-col gap-2 rounded-[20px] border border-estudio/40 bg-estudio-soft/50 p-4" aria-label={`Recado do ${c.estudio}`}>
+        <section key={c.id} className="flex flex-col gap-2 rounded-[20px] border border-estudio/40 bg-estudio-soft/50 p-4" aria-label={`Recado de ${c.estudio}`}>
           <p className="text-[13px] font-bold text-estudio">
-            Recado do {c.estudio} · {dataCurta(emBrasilia(c.criadoEm).data)}
+            Recado de {c.estudio} · {dataCurta(emBrasilia(c.criadoEm).data)}
           </p>
           <p className="text-[15px] whitespace-pre-line">{c.texto}</p>
           <button

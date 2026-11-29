@@ -140,7 +140,7 @@ function CartaoDoFormulario({
   const mensagem = (e: EnvioDeFormulario) =>
     personal
       ? `Olá, ${e.nome.split(" ")[0]}! Mandei o formulário "${f.nome}" no app. Responda antes do treino, leva poucos minutos: ${window.location.origin}/aluno/formulario/${e.respostaId}`
-      : `Olá, ${e.nome.split(" ")[0]}! O ${estudio} enviou o formulário "${f.nome}". Responda pelo app, leva poucos minutos: ${window.location.origin}/aluno/formulario/${e.respostaId}`;
+      : `Olá, ${e.nome.split(" ")[0]}! ${estudio} enviou o formulário "${f.nome}". Responda pelo app, leva poucos minutos: ${window.location.origin}/aluno/formulario/${e.respostaId}`;
 
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
