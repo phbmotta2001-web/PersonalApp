@@ -25,6 +25,7 @@ export function CriarEstudio({
   // Decisão 63: as aulas já entram na agenda (ex.: de 1 h, das 6h às 22h); 0 = não lançar.
   const [duracao, setDuracao] = useState(60);
   const [modalidade, setModalidade] = useState("");
+  const [vagas, setVagas] = useState(8);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
@@ -34,7 +35,7 @@ export function CriarEstudio({
         iniciar(async () => {
           const problema = problemasDoFuncionamento(funcionamento)[0];
           if (problema) return setErro(problema[0].toUpperCase() + problema.slice(1) + ".");
-          const r = await criarEstudio(nome, tipo, funcionamento, duracao ? { duracao, modalidade } : null, transitoLivre);
+          const r = await criarEstudio(nome, tipo, funcionamento, duracao ? { duracao, modalidade, vagas } : null, transitoLivre);
           if (!r.ok) return setErro(r.erro);
           // Primeiro, como os professores recebem (e, no estúdio, as mensalidades).
           router.replace(`/estudio/${r.id}?aba=ajustes`);
@@ -91,6 +92,20 @@ export function CriarEstudio({
             <input value={modalidade} maxLength={60} placeholder="Ex.: Pilates" onChange={(e) => setModalidade(e.target.value)} className={ESTILO_CAIXA} />
           </label>
         )}
+        {duracao > 0 && (
+          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            Máximo de alunos por aula
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={100}
+              value={vagas || ""}
+              onChange={(e) => setVagas(Math.min(100, Math.max(0, Math.trunc(Number(e.target.value) || 0))))}
+              className={ESTILO_CAIXA}
+            />
+          </label>
+        )}
       </div>
       {duracao > 0 && (
         <p className="-mt-2 text-[13px] text-ink-3">
@@ -98,7 +113,7 @@ export function CriarEstudio({
         </p>
       )}
       <Aviso>{erro}</Aviso>
-      <button type="submit" disabled={ocupado || nome.trim().length < 2} className={ESTILO_BOTAO_PRINCIPAL}>
+      <button type="submit" disabled={ocupado || nome.trim().length < 2 || (duracao > 0 && vagas < 1)} className={ESTILO_BOTAO_PRINCIPAL}>
         {ocupado ? "Criando…" : "Criar estúdio"}
       </button>
     </form>

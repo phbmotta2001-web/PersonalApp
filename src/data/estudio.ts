@@ -497,28 +497,30 @@ export async function criarEstudio(
   tipo: TipoDeEstudio = "estudio",
   funcionamento?: Funcionamento,
   /** Aulas lançadas em todo o funcionamento (decisão 63); null: não lançar. */
-  grade?: { duracao: number; modalidade: string } | null,
+  grade?: { duracao: number; modalidade: string; vagas: number } | null,
   transitoLivre = true,
 ): Promise<{ ok: true; id: string } | { ok: false; erro: string }> {
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase.rpc("criar_estudio", { p_nome: typeof nome === "string" ? nome : "" });
   if (error || !data) return { ok: false, erro: doBanco(error?.message, "Não foi possível criar o estúdio.") };
-  if (tipo === "academia") {
-    await supabase.rpc("salvar_config_estudio", { p_estudio: data, p: { tipo: "academia", pagamento_modelo: "hora" } });
+  // O máximo de alunos por aula entra já no cadastro: a grade lançada usa ele.
+  const max = grade && Number.isInteger(grade.vagas) && grade.vagas >= 1 && grade.vagas <= 100 ? grade.vagas : null;
+  if (tipo === "academia" || max) {
+    await supabase.rpc("salvar_config_estudio", { p_estudio: data, p: { tipo, pagamento_modelo: "hora", ...(max ? { max_alunos_turma: max } : {}) } });
   }
   if (!transitoLivre) await supabase.rpc("salvar_transito_livre", { p_estudio: data, p_ligado: false });
   if (funcionamento && problemasDoFuncionamento(funcionamento).length === 0) {
     const { error: erroFuncionamento } = await supabase.rpc("salvar_funcionamento_estudio", { p_estudio: data, p: funcionamentoParaBanco(funcionamento) });
-    if (!erroFuncionamento && grade) await gerarGrade(data as string, grade.duracao, grade.modalidade);
+    if (!erroFuncionamento && grade) await gerarGrade(data as string, grade.duracao, grade.modalidade, max);
   }
   return { ok: true, id: data as string };
 }
 
 /** Lança aulas de X minutos em todo o funcionamento, sem professor, só nos horários vazios. */
-export async function gerarGrade(estudioId: string, duracao: number, modalidade: string): Promise<{ ok: true; criadas: number } | { ok: false; erro: string }> {
+export async function gerarGrade(estudioId: string, duracao: number, modalidade: string, vagas: number | null = null): Promise<{ ok: true; criadas: number } | { ok: false; erro: string }> {
   if (!Number.isInteger(duracao) || duracao < 15 || duracao > 240) return { ok: false, erro: "Escolha a duração das aulas." };
   const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.rpc("gerar_grade_estudio", { p_estudio: estudioId, p_duracao: duracao, p_modalidade: (modalidade ?? "").trim() });
+  const { data, error } = await supabase.rpc("gerar_grade_estudio", { p_estudio: estudioId, p_duracao: duracao, p_modalidade: (modalidade ?? "").trim(), p_vagas: vagas });
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível lançar as aulas (falta atualizar o banco: migração 39).") } : { ok: true, criadas: data as number };
 }
 
