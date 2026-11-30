@@ -40,6 +40,7 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
   return (
     <div className="grid gap-2.5 sm:grid-cols-2">
       {/* Decisão 100: quantas reposições o aluno tem para usar. */}
+      {ficha.reposicoes && (
       <div className={CAIXA + " sm:col-span-2"}>
         <span className={TITULO}>Reposições</span>
         {ficha.reposicoes.length === 0 ? (
@@ -59,6 +60,7 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
           </>
         )}
       </div>
+      )}
       {/* Decisão 127: trocar os horários de vez e pausar o aluno. */}
       <HorariosDoAluno alunoId={alunoId} ficha={ficha} recarregar={recarregar} />
       <PausaDoAluno alunoId={alunoId} ficha={ficha} recarregar={recarregar} />

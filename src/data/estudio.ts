@@ -1083,7 +1083,8 @@ export interface FichaDoAlunoEstudio {
   /** Dia da semana → o que treina. */
   treino: Record<number, string>;
   /** Reposições para usar (decisão 100), da que vence primeiro. */
-  reposicoes: { modalidade: string; validoAte: string }[];
+  /** null: quem está vendo não dá aula para o aluno (o banco não mostra as reposições). */
+  reposicoes: { modalidade: string; validoAte: string }[] | null;
   /** Decisão 127: turmas do aluno, as turmas do estúdio (para trocar) e as pausas de agora em diante. */
   minhasTurmas: string[];
   turmasDoEstudio: { id: string; dia: number; inicioMin: number; modalidade: string; livres: number }[];
@@ -1093,7 +1094,7 @@ export interface FichaDoAlunoEstudio {
 /** Limitações, objetivo e treino de cada dia (coordenação e professores do estúdio). */
 export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok: true; ficha: FichaDoAlunoEstudio } | { ok: false; erro: string }> {
   const supabase = await criarClienteSupabase();
-  const [{ data, error }, { data: reps }, { data: al }, { data: pausas }] = await Promise.all([
+  const [{ data, error }, { data: reps, error: erroReps }, { data: al }, { data: pausas }] = await Promise.all([
     supabase.rpc("ficha_aluno_estudio", { p_estudio_aluno: estudioAlunoId }),
     supabase.rpc("reposicoes_do_aluno_estudio", { p_estudio_aluno: estudioAlunoId }),
     supabase.from("estudio_alunos").select("estudio_id").eq("id", estudioAlunoId).maybeSingle(),
@@ -1148,7 +1149,7 @@ export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok:
       objetivosEstudio: f.objetivos_estudio ?? "",
       dias: (f.dias ?? []).map(Number),
       treino: Object.fromEntries((f.treino ?? []).map((t) => [t.dia, t.texto])),
-      reposicoes: ((reps ?? []) as { modalidade: string; valido_ate: string }[]).map((r) => ({ modalidade: r.modalidade, validoAte: r.valido_ate })),
+      reposicoes: erroReps ? null : ((reps ?? []) as { modalidade: string; valido_ate: string }[]).map((r) => ({ modalidade: r.modalidade, validoAte: r.valido_ate })),
       minhasTurmas,
       turmasDoEstudio: ((turmas ?? []) as { id: string; modalidade: string; dia_semana: number; inicio_min: number; vagas: number }[]).map((t) => ({
         id: t.id,

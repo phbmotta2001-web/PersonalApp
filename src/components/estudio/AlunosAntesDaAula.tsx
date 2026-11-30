@@ -6,6 +6,7 @@ import { avisarFaltaNoEstudio, desfazerFaltaNoEstudio, trocarHorarioNoEstudio } 
 import { aulasDoEstudio, type AlunoNaChamada, type AulaNaAgendaDoEstudio } from "@/data/estudio";
 import { emBrasilia, instante, somarDias } from "@/lib/expediente";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 
 const BOTAO = "shrink-0 rounded-[10px] border px-2.5 py-1 text-[13.5px] font-semibold";
 
@@ -30,6 +31,7 @@ export function AlunosAntesDaAula({
   const router = useRouter();
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [trocando, setTrocando] = useState<string | null>(null);
+  const [aberto, setAberto] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const primeiro = (nome: string) => nome.split(" ")[0];
 
@@ -54,7 +56,7 @@ export function AlunosAntesDaAula({
             <li key={a.id} className="flex flex-col gap-2 py-2.5">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{a.nome}</span>
+                  <NomeQueAbreFicha nome={a.nome} aberta={aberto === a.id} alternar={() => setAberto(aberto === a.id ? null : a.id)} />
                   {r && <span className={`block text-[13px] font-semibold ${r.cor}`}>{r.texto}</span>}
                   {/* Decisão 106: o treino do aluno neste dia. */}
                   {a.treino && <span className="mt-0.5 block text-[14px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
@@ -113,6 +115,7 @@ export function AlunosAntesDaAula({
                   }}
                 />
               )}
+              {aberto === a.id && <FichaNaAula alunoId={a.id} />}
             </li>
           );
         })}

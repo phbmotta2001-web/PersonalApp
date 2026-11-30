@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { fazerChamada, type AlunoNaChamada } from "@/data/estudio";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
+import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 import { RespostasDoAluno } from "./RespostasDoAluno";
 
 /**
@@ -20,6 +21,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
   const [ocupado, iniciar] = useTransition();
   // Decisão 97: o professor vê o ParQ e a anamnese de quem vem fazer experimental.
   const [verFicha, setVerFicha] = useState<string | null>(null);
+  const [aberto, setAberto] = useState<string | null>(null);
   const marcaveis = alunos.filter((a) => !avisadas.has(a.id));
   const presentes = marcaveis.filter((a) => !faltas.has(a.id)).length;
 
@@ -49,7 +51,12 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
           return (
             <li key={a.id} className="flex flex-wrap items-center gap-3 py-2.5">
               <span className="min-w-0 flex-1">
-                <span className={`block truncate text-[16px] font-semibold ${faltou ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}>{a.nome}</span>
+                <NomeQueAbreFicha
+                  nome={a.nome}
+                  aberta={aberto === a.id}
+                  alternar={() => setAberto(aberto === a.id ? null : a.id)}
+                  className={`text-[16px] ${faltou ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}
+                />
                 {avisadas.has(a.id) && <span className="block text-[13px] font-semibold text-gold">Avisou que ia faltar</span>}
                 {/* Decisão 106: o treino do aluno neste dia. */}
                 {a.treino && <span className="mt-0.5 block text-[14px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
@@ -97,6 +104,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                   <RespostasDoAluno alunoId={a.id} />
                 </div>
               )}
+              {aberto === a.id && <FichaNaAula alunoId={a.id} />}
             </li>
           );
         })}
