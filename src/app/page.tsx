@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoginDoTopo } from "@/components/conta/LoginDoTopo";
 import { Icone, type NomeIcone } from "@/components/Icone";
-import { sair, tipoDaConta } from "@/data/conta";
+import { situacaoDoCadastro, sair, tipoDaConta } from "@/data/conta";
 import { MARKETPLACE_ATIVO, TERMOS_PUBLICADOS } from "@/lib/recursos";
 
 // Página inicial (decisão de 22/10/2026, opção C): apresenta o P-Bell ao personal, com o
@@ -194,6 +194,12 @@ export default function Home() {
 async function Acesso() {
   const tipo = await tipoDaConta();
   const botao = "flex h-11 items-center rounded-[12px] bg-lime px-5 text-[15px] font-bold text-lime-ink hover:brightness-105";
+  if (!tipo && (await situacaoDoCadastro()))
+    return (
+      <Link href="/aguardando" className={botao}>
+        Ver meu cadastro
+      </Link>
+    );
   if (tipo === "personal")
     return (
       <Link href="/agenda" className={botao}>

@@ -2,7 +2,9 @@
 
 // Painel da beta, só para quem está na tabela "equipe" (função public.painel_beta).
 // Traz contagens e datas por personal; nada de dados de saúde ou de alunos.
+// Também traz os cadastros para aprovar ou recusar (decisão 128).
 
+import { revalidatePath } from "next/cache";
 import { usuarioAtual } from "@/lib/supabase/servidor";
 
 export interface PersonalNoPainel {
@@ -92,4 +94,56 @@ export async function lerPainelBeta(): Promise<PainelBeta | null> {
       cobrancasPagas30Dias: p.cobrancas_pagas_30_dias,
     })),
   };
+}
+
+export interface CadastroNoPainel {
+  id: string;
+  tipo: "personal" | "empresa" | "professor";
+  situacao: "pendente" | "recusado";
+  nome: string;
+  /** Nome informado no cadastro da empresa. */
+  estudio: string | null;
+  email: string;
+  whatsapp: string;
+  cref: string | null;
+  /** "30/11, 14:05" */
+  criadoEm: string;
+  emailConfirmado: boolean;
+}
+
+/** Cadastros esperando a aprovação e os recusados. null: não deu para ler. */
+export async function lerCadastrosParaAprovar(): Promise<CadastroNoPainel[] | null> {
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return null;
+  const { data, error } = await supabase.rpc("cadastros_para_aprovar");
+  if (error || !data) return null;
+  const quando = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return (data as Record<string, never>[]).map((c) => ({
+    id: c.id,
+    tipo: c.tipo,
+    situacao: c.situacao,
+    nome: c.nome,
+    estudio: c.estudio,
+    email: c.email,
+    whatsapp: c.whatsapp,
+    cref: c.cref,
+    criadoEm: quando.format(new Date(c.criado_em)),
+    emailConfirmado: c.email_confirmado === true,
+  }));
+}
+
+/** Aprova ou recusa um cadastro. O banco confere se quem pede é da equipe. */
+export async function decidirCadastro(cadastro: string, aprovar: boolean): Promise<{ ok: true } | { ok: false; erro: string }> {
+  if (typeof cadastro !== "string" || typeof aprovar !== "boolean") return { ok: false, erro: "Cadastro inválido." };
+  const { supabase } = await usuarioAtual();
+  const { error } = await supabase.rpc("decidir_cadastro", { p_id: cadastro, p_aprovar: aprovar });
+  if (error) return { ok: false, erro: error.message.startsWith("Este cadastro") ? error.message : "Não foi possível salvar. Tente de novo." };
+  revalidatePath("/equipe");
+  return { ok: true };
 }

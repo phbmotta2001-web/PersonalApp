@@ -47,7 +47,7 @@ export function FormCadastroPersonal({ termos = false }: { termos?: boolean } = 
         const r = await cadastrarPersonal(dados);
         if (!r.ok) return setErro(r.erro);
         if (!r.logado) return setEnviadoPara(dados.email.trim());
-        router.replace("/agenda");
+        router.replace("/aguardando");
         router.refresh();
       } catch {
         setErro("Não foi possível criar a conta agora. Confira sua internet e tente de novo.");
@@ -66,6 +66,7 @@ export function FormCadastroPersonal({ termos = false }: { termos?: boolean } = 
           <li>Abra o link <b>neste mesmo navegador</b>.</li>
           <li>Não chegou? Procure no spam (no Hotmail e no Outlook, na pasta Lixo Eletrônico). A mensagem pode levar alguns minutos.</li>
         </ul>
+        <p className="text-ink-2">Depois, a equipe do P-Bell analisa seu cadastro e libera o acesso.</p>
         <ReenviarEmail email={enviadoPara} voltar="/agenda" />
         <Link href="/entrar" className="font-semibold text-brand">
           Ir para Entrar

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { FormExcluirConta } from "@/components/conta/FormExcluirConta";
 import { Cabecalho, Carregando } from "@/components/Formulario";
-import { tipoDaConta } from "@/data/conta";
+import { situacaoDoCadastro, tipoDaConta } from "@/data/conta";
 
 export const metadata: Metadata = {
   title: "Excluir conta",
@@ -26,10 +26,12 @@ export default function PaginaExcluirConta() {
 
 async function Conteudo() {
   const tipo = await tipoDaConta();
-  if (!tipo) redirect("/entrar?voltar=/conta/excluir");
+  const espera = tipo ? null : await situacaoDoCadastro();
+  if (!tipo && !espera) redirect("/entrar?voltar=/conta/excluir");
 
-  const apagados =
-    tipo === "personal"
+  const apagados = espera
+    ? ["sua conta e os dados do seu cadastro"]
+    : tipo === "personal"
       ? ["sua conta e seus dados", "seus horários de trabalho e bloqueios", "seus convites e a ligação com todos os alunos"]
       : ["sua conta e seu perfil", "seus dados de saúde e autorizações", "a ligação com todos os seus personais"];
 
@@ -43,11 +45,13 @@ async function Conteudo() {
             <li key={a}>{a}</li>
           ))}
         </ul>
-        <p>
-          {tipo === "personal"
-            ? "Seus alunos continuam com as contas deles; só deixam de estar ligados a você."
-            : "Seus personais deixam de ver o seu cadastro."}
-        </p>
+        {!espera && (
+          <p>
+            {tipo === "personal"
+              ? "Seus alunos continuam com as contas deles; só deixam de estar ligados a você."
+              : "Seus personais deixam de ver o seu cadastro."}
+          </p>
+        )}
       </section>
       <FormExcluirConta />
     </div>

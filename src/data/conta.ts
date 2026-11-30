@@ -16,7 +16,7 @@ import { TERMOS_PUBLICADOS } from "@/lib/recursos";
 import { VERSAO_TERMOS } from "@/lib/textos-legais";
 import { frase } from "@/lib/formato";
 import { problemasDoCadastroEmpresa, type DadosCadastroEmpresa } from "@/lib/empresa";
-import { funcionamentoParaBanco, type Funcionamento } from "@/lib/funcionamento";
+import type { Funcionamento } from "@/lib/funcionamento";
 import { problemasDoCadastroPersonal, soDigitos, type DadosCadastroPersonal } from "@/lib/personal";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 
@@ -77,7 +77,7 @@ export async function cadastrar(dados: DadosCadastro, voltar?: string): Promise<
   return error ? { ok: false, erro: traduzirErro(error.message) } : { ok: true, logado: data.session != null };
 }
 
-/** Cadastro de PERSONAL (Fase 1). O banco cria a linha em "personais" (situação: em análise). */
+/** Cadastro de PERSONAL. Fica esperando a aprovação da equipe (decisão 128); só depois a conta é criada. */
 export async function cadastrarPersonal(dados: DadosCadastroPersonal): Promise<RespostaCadastro> {
   const problemas = problemasDoCadastroPersonal(dados);
   if (problemas.length > 0) return { ok: false, erro: frase(problemas) };
@@ -108,7 +108,8 @@ export async function cadastrarPersonal(dados: DadosCadastroPersonal): Promise<R
 
 /**
  * Cadastro curto do PROFISSIONAL convidado por um estúdio: só nome, WhatsApp, e-mail e senha.
- * Entra direto na equipe, sem o primeiro acesso de personal (que fica opcional depois).
+ * Entra direto na equipe, sem o primeiro acesso de personal (que fica opcional depois). Quem libera
+ * a conta, sem esperar a aprovação, é o convite válido, conferido pelo banco.
  */
 export async function cadastrarProfessorDoEstudio(
   dados: DadosCadastroPersonal,
@@ -144,10 +145,10 @@ export async function cadastrarProfessorDoEstudio(
 
 /**
  * Cadastro da conta EMPRESARIAL (estúdio ou academia de rede). No banco é um personal (a
- * equipe do estúdio aponta para personais), marcado com conta: "empresa"; abre direto na
- * coordenação do estúdio, sem agenda particular nem primeiro acesso.
+ * equipe do estúdio aponta para personais), do tipo "empresa". Espera a aprovação da equipe
+ * (decisão 128); depois, abre na coordenação e cria o estúdio com os dados guardados aqui.
  */
-export async function cadastrarEmpresa(dados: DadosCadastroEmpresa): Promise<RespostaCadastro & { estudio?: string }> {
+export async function cadastrarEmpresa(dados: DadosCadastroEmpresa): Promise<RespostaCadastro> {
   const problemas = problemasDoCadastroEmpresa(dados);
   if (problemas.length > 0) return { ok: false, erro: frase(problemas) };
 
@@ -160,7 +161,7 @@ export async function cadastrarEmpresa(dados: DadosCadastroEmpresa): Promise<Res
       data: {
         tipo_conta: "personal",
         conta: "empresa",
-        // Se a conta precisar confirmar o e-mail, o estúdio é criado depois, com estes dados.
+        // O estúdio é criado depois da aprovação, com estes dados.
         estudio_nome: dados.nomeEstudio.trim(),
         estudio_tipo: dados.tipo,
         estudio_funcionamento: dados.funcionamento,
@@ -172,21 +173,7 @@ export async function cadastrarEmpresa(dados: DadosCadastroEmpresa): Promise<Res
       },
     },
   });
-  if (error) return { ok: false, erro: traduzirErro(error.message) };
-  if (!data.session) return { ok: true, logado: false };
-
-  // Já entrou: cria o estúdio agora (quem cria fica na coordenação).
-  const { data: estudio } = await supabase.rpc("criar_estudio", { p_nome: dados.nomeEstudio.trim() });
-  if (estudio && dados.tipo === "academia") {
-    await supabase.rpc("salvar_config_estudio", { p_estudio: estudio, p: { tipo: "academia", pagamento_modelo: "hora" } });
-  }
-  if (estudio && dados.transitoLivre === false) {
-    await supabase.rpc("salvar_transito_livre", { p_estudio: estudio, p_ligado: false });
-  }
-  if (estudio) {
-    await supabase.rpc("salvar_funcionamento_estudio", { p_estudio: estudio, p: funcionamentoParaBanco(dados.funcionamento) });
-  }
-  return { ok: true, logado: true, estudio: (estudio as string | null) ?? undefined };
+  return error ? { ok: false, erro: traduzirErro(error.message) } : { ok: true, logado: data.session != null };
 }
 
 /** A conta logada é empresarial (estúdio ou academia)? */
@@ -196,7 +183,7 @@ export async function souContaEmpresa(): Promise<boolean> {
   return data?.claims?.user_metadata?.conta === "empresa";
 }
 
-/** Nome e tipo informados no cadastro empresarial (para criar o estúdio depois de confirmar o e-mail). */
+/** Nome e tipo informados no cadastro empresarial (para criar o estúdio depois da aprovação). */
 export async function estudioDoCadastro(): Promise<{ nome: string; tipo: "estudio" | "academia"; funcionamento?: Funcionamento; transitoLivre?: boolean } | null> {
   const supabase = await criarClienteSupabase();
   const { data } = await supabase.auth.getClaims();
@@ -220,6 +207,17 @@ export async function tipoDaConta(): Promise<TipoConta | null> {
   return data === "personal" || data === "aluno" ? data : null;
 }
 
+/**
+ * Decisão 128: cadastro de personal, estúdio ou academia que ainda não virou conta.
+ * null: ninguém logado, ou não há cadastro esperando (aluno ou conta já aprovada).
+ */
+export async function situacaoDoCadastro(): Promise<"pendente" | "recusado" | null> {
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return null;
+  const { data } = await supabase.rpc("situacao_do_cadastro");
+  return data === "pendente" || data === "recusado" ? data : null;
+}
+
 export async function entrar(
   email: string,
   senha: string,
@@ -229,16 +227,17 @@ export async function entrar(
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
   if (error) return { ok: false, erro: traduzirErro(error.message) };
-  const [{ data }, { data: equipe }, { data: claims }] = await Promise.all([
+  const [{ data }, { data: equipe }, { data: claims }, { data: espera }] = await Promise.all([
     supabase.rpc("tipo_da_conta"),
     supabase.rpc("sou_da_equipe"),
     supabase.auth.getClaims(),
+    supabase.rpc("situacao_do_cadastro"),
   ]);
   const tipo = data === "personal" || data === "aluno" ? data : null;
   // Para onde cada conta vai depois de entrar: a da equipe abre no painel da beta e a
   // empresarial, na coordenação do estúdio.
   const empresa = claims?.claims?.user_metadata?.conta === "empresa";
-  const destino = equipe === true ? "/equipe" : empresa ? "/estudio" : tipo === "personal" ? "/agenda" : "/aluno";
+  const destino = equipe === true ? "/equipe" : espera ? "/aguardando" : empresa ? "/estudio" : tipo === "personal" ? "/agenda" : "/aluno";
   return { ok: true, tipo, destino };
 }
 

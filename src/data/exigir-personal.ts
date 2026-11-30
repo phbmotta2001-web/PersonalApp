@@ -1,10 +1,10 @@
 // Proteção das páginas da área do personal: só abre para um personal logado.
-// Aluno logado vai para o perfil dele; ninguém logado vai para Entrar.
+// Cadastro sem aprovação vai para a tela de espera; aluno logado vai para o perfil dele; ninguém logado vai para Entrar.
 // (Arquivo comum do servidor, sem "use server": não é chamável pelo navegador.)
 
 import { redirect } from "next/navigation";
 import type { Personal } from "@/lib/personal";
-import { souContaEmpresa, tipoDaConta } from "./conta";
+import { situacaoDoCadastro, souContaEmpresa, tipoDaConta } from "./conta";
 import { lerPersonalAtual } from "./profissional";
 import { soNoEstudio, telaDoSoEstudio } from "./so-estudio";
 
@@ -26,5 +26,6 @@ export async function exigirPersonal(voltar: string): Promise<Personal> {
     return personal;
   }
   if ((await tipoDaConta()) === "aluno") redirect("/perfil");
+  if (await situacaoDoCadastro()) redirect("/aguardando");
   redirect(`/entrar?voltar=${encodeURIComponent(voltar)}`);
 }

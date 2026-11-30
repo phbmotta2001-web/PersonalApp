@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Carregando } from "@/components/Formulario";
+import { Aviso, Carregando } from "@/components/Formulario";
+import { CadastrosParaAprovar } from "@/components/equipe/CadastrosParaAprovar";
 import { TestarComo } from "@/components/equipe/TestarComo";
-import { equipeTemPerfilDeAluno, lerPainelBeta, type PersonalNoPainel } from "@/data/equipe";
+import { equipeTemPerfilDeAluno, lerCadastrosParaAprovar, lerPainelBeta, type PersonalNoPainel } from "@/data/equipe";
 import { linkWhatsapp } from "@/lib/convite";
 
 export const metadata: Metadata = {
@@ -40,7 +41,11 @@ function situacao(p: PersonalNoPainel): { texto: string; tom: string } {
 }
 
 async function Conteudo() {
-  const [painel, temPerfilDeAluno] = await Promise.all([lerPainelBeta(), equipeTemPerfilDeAluno()]);
+  const [painel, temPerfilDeAluno, cadastros] = await Promise.all([
+    lerPainelBeta(),
+    equipeTemPerfilDeAluno(),
+    lerCadastrosParaAprovar(),
+  ]);
   if (!painel) notFound();
   const t = painel.totais;
   const numeros: [string, number, string?][] = [
@@ -57,6 +62,12 @@ async function Conteudo() {
         <p className="text-[14px] text-ink-3">Só a equipe vê esta página</p>
         <h1 className="text-[26px] font-extrabold">Painel da beta</h1>
       </header>
+
+      {cadastros ? (
+        <CadastrosParaAprovar iniciais={cadastros} />
+      ) : (
+        <Aviso>Não foi possível carregar os cadastros para aprovar. Abra a página de novo.</Aviso>
+      )}
 
       <TestarComo temPerfilDeAluno={temPerfilDeAluno} />
 
