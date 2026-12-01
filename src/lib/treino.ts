@@ -22,6 +22,8 @@ export interface Exercicio {
   unidade: Unidade;
   medida: MedidaDaSerie;
   obs: string | null;
+  /** Decisão 129: as séries com que a próxima aula começa (últimos valores usados). */
+  proximas?: SerieFeita[];
 }
 
 export interface TreinoCompleto {
@@ -46,6 +48,8 @@ export interface RegistroDoExercicio {
   exercicioId: string;
   feito: boolean;
   series: SerieFeita[];
+  /** Como as séries estavam antes da primeira mudança na aula (para destacar o que mudou). */
+  base?: SerieFeita[];
 }
 
 /** Treino da aula: o dia escolhido (vazio = o do dia da semana), início, fim e registros. */
@@ -107,6 +111,29 @@ export const resumoDoExercicio = (e: Exercicio) => {
     .filter(Boolean)
     .join(" · ");
 };
+
+/** Primeiro número das repetições ("8-12" → 8). */
+export const primeiraRepeticao = (r: string | null): number | null => {
+  const n = (r ?? "").match(/\d+/)?.[0];
+  return n ? Number(n) : null;
+};
+
+/** Séries com que a aula começa: as últimas usadas ou, sem elas, as da ficha. */
+export const seriesDaProximaAula = (e: Exercicio): SerieFeita[] =>
+  e.proximas && e.proximas.length > 0
+    ? e.proximas
+    : Array.from({ length: Math.max(1, e.series ?? 1) }, () => ({ carga: e.cargaKg, reps: primeiraRepeticao(e.repeticoes) }));
+
+/** "45 kg × 12 · 50 kg × 10", só quando a próxima aula começa diferente da ficha; senão, vazio. */
+export function textoDaProximaAula(e: Exercicio): string {
+  const reps = primeiraRepeticao(e.repeticoes);
+  const series = seriesDaProximaAula(e);
+  if (series.every((s) => s.carga === e.cargaKg && s.reps === reps)) return "";
+  return series
+    .map((s) => [textoDaCarga(s.carga, e.unidade), s.reps == null ? "" : e.medida === "segundos" ? `${s.reps} s` : String(s.reps)].filter(Boolean).join(" × "))
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Carga em kg (lb convertida); placas não têm peso conhecido. */
 export const emKg = (carga: number | null, u: Unidade) => (carga == null ? null : u === "kg" ? carga : u === "lb" ? carga * 0.45359237 : null);

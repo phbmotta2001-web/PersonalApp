@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { registrarSeries, treinoDaAula } from "@/data/treino";
-import { lerNumero, resumoDoExercicio, rotuloDaMedida, textoDaCarga, type Exercicio, type RegistroDoExercicio, type SerieFeita } from "@/lib/treino";
+import { lerNumero, resumoDoExercicio, rotuloDaMedida, seriesDaProximaAula, textoDaCarga, type Exercicio, type RegistroDoExercicio, type SerieFeita } from "@/lib/treino";
 
 // Decisões 114 e 117: durante a aula, o treino com o exercício atual em destaque, cada série com a
 // carga e as repetições (ou segundos) feitas. Os outros exercícios ficam recolhidos, só com o nome.
 // Ao marcar o exercício como feito, ele recolhe e o próximo abre. Personal e aluno marcam no mesmo
 // treino: cada um vê o que o outro marcou em alguns segundos.
+// Decisão 129: a aula começa com a carga e as repetições da última vez; o que muda aqui já fica
+// guardado para a próxima (o banco leva para a ficha).
 
 interface Linha {
   carga: string;
@@ -20,8 +22,7 @@ interface Estado {
 }
 
 const texto = (n: number | null) => (n == null ? "" : String(n).replace(".", ","));
-const primeiroNumero = (r: string | null) => (r ?? "").match(/\d+/)?.[0] ?? "";
-/** Decisão 118: mudou em relação ao treino montado ("40" e "40,0" contam como iguais). */
+/** Decisão 118: mudou em relação ao começo da aula ("40" e "40,0" contam como iguais). */
 const mudou = (feito: string, previsto: string) => {
   const a = lerNumero(feito);
   const b = lerNumero(previsto);
@@ -30,16 +31,13 @@ const mudou = (feito: string, previsto: string) => {
 // Guarda quando a linha mudou aqui (fora do render, para o lint do React).
 const marcarMudanca = (m: Map<string, number>, id: string) => m.set(id, Date.now());
 
-function prescritas(e: Exercicio): Linha[] {
-  return Array.from({ length: Math.max(1, e.series ?? 1) }, () => ({ carga: texto(e.cargaKg), reps: primeiroNumero(e.repeticoes) }));
-}
 const doRegistro = (series: SerieFeita[]): Linha[] => series.map((s) => ({ carga: texto(s.carga), reps: s.reps == null ? "" : String(s.reps) }));
 
 function estadoInicial(exercicios: Exercicio[], registros: RegistroDoExercicio[]): Record<string, Estado> {
   return Object.fromEntries(
     exercicios.map((e) => {
       const r = registros.find((x) => x.exercicioId === e.id);
-      return [e.id!, { feito: r?.feito ?? false, series: r && r.series.length > 0 ? doRegistro(r.series) : prescritas(e) }];
+      return [e.id!, { feito: r?.feito ?? false, series: r && r.series.length > 0 ? doRegistro(r.series) : doRegistro(seriesDaProximaAula(e)) }];
     }),
   );
 }
@@ -59,6 +57,15 @@ export function TreinoAoVivo({
   const router = useRouter();
   const lista = exercicios.filter((e) => e.id);
   const [estado, setEstado] = useState(() => estadoInicial(lista, registros));
+  // Como a aula começou, para destacar o que mudou: a ficha já recebe os valores novos no meio da aula.
+  const [inicio] = useState(() =>
+    Object.fromEntries(
+      lista.map((e) => {
+        const base = registros.find((r) => r.exercicioId === e.id)?.base;
+        return [e.id!, doRegistro(base && base.length > 0 ? base : seriesDaProximaAula(e))];
+      }),
+    ),
+  );
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
   const [erro, setErro] = useState<string | null>(null);
   // Linha sendo editada: não é sobrescrita pela atualização automática.
@@ -135,6 +142,7 @@ export function TreinoAoVivo({
         {lista.map((e, i) => {
           const id = e.id!;
           const s = estado[id];
+          const comeco = inicio[id];
           // O exercício atual fica aberto; os outros, só se a pessoa abrir.
           const aberto = id === atual ? !abertos.has(`fechar:${id}`) : abertos.has(id);
           const unidadeCurta = e.unidade === "placas" ? "placas" : e.unidade;
@@ -192,7 +200,7 @@ export function TreinoAoVivo({
                       rotulo={`Carga da ${k + 1}ª série (${unidadeCurta})`}
                       sufixo={unidadeCurta}
                       valor={l.carga}
-                      alterado={mudou(l.carga, texto(e.cargaKg))}
+                      alterado={mudou(l.carga, (comeco[k] ?? comeco.at(-1))?.carga ?? "")}
                       decimal
                       aoFocar={() => (editando.current = id)}
                       aoMudar={(v) => mudarSerie(id, k, { carga: v })}
@@ -205,7 +213,7 @@ export function TreinoAoVivo({
                       rotulo={`${e.medida === "segundos" ? "Segundos" : "Repetições"} da ${k + 1}ª série`}
                       sufixo={medida}
                       valor={l.reps}
-                      alterado={mudou(l.reps, primeiroNumero(e.repeticoes))}
+                      alterado={mudou(l.reps, (comeco[k] ?? comeco.at(-1))?.reps ?? "")}
                       aoFocar={() => (editando.current = id)}
                       aoMudar={(v) => mudarSerie(id, k, { reps: v })}
                       aoSair={() => {
@@ -286,7 +294,7 @@ function Campo({
   rotulo: string;
   sufixo: string;
   valor: string;
-  /** Diferente do que estava no treino (carga ou repetições mudaram). */
+  /** Diferente do começo da aula (carga ou repetições mudaram). */
   alterado?: boolean;
   decimal?: boolean;
   aoFocar: () => void;

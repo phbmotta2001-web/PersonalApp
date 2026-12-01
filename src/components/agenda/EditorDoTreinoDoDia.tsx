@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { salvarTreinoDoDia } from "@/data/treino";
-import { DESCANSOS, lerNumero, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
+import { salvarTreinoDoDia, treinoCompleto, type ExercicioParaSalvar } from "@/data/treino";
+import { DESCANSOS, lerNumero, textoDaProximaAula, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
 import { Aviso, ESTILO_CAIXA } from "../Formulario";
 
 // Decisão 114: o personal monta o treino de um dia: o que será trabalhado (aparece no "próximo
 // treino") e os exercícios, um por linha, com séries, repetições, carga e descanso.
 // Decisão 117: carga em kg, lb ou placas; repetições ou segundos (isometria); observação.
+// Decisão 129: a ficha mostra os valores que vêm das aulas; mudar aqui vale mais do que eles.
 
 interface Linha {
   chave: number;
@@ -21,6 +22,11 @@ interface Linha {
   unidade: Unidade;
   medida: MedidaDaSerie;
   obs: string;
+  /** O que veio do banco (para salvar só o que mudou) e as séries da próxima aula, se diferentes da ficha. */
+  antes?: { carga: number | null; repeticoes: string | null };
+  proxima?: string;
+  /** Usar a carga e as repetições daqui em todas as séries. */
+  limpar?: boolean;
 }
 
 let proximaChave = 1;
@@ -35,6 +41,8 @@ const paraLinha = (e: Exercicio): Linha => ({
   unidade: e.unidade,
   medida: e.medida,
   obs: e.obs ?? "",
+  antes: { carga: e.cargaKg, repeticoes: e.repeticoes },
+  proxima: textoDaProximaAula(e),
 });
 const linhaVazia = (): Linha => ({ chave: proximaChave++, nome: "", series: "3", repeticoes: "", carga: "", descanso: "60", unidade: "kg", medida: "reps", obs: "" });
 // Escolha pequena dentro do rótulo do campo (kg/lb/placas, repetições/segundos).
@@ -66,6 +74,16 @@ export function EditorDoTreinoDoDia({
   // Dias que recebem uma cópia deste treino ao salvar.
   const [copiarPara, setCopiarPara] = useState<number[]>([]);
   const [ocupado, iniciar] = useTransition();
+  // A tela pode ficar guardada no aparelho: quando chega ficha nova (depois de uma aula, por
+  // exemplo) e não há mudança por salvar, mostra os valores novos.
+  const [sujo, setSujo] = useState(false);
+  const versao = JSON.stringify([focoInicial, exerciciosIniciais]);
+  const [versaoVista, setVersaoVista] = useState(versao);
+  if (versao !== versaoVista && !sujo && !ocupado) {
+    setVersaoVista(versao);
+    setFoco(focoInicial);
+    setLinhas(exerciciosIniciais.length ? exerciciosIniciais.map(paraLinha) : [linhaVazia()]);
+  }
   const temTreino = focoInicial.trim() !== "" || exerciciosIniciais.length > 0;
 
   const nomeDe = (d: number) => (outrosDias.find((o) => o.dia === d)?.nome ?? "").toLowerCase();
@@ -73,14 +91,17 @@ export function EditorDoTreinoDoDia({
 
   const mudar = (chave: number, parte: Partial<Linha>) => {
     setAviso(null);
+    setSujo(true);
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...parte } : l)));
   };
-  const mover = (i: number, d: -1 | 1) =>
+  const mover = (i: number, d: -1 | 1) => {
+    setSujo(true);
     setLinhas((ls) => {
       const n = [...ls];
       [n[i], n[i + d]] = [n[i + d], n[i]];
       return n;
     });
+  };
 
   const enviar = (fp: string, ex: Exercicio[], depois: () => void) =>
     iniciar(async () => {
@@ -93,7 +114,7 @@ export function EditorDoTreinoDoDia({
     // Linhas totalmente vazias são ignoradas.
     const usadas = linhas.filter((l) => l.nome.trim() || l.repeticoes.trim() || l.carga.trim() || l.obs.trim());
     if (usadas.some((l) => !l.nome.trim())) return setAviso({ tipo: "erro", texto: "Escreva o nome de cada exercício." });
-    const ex: Exercicio[] = usadas.map((l) => ({
+    const ex: ExercicioParaSalvar[] = usadas.map((l) => ({
       id: l.id,
       nome: l.nome,
       series: l.series ? Number(l.series) : null,
@@ -103,14 +124,20 @@ export function EditorDoTreinoDoDia({
       unidade: l.unidade,
       medida: l.medida,
       obs: l.obs.trim() || null,
+      antes: l.antes,
+      limpar: l.limpar,
     }));
     if (ex.some((e) => e.cargaKg != null && Number.isNaN(e.cargaKg))) return setAviso({ tipo: "erro", texto: "Confira as cargas (só números, como 40 ou 12,5)." });
     if (!foco.trim() && ex.length === 0) return setAviso({ tipo: "erro", texto: "Escreva o que será trabalhado ou adicione um exercício." });
     iniciar(async () => {
       const r = await salvarTreinoDoDia(vinculoId, dia, foco, ex);
       if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
-      // A cópia vai sem os ids: cada dia fica com os próprios exercícios.
-      const copia = ex.map((e) => ({ ...e, id: undefined }));
+      // Lê o que ficou salvo: os exercícios novos ganham id e entram os valores vindos das aulas.
+      const salvos = (await treinoCompleto(vinculoId)).exercicios[dia];
+      if (salvos?.length === ex.length) setLinhas(salvos.length ? salvos.map(paraLinha) : [linhaVazia()]);
+      setSujo(false);
+      // A cópia vai sem os ids: cada dia fica com os próprios exercícios (e o banco os mantém juntos).
+      const copia: ExercicioParaSalvar[] = (salvos?.length === ex.length ? salvos : ex).map((e) => ({ ...e, id: undefined, limpar: false }));
       for (const d of copiarPara) {
         const c = await salvarTreinoDoDia(vinculoId, d, foco, copia);
         if (!c.ok) return setAviso({ tipo: "erro", texto: `Salvo aqui, mas não em ${nomeDe(d)}. Tente de novo.` });
@@ -131,6 +158,7 @@ export function EditorDoTreinoDoDia({
           maxLength={120}
           onChange={(e) => {
             setAviso(null);
+            setSujo(true);
             setFoco(e.target.value);
           }}
           placeholder="Ex.: peito e tríceps"
@@ -156,7 +184,10 @@ export function EditorDoTreinoDoDia({
                 />
                 <button
                   type="button"
-                  onClick={() => setLinhas((ls) => ls.filter((x) => x.chave !== l.chave))}
+                  onClick={() => {
+                    setSujo(true);
+                    setLinhas((ls) => ls.filter((x) => x.chave !== l.chave));
+                  }}
                   aria-label={`Tirar o exercício ${i + 1}`}
                   className="grid size-10 shrink-0 place-items-center rounded-full text-[20px] text-ink-3"
                 >
@@ -231,6 +262,16 @@ export function EditorDoTreinoDoDia({
                   </select>
                 </label>
               </div>
+              {l.proxima && !l.limpar && (
+                <div className="flex flex-col gap-1 rounded-[10px] bg-surface-2 px-2.5 py-2 text-[13.5px] text-ink-2">
+                  <p>
+                    <b>Próxima aula:</b> {l.proxima}
+                  </p>
+                  <button type="button" onClick={() => mudar(l.chave, { limpar: true })} className="min-h-9 self-start font-semibold text-brand">
+                    Usar os valores acima em todas as séries
+                  </button>
+                </div>
+              )}
               <input
                 aria-label={`Observações do exercício ${i + 1}`}
                 value={l.obs}
@@ -258,7 +299,10 @@ export function EditorDoTreinoDoDia({
         </ol>
         <button
           type="button"
-          onClick={() => setLinhas((ls) => [...ls, linhaVazia()])}
+          onClick={() => {
+            setSujo(true);
+            setLinhas((ls) => [...ls, linhaVazia()]);
+          }}
           className="min-h-11 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
         >
           + Adicionar exercício

@@ -55,6 +55,7 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
       unidade?: string;
       medida?: string;
       obs?: string | null;
+      proximas?: unknown;
     }[];
   };
   const t = vazio;
@@ -70,12 +71,20 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
       unidade: unidade(e.unidade),
       medida: medida(e.medida),
       obs: e.obs ?? null,
+      proximas: lerSeries(e.proximas),
     });
   }
   return t;
 }
 
-export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: string, exercicios: Exercicio[]): Promise<Resposta> {
+/** O exercício e o que a tela mostrava ao abrir (o banco só troca o campo que a pessoa mudou). */
+export type ExercicioParaSalvar = Exercicio & {
+  antes?: { carga: number | null; repeticoes: string | null };
+  /** Usar a carga e as repetições da ficha em todas as séries. */
+  limpar?: boolean;
+};
+
+export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: string, exercicios: ExercicioParaSalvar[]): Promise<Resposta> {
   if (!Number.isInteger(dia) || dia < 0 || dia > 6) return { ok: false, erro: "Escolha o dia." };
   if (foco.trim().length > 120) return { ok: false, erro: "O que será trabalhado pode ter até 120 letras." };
   if (exercicios.length > 40) return { ok: false, erro: "Use no máximo 40 exercícios por dia." };
@@ -98,6 +107,8 @@ export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: st
       unidade: e.unidade,
       medida: e.medida,
       obs: e.obs?.trim() || null,
+      ...(e.id && e.antes ? { carga_antes: e.antes.carga, repeticoes_antes: e.antes.repeticoes } : {}),
+      limpar: e.limpar === true,
     })),
   });
   if (!error) return { ok: true };
@@ -110,12 +121,12 @@ export async function treinoDaAula(aulaId: string): Promise<TreinoDaAula> {
   const { data, error } = await supabase.rpc("treino_da_aula", { p_aula: aulaId });
   const vazio: TreinoDaAula = { dia: null, iniciado: null, encerrado: null, registros: [] };
   if (error || !data) return vazio;
-  const d = data as { dia: number | null; iniciado: string | null; encerrado: string | null; registros: { exercicio: string; feito: boolean; series: unknown }[] };
+  const d = data as { dia: number | null; iniciado: string | null; encerrado: string | null; registros: { exercicio: string; feito: boolean; series: unknown; base?: unknown }[] };
   return {
     dia: d.dia ?? null,
     iniciado: d.iniciado ?? null,
     encerrado: d.encerrado ?? null,
-    registros: (d.registros ?? []).filter((r) => r.exercicio).map((r) => ({ exercicioId: r.exercicio, feito: r.feito, series: lerSeries(r.series) })),
+    registros: (d.registros ?? []).filter((r) => r.exercicio).map((r) => ({ exercicioId: r.exercicio, feito: r.feito, series: lerSeries(r.series), base: lerSeries(r.base) })),
   };
 }
 

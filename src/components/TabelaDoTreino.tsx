@@ -1,4 +1,4 @@
-import { rotuloDescanso, textoDaCarga, type Exercicio } from "@/lib/treino";
+import { rotuloDescanso, textoDaCarga, textoDaProximaAula, type Exercicio } from "@/lib/treino";
 
 /** Decisão 114: os exercícios de um dia, só para ler (séries, repetições, carga e descanso). */
 export function TabelaDoTreino({ exercicios }: { exercicios: Exercicio[] }) {
@@ -16,6 +16,11 @@ export function TabelaDoTreino({ exercicios }: { exercicios: Exercicio[] }) {
               <Dado rotulo="Carga">{textoDaCarga(e.cargaKg, e.unidade) || "—"}</Dado>
               <Dado rotulo="Descanso">{rotuloDescanso(e.descansoSeg) || "—"}</Dado>
             </span>
+            {textoDaProximaAula(e) && (
+              <span className="mt-1.5 block text-[13.5px] text-ink-2">
+                <b>Próxima aula:</b> {textoDaProximaAula(e)}
+              </span>
+            )}
             {e.obs && <span className="mt-1.5 block text-[13.5px] text-ink-2">{e.obs}</span>}
           </span>
         </li>

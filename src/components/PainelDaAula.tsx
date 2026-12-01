@@ -107,7 +107,14 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
           <TrocarTreino aulaId={d.aulaId} dias={d.diasComTreino} escolhido={d.dia} padrao={d.diaPadrao} />
         )}
         {d.exercicios.length > 0 && d.aulaId ? (
-          <TreinoAoVivo key={d.dia ?? -1} aulaId={d.aulaId} exercicios={d.exercicios} registros={d.registros} dia={d.diaGuardado ?? null} />
+          <TreinoAoVivo
+            // Outra aula, outro dia ou outros exercícios: começa de novo, com os valores atuais.
+            key={`${d.aulaId}:${d.dia ?? -1}:${d.exercicios.map((e) => e.id).join()}`}
+            aulaId={d.aulaId}
+            exercicios={d.exercicios}
+            registros={d.registros}
+            dia={d.diaGuardado ?? null}
+          />
         ) : (
           !d.foco && (
             <p className="text-[15px] text-ink-3">
