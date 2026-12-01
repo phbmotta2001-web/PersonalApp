@@ -77,6 +77,13 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
   return t;
 }
 
+/** Nomes de exercícios que o personal já usa nas fichas, para sugerir (decisão 130). Vazio se não der para ler. */
+export async function meusNomesDeExercicios(): Promise<string[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("meus_nomes_de_exercicios");
+  return error || !Array.isArray(data) ? [] : (data as string[]);
+}
+
 /** O exercício e o que a tela mostrava ao abrir (o banco só troca o campo que a pessoa mudou). */
 export type ExercicioParaSalvar = Exercicio & {
   antes?: { carga: number | null; repeticoes: string | null };

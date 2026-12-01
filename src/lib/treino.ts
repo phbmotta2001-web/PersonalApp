@@ -112,6 +112,34 @@ export const resumoDoExercicio = (e: Exercicio) => {
     .join(" · ");
 };
 
+/** O nome para comparar: sem acentos, espaços extras nem maiúsculas (igual à função nome_do_exercicio do banco). */
+export const chaveDoNome = (nome: string) =>
+  nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Até 5 nomes já usados que combinam com o que foi digitado (2 letras ou mais); os que começam igual vêm antes. */
+export function sugestoesDeNome(texto: string, nomes: string[]): string[] {
+  const busca = chaveDoNome(texto);
+  if (busca.length < 2) return [];
+  const ordem = (nome: string) => {
+    const chave = chaveDoNome(nome);
+    if (chave.startsWith(busca)) return 0;
+    if (chave.includes(` ${busca}`)) return 1;
+    return chave.includes(busca) ? 2 : 3;
+  };
+  return nomes
+    .filter((nome) => nome !== texto.trim())
+    .map((nome) => ({ nome, ordem: ordem(nome) }))
+    .filter((x) => x.ordem < 3)
+    .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, "pt-BR"))
+    .slice(0, 5)
+    .map((x) => x.nome);
+}
+
 /** Primeiro número das repetições ("8-12" → 8). */
 export const primeiraRepeticao = (r: string | null): number | null => {
   const n = (r ?? "").match(/\d+/)?.[0];

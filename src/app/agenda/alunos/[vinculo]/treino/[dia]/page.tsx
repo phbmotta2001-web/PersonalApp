@@ -7,7 +7,7 @@ import { Cabecalho, Carregando } from "@/components/Formulario";
 import { lerFichaDoAluno } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { lerMatricula } from "@/data/matriculas";
-import { treinoCompleto } from "@/data/treino";
+import { meusNomesDeExercicios, treinoCompleto } from "@/data/treino";
 import { DIAS } from "@/lib/expediente";
 
 export const metadata: Metadata = {
@@ -29,7 +29,12 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
   const { vinculo, dia: diaTexto } = await params;
   await exigirPersonal(`/agenda/alunos/${vinculo}/treino/${diaTexto}`);
   const dia = Number(diaTexto);
-  const [aluno, matricula, treino] = await Promise.all([lerFichaDoAluno(vinculo), lerMatricula(vinculo), treinoCompleto(vinculo)]);
+  const [aluno, matricula, treino, nomes] = await Promise.all([
+    lerFichaDoAluno(vinculo),
+    lerMatricula(vinculo),
+    treinoCompleto(vinculo),
+    meusNomesDeExercicios(),
+  ]);
   const ficha = `/agenda/alunos/${vinculo}`;
   // Só os dias de aula do aluno (ou um dia que ainda tem treino, para poder apagar).
   const diaDeAula = matricula?.horarios.some((h) => h.dia === dia) ?? false;
@@ -67,6 +72,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
           focoInicial={treino.focos[dia] ?? ""}
           exerciciosIniciais={treino.exercicios[dia] ?? []}
           outrosDias={outrosDias}
+          nomes={nomes}
           voltar={ficha}
         />
       </div>

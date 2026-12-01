@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { salvarTreinoDoDia, treinoCompleto, type ExercicioParaSalvar } from "@/data/treino";
 import { DESCANSOS, lerNumero, textoDaProximaAula, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
 import { Aviso, ESTILO_CAIXA } from "../Formulario";
+import { NomeDoExercicio } from "./NomeDoExercicio";
 
 // Decisão 114: o personal monta o treino de um dia: o que será trabalhado (aparece no "próximo
 // treino") e os exercícios, um por linha, com séries, repetições, carga e descanso.
@@ -56,6 +57,7 @@ export function EditorDoTreinoDoDia({
   focoInicial,
   exerciciosIniciais,
   outrosDias = [],
+  nomes = [],
   voltar,
 }: {
   vinculoId: string;
@@ -64,6 +66,8 @@ export function EditorDoTreinoDoDia({
   exerciciosIniciais: Exercicio[];
   /** Os outros dias de aula do aluno, para usar o mesmo treino neles. */
   outrosDias?: { dia: number; nome: string; temTreino: boolean }[];
+  /** Nomes de exercícios que o personal já usa, para sugerir. */
+  nomes?: string[];
   voltar: string;
 }) {
   const router = useRouter();
@@ -174,13 +178,12 @@ export function EditorDoTreinoDoDia({
             <li key={l.chave} className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface p-3">
               <div className="flex items-center gap-2">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[13px] font-bold text-ink-2">{i + 1}</span>
-                <input
-                  aria-label={`Exercício ${i + 1}`}
-                  value={l.nome}
-                  maxLength={80}
-                  onChange={(e) => mudar(l.chave, { nome: e.target.value })}
-                  placeholder="Ex.: supino reto"
-                  className={`${CAMPO} min-w-0 flex-1 font-semibold`}
+                <NomeDoExercicio
+                  rotulo={`Exercício ${i + 1}`}
+                  valor={l.nome}
+                  nomes={nomes}
+                  aoMudar={(nome) => mudar(l.chave, { nome })}
+                  className={`${CAMPO} font-semibold`}
                 />
                 <button
                   type="button"
