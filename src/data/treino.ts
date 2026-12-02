@@ -213,16 +213,24 @@ export async function evolucaoDoTreino(vinculoId: string): Promise<PontoDeTreino
 
 // ─── Relatório do mês (decisão 117) ───────────────────────────────────────────────────────────
 
-/** Personal: alunos ativos com o número de aulas com treino registrado no mês e se já enviou. mes: "AAAA-MM". */
-export async function relatoriosDoMes(mes: string): Promise<{ vinculoId: string; aulas: number; enviadoEm: string | null }[]> {
+/**
+ * Personal: alunos ativos com o número de aulas com treino registrado no mês, se já enviou e
+ * se escolheu não enviar (decisão 133). mes: "AAAA-MM".
+ */
+export async function relatoriosDoMes(mes: string): Promise<{ vinculoId: string; aulas: number; enviadoEm: string | null; naoEnviar: boolean }[]> {
   if (!/^\d{4}-\d{2}$/.test(mes)) return [];
   const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.rpc("relatorios_do_mes", { p_mes: `${mes}-01` });
+  const [{ data, error }, { data: nao }] = await Promise.all([
+    supabase.rpc("relatorios_do_mes", { p_mes: `${mes}-01` }),
+    supabase.from("relatorios_nao_enviados").select("vinculo_id").eq("mes", `${mes}-01`),
+  ]);
   if (error || !Array.isArray(data)) return [];
+  const naoEnviar = new Set((nao ?? []).map((n) => n.vinculo_id as string));
   return (data as { vinculo_id: string; aulas: number; enviado_em: string | null }[]).map((r) => ({
     vinculoId: r.vinculo_id,
     aulas: r.aulas,
     enviadoEm: r.enviado_em,
+    naoEnviar: naoEnviar.has(r.vinculo_id),
   }));
 }
 
@@ -233,18 +241,11 @@ export async function enviarRelatorioDoMes(vinculoId: string, mes: string): Prom
   return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível enviar o relatório.") } : { ok: true };
 }
 
-/** Decisão 131: o personal tocou em "Não enviar" nos relatórios do mês (sai do "Precisa de você"). */
-export async function relatoriosDispensados(mes: string): Promise<boolean> {
-  if (!/^\d{4}-\d{2}$/.test(mes)) return false;
-  const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.from("relatorios_dispensados").select("mes").eq("mes", `${mes}-01`).limit(1);
-  return !error && (data ?? []).length > 0;
-}
-
-export async function dispensarRelatoriosDoMes(mes: string): Promise<Resposta> {
+/** Decisão 133: o personal escolheu não enviar o relatório deste aluno (sai do "Precisa de você"). */
+export async function naoEnviarRelatorio(vinculoId: string, mes: string): Promise<Resposta> {
   if (!/^\d{4}-\d{2}$/.test(mes)) return { ok: false, erro: "Escolha o mês." };
   const supabase = await criarClienteSupabase();
-  const { error } = await supabase.rpc("dispensar_relatorios_do_mes", { p_mes: `${mes}-01` });
+  const { error } = await supabase.rpc("nao_enviar_relatorio", { p_vinculo: vinculoId, p_mes: `${mes}-01` });
   return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível tirar o aviso.") } : { ok: true };
 }
 

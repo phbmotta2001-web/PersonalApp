@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { dispensarRelatoriosDoMes, encerrarTreino, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
+import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
 import { nomeDoDia } from "@/lib/expediente";
 
 // Decisão 117: o personal começa o treino antes da hora, encerra antes do fim e troca o treino da aula.
@@ -58,10 +58,10 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
   );
 }
 
-/** Decisão 131: tira do "Precisa de você" o aviso dos relatórios do mês, sem enviar. */
-export function NaoEnviarRelatorios({ mes }: { mes: string }) {
+/** Decisão 133: não enviar o relatório de um aluno; o aviso dele sai do "Precisa de você". */
+export function NaoEnviarRelatorio({ vinculoId, mes }: { vinculoId: string; mes: string }) {
   const router = useRouter();
-  const [pendente, dispensar] = useTransition();
+  const [pendente, decidir] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-1">
@@ -69,8 +69,8 @@ export function NaoEnviarRelatorios({ mes }: { mes: string }) {
         type="button"
         disabled={pendente}
         onClick={() =>
-          dispensar(async () => {
-            const r = await dispensarRelatoriosDoMes(mes);
+          decidir(async () => {
+            const r = await naoEnviarRelatorio(vinculoId, mes);
             if (!r.ok) return setErro(r.erro);
             router.refresh();
           })

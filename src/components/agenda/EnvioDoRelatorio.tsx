@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Icone } from "@/components/Icone";
 import { ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO } from "@/components/Formulario";
 import { enviarRelatorioDoMes } from "@/data/treino";
+import { NaoEnviarRelatorio } from "../ControlesDoTreino";
 import { linkWhatsapp } from "@/lib/convite";
 
 // Decisão 117: o personal escolhe enviar o relatório no app (o aluno vê um botão no Início) e/ou pelo WhatsApp.
@@ -12,6 +13,8 @@ export function EnvioDoRelatorio({
   vinculoId,
   mes,
   enviadoEm,
+  naoEnviar = false,
+  podeNaoEnviar = false,
   semConta,
   whatsapp,
   texto,
@@ -19,6 +22,9 @@ export function EnvioDoRelatorio({
   vinculoId: string;
   mes: string;
   enviadoEm: string | null;
+  /** Decisão 133: o personal escolheu não enviar (e se ainda pode escolher: só mês que acabou). */
+  naoEnviar?: boolean;
+  podeNaoEnviar?: boolean;
   semConta: boolean;
   whatsapp: string | null;
   /** Mensagem do WhatsApp: [sem o app, com o app]. */
@@ -62,6 +68,12 @@ export function EnvioDoRelatorio({
       ) : (
         <p className="text-[13.5px] text-ink-3">Sem WhatsApp na ficha do aluno.</p>
       )}
+      {!noApp &&
+        (naoEnviar ? (
+          <p className="text-[13.5px] text-ink-3">Você escolheu não enviar este relatório. Se mudar de ideia, ainda dá para enviar.</p>
+        ) : (
+          podeNaoEnviar && <NaoEnviarRelatorio vinculoId={vinculoId} mes={mes} />
+        ))}
       {erro && <p className="text-[14px] font-semibold text-bad">{erro}</p>}
     </section>
   );

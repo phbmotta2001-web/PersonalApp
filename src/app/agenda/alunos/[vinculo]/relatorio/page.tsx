@@ -55,7 +55,8 @@ async function Conteudo({
       </div>
     );
   const r = montarRelatorio(pontos, avaliacoes, mes);
-  const enviadoEm = envios.find((e) => e.vinculoId === vinculo)?.enviadoEm ?? null;
+  const envio = envios.find((e) => e.vinculoId === vinculo);
+  const enviadoEm = envio?.enviadoEm ?? null;
   const semConta = !!aluno.semConta;
 
   return (
@@ -88,6 +89,8 @@ async function Conteudo({
           vinculoId={vinculo}
           mes={mes}
           enviadoEm={enviadoEm}
+          naoEnviar={envio?.naoEnviar ?? false}
+          podeNaoEnviar={mes < atual}
           semConta={semConta}
           whatsapp={aluno.whatsapp}
           texto={[textoDoWhatsapp(aluno.nomeCompleto, r, false), textoDoWhatsapp(aluno.nomeCompleto, r, true)]}

@@ -6,6 +6,7 @@ import { Cabecalho, Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { listarMeusAlunos } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
+import { NaoEnviarRelatorio } from "@/components/ControlesDoTreino";
 import { relatoriosDoMes } from "@/data/treino";
 import { agoraEmBrasilia } from "@/lib/expediente";
 import { mesAnterior, mesPadraoDoRelatorio, mesSeguinte, nomeDoMes } from "@/lib/relatorio";
@@ -74,6 +75,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
                     <span className="flex items-center gap-1 text-[13.5px] font-semibold text-ok">
                       <Icone nome="certo" className="size-4" /> Enviado
                     </span>
+                  ) : r.naoEnviar ? (
+                    <span className="text-[13.5px] font-semibold text-ink-3">Não enviado</span>
                   ) : (
                     <span className="text-[13.5px] font-semibold text-brand">Ver e enviar</span>
                   )}
@@ -81,6 +84,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
                     ›
                   </span>
                 </Link>
+                {/* Decisão 133: "Não enviar" em cada relatório (só de mês que já acabou). */}
+                {!r.enviadoEm && !r.naoEnviar && mes < atual && (
+                  <div className="-mt-1.5 pb-3">
+                    <NaoEnviarRelatorio vinculoId={r.vinculoId} mes={mes} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

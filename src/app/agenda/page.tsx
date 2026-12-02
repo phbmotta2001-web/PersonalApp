@@ -13,9 +13,9 @@ import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
 import { lerFichaDoAluno } from "@/data/convites";
-import { relatoriosDispensados, relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
 import { mesAnterior, nomeDoMes as nomeDoMesDoRelatorio } from "@/lib/relatorio";
-import { IniciarTreino, NaoEnviarRelatorios } from "@/components/ControlesDoTreino";
+import { IniciarTreino, NaoEnviarRelatorio } from "@/components/ControlesDoTreino";
 import { diasComTreino } from "@/lib/treino";
 import { rotuloNivel } from "@/lib/aluno";
 import { aulasParaDecidir, pedidosPendentes, reposicoesPorAluno } from "@/data/aulas";
@@ -98,14 +98,14 @@ async function Conteudo() {
   // Decisão 117: nos 7 primeiros dias do mês, os relatórios do mês que acabou ainda não enviados.
   const mesDoRelatorio = mesAnterior(hoje.slice(0, 7));
   const inicioDoMes = Number(hoje.slice(8, 10)) <= 7;
-  const [concluidas, pedidosDeTurma, relatorios, dispensados] = await Promise.all([
+  const [concluidas, pedidosDeTurma, relatorios] = await Promise.all([
     experimentaisConcluidas(),
     pedidosDeFrequencia(),
     inicioDoMes ? relatoriosDoMes(mesDoRelatorio) : Promise.resolve([]),
-    inicioDoMes ? relatoriosDispensados(mesDoRelatorio) : Promise.resolve(false),
   ]);
-  // Decisão 131: "Não enviar" tira o aviso; os relatórios continuam na tela dos relatórios.
-  const relatoriosPorEnviar = dispensados ? 0 : relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm).length;
+  // Decisão 133: um aviso por aluno, cada um com "Não enviar" (o relatório continua na tela dos relatórios).
+  const relatoriosParaEnviar = relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm && !r.naoEnviar);
+  const relatoriosPorEnviar = relatoriosParaEnviar.length;
   const paraDecidir = pedidosDeTurma.filter((p) => !p.meu);
   // Decisão 88: aluno que aceitou o convite nos últimos 30 dias e ainda não está na agenda.
   const recemChegados = alunos.filter(
@@ -198,15 +198,21 @@ async function Conteudo() {
                 <strong>{c.nome.split(" ")[0]}</strong> avisou que pagou {centavosParaReais(c.valorCentavos)}: confirme o recebimento em Financeiro
               </Pendencia>
             ))}
-            {relatoriosPorEnviar > 0 && (
+            {relatoriosParaEnviar.slice(0, 3).map((r) => (
               <Pendencia
-                href={`/agenda/relatorios?mes=${mesDoRelatorio}`}
+                key={r.vinculoId}
+                href={`/agenda/alunos/${r.vinculoId}/relatorio?mes=${mesDoRelatorio}`}
                 icone="estrela"
                 tom="text-brand"
-                extra={<NaoEnviarRelatorios mes={mesDoRelatorio} />}
+                extra={<NaoEnviarRelatorio vinculoId={r.vinculoId} mes={mesDoRelatorio} />}
               >
-                <strong>Relatórios de {nomeDoMesDoRelatorio(mesDoRelatorio, true)}</strong> prontos: {relatoriosPorEnviar}{" "}
-                {relatoriosPorEnviar === 1 ? "aluno" : "alunos"} para ver e enviar
+                Relatório de {nomeDoMesDoRelatorio(mesDoRelatorio, true)} de{" "}
+                <strong>{(alunos.find((a) => a.vinculoId === r.vinculoId)?.nome ?? "aluno").split(" ")[0]}</strong>: ver e enviar
+              </Pendencia>
+            ))}
+            {relatoriosPorEnviar > 3 && (
+              <Pendencia href={`/agenda/relatorios?mes=${mesDoRelatorio}`} icone="estrela" tom="text-brand">
+                e mais {relatoriosPorEnviar - 3} {relatoriosPorEnviar - 3 === 1 ? "relatório" : "relatórios"} para ver
               </Pendencia>
             )}
             {atrasadas.slice(0, 3).map((c) => (
