@@ -96,7 +96,8 @@ export async function resumoDasCobrancas(hoje: string): Promise<{ aReceber: numb
   ]);
   const soma = (l: number[]) => l.reduce((s, v) => s + v, 0);
   return {
-    aReceber: soma((abertas ?? []).filter((c) => c.vencimento >= hoje).map((c) => c.valor_centavos)),
+    // Decisão 131: tudo o que falta receber, inclusive o que está atrasado.
+    aReceber: soma((abertas ?? []).map((c) => c.valor_centavos)),
     recebido: soma((pagas ?? []).map((c) => c.valor_pago_centavos ?? 0)),
     atrasado: soma((abertas ?? []).filter((c) => c.vencimento < hoje).map((c) => c.valor_centavos)),
   };
@@ -104,8 +105,8 @@ export async function resumoDasCobrancas(hoje: string): Promise<{ aReceber: numb
 
 /**
  * Financeiro do mês do personal (centavos): recebido no mês, a receber até o fim do
- * mês (as em aberto que vencem até lá + as mensalidades que ainda vão ser criadas)
- * e atrasado. `previsto` é a parte que ainda não virou cobrança.
+ * mês (as em aberto que vencem até lá, inclusive as atrasadas, + as mensalidades que ainda
+ * vão ser criadas) e atrasado (parte do a receber). `previsto` é a parte que ainda não virou cobrança.
  */
 export async function financeiroDoMes(
   hoje: string,
@@ -152,7 +153,7 @@ export async function financeiroDoMes(
   const emAberto = abertas ?? [];
   return {
     recebido: soma((pagas ?? []).map((c) => c.valor_pago_centavos ?? c.valor_centavos)),
-    aReceber: soma(emAberto.filter((c) => c.vencimento >= hoje && c.vencimento <= fimDoMes).map((c) => c.valor_centavos)) + previsto,
+    aReceber: soma(emAberto.filter((c) => c.vencimento <= fimDoMes).map((c) => c.valor_centavos)) + previsto,
     previsto,
     atrasado: soma(emAberto.filter((c) => c.vencimento < hoje).map((c) => c.valor_centavos)),
   };

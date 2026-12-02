@@ -3,6 +3,7 @@
 // Treino do aluno do personal, só por texto (decisão 81, migração 45).
 
 import { criarClienteSupabase } from "@/lib/supabase/servidor";
+import { linkDoYoutube } from "@/lib/treino";
 import type { Exercicio, MedidaDaSerie, PontoDeTreino, SerieFeita, TreinoCompleto, TreinoDaAula, Unidade } from "@/lib/treino";
 import type { Resposta } from "./conta";
 
@@ -55,6 +56,7 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
       unidade?: string;
       medida?: string;
       obs?: string | null;
+      video?: string | null;
       proximas?: unknown;
     }[];
   };
@@ -71,6 +73,7 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
       unidade: unidade(e.unidade),
       medida: medida(e.medida),
       obs: e.obs ?? null,
+      video: e.video ?? null,
       proximas: lerSeries(e.proximas),
     });
   }
@@ -99,6 +102,7 @@ export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: st
   if (exercicios.some((e) => e.cargaKg != null && (Number.isNaN(e.cargaKg) || e.cargaKg < 0 || e.cargaKg > 2000)))
     return { ok: false, erro: "Confira as cargas." };
   if (exercicios.some((e) => (e.obs ?? "").trim().length > 200)) return { ok: false, erro: "A observação de cada exercício pode ter até 200 letras." };
+  if (exercicios.some((e) => e.video && linkDoYoutube(e.video) === false)) return { ok: false, erro: "Confira os vídeos: use links do YouTube." };
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("salvar_treino_do_dia", {
     p_vinculo: vinculoId,
@@ -114,6 +118,7 @@ export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: st
       unidade: e.unidade,
       medida: e.medida,
       obs: e.obs?.trim() || null,
+      video: e.video ? linkDoYoutube(e.video) || null : null,
       ...(e.id && e.antes ? { carga_antes: e.antes.carga, repeticoes_antes: e.antes.repeticoes } : {}),
       limpar: e.limpar === true,
     })),
@@ -226,6 +231,21 @@ export async function enviarRelatorioDoMes(vinculoId: string, mes: string): Prom
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("enviar_relatorio_mes", { p_vinculo: vinculoId, p_mes: `${mes}-01` });
   return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível enviar o relatório.") } : { ok: true };
+}
+
+/** Decisão 131: o personal tocou em "Não enviar" nos relatórios do mês (sai do "Precisa de você"). */
+export async function relatoriosDispensados(mes: string): Promise<boolean> {
+  if (!/^\d{4}-\d{2}$/.test(mes)) return false;
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.from("relatorios_dispensados").select("mes").eq("mes", `${mes}-01`).limit(1);
+  return !error && (data ?? []).length > 0;
+}
+
+export async function dispensarRelatoriosDoMes(mes: string): Promise<Resposta> {
+  if (!/^\d{4}-\d{2}$/.test(mes)) return { ok: false, erro: "Escolha o mês." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("dispensar_relatorios_do_mes", { p_mes: `${mes}-01` });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível tirar o aviso.") } : { ok: true };
 }
 
 /** Aluno: relatórios recebidos, do mais novo ao mais antigo. mes: "AAAA-MM". */

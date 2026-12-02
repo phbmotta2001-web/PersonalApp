@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { salvarTreinoDoDia, treinoCompleto, type ExercicioParaSalvar } from "@/data/treino";
-import { DESCANSOS, lerNumero, textoDaProximaAula, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
+import { DESCANSOS, lerNumero, linkDoYoutube, textoDaProximaAula, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
 import { Aviso, ESTILO_CAIXA } from "../Formulario";
 import { NomeDoExercicio } from "./NomeDoExercicio";
 
@@ -23,6 +23,7 @@ interface Linha {
   unidade: Unidade;
   medida: MedidaDaSerie;
   obs: string;
+  video: string;
   /** O que veio do banco (para salvar só o que mudou) e as séries da próxima aula, se diferentes da ficha. */
   antes?: { carga: number | null; repeticoes: string | null };
   proxima?: string;
@@ -42,10 +43,11 @@ const paraLinha = (e: Exercicio): Linha => ({
   unidade: e.unidade,
   medida: e.medida,
   obs: e.obs ?? "",
+  video: e.video ?? "",
   antes: { carga: e.cargaKg, repeticoes: e.repeticoes },
   proxima: textoDaProximaAula(e),
 });
-const linhaVazia = (): Linha => ({ chave: proximaChave++, nome: "", series: "3", repeticoes: "", carga: "", descanso: "60", unidade: "kg", medida: "reps", obs: "" });
+const linhaVazia = (): Linha => ({ chave: proximaChave++, nome: "", series: "3", repeticoes: "", carga: "", descanso: "60", unidade: "kg", medida: "reps", obs: "", video: "" });
 // Escolha pequena dentro do rótulo do campo (kg/lb/placas, repetições/segundos).
 const ESCOLHA = "-my-1 rounded-[6px] bg-transparent py-0.5 text-[12.5px] font-bold text-brand outline-none";
 
@@ -116,8 +118,10 @@ export function EditorDoTreinoDoDia({
 
   const salvar = () => {
     // Linhas totalmente vazias são ignoradas.
-    const usadas = linhas.filter((l) => l.nome.trim() || l.repeticoes.trim() || l.carga.trim() || l.obs.trim());
+    const usadas = linhas.filter((l) => l.nome.trim() || l.repeticoes.trim() || l.carga.trim() || l.obs.trim() || l.video.trim());
     if (usadas.some((l) => !l.nome.trim())) return setAviso({ tipo: "erro", texto: "Escreva o nome de cada exercício." });
+    const semVideo = usadas.findIndex((l) => linkDoYoutube(l.video) === false);
+    if (semVideo >= 0) return setAviso({ tipo: "erro", texto: `O vídeo do exercício ${linhas.indexOf(usadas[semVideo]) + 1} precisa ser um link do YouTube.` });
     const ex: ExercicioParaSalvar[] = usadas.map((l) => ({
       id: l.id,
       nome: l.nome,
@@ -128,6 +132,7 @@ export function EditorDoTreinoDoDia({
       unidade: l.unidade,
       medida: l.medida,
       obs: l.obs.trim() || null,
+      video: linkDoYoutube(l.video) || null,
       antes: l.antes,
       limpar: l.limpar,
     }));
@@ -282,6 +287,17 @@ export function EditorDoTreinoDoDia({
                 onChange={(e) => mudar(l.chave, { obs: e.target.value })}
                 placeholder="Observações (ex.: banco no 3º furo, pegada fechada)"
                 className={`${CAMPO} text-[14px]`}
+              />
+              <input
+                aria-label={`Vídeo do exercício ${i + 1} (link do YouTube)`}
+                value={l.video}
+                maxLength={300}
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                onChange={(e) => mudar(l.chave, { video: e.target.value })}
+                placeholder="Vídeo de execução: link do YouTube (opcional)"
+                className={`${CAMPO} text-[14px] ${linkDoYoutube(l.video) === false ? "border-bad" : ""}`}
               />
               {linhas.length > 1 && (
                 <div className="flex gap-3 text-[13px] font-semibold text-ink-3">

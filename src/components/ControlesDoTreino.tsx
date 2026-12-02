@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { encerrarTreino, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
+import { dispensarRelatoriosDoMes, encerrarTreino, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
 import { nomeDoDia } from "@/lib/expediente";
 
 // Decisão 117: o personal começa o treino antes da hora, encerra antes do fim e troca o treino da aula.
@@ -42,7 +42,7 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
         type="button"
         disabled={pendente}
         onClick={() => {
-          if (!window.confirm("Encerrar o treino agora? O painel da aula sai do Início.")) return;
+          if (!window.confirm("Finalizar a aula agora? O painel da aula sai do Início.")) return;
           encerrar(async () => {
             const r = await encerrarTreino(aulaId);
             if (!r.ok) return setErro(r.erro);
@@ -51,9 +51,35 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
         }}
         className="flex min-h-12 items-center justify-center rounded-[14px] border border-on-deep/30 text-[15px] font-bold disabled:opacity-60"
       >
-        {pendente ? "Encerrando…" : "Encerrar treino"}
+        {pendente ? "Finalizando…" : "Finalizar aula"}
       </button>
       {erro && <p className="text-[14px] font-semibold">{erro}</p>}
+    </div>
+  );
+}
+
+/** Decisão 131: tira do "Precisa de você" o aviso dos relatórios do mês, sem enviar. */
+export function NaoEnviarRelatorios({ mes }: { mes: string }) {
+  const router = useRouter();
+  const [pendente, dispensar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        disabled={pendente}
+        onClick={() =>
+          dispensar(async () => {
+            const r = await dispensarRelatoriosDoMes(mes);
+            if (!r.ok) return setErro(r.erro);
+            router.refresh();
+          })
+        }
+        className="min-h-9 self-start rounded-full border border-line px-3 text-[13.5px] font-semibold text-ink-2 disabled:opacity-60"
+      >
+        {pendente ? "Tirando…" : "Não enviar"}
+      </button>
+      {erro && <p className="text-[13px] font-semibold text-bad">{erro}</p>}
     </div>
   );
 }

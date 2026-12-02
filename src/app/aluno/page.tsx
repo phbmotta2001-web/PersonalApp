@@ -169,7 +169,7 @@ async function Conteudo() {
       {/* Decisão 113: a aula acontecendo agora vem antes de tudo (como no Início do professor). */}
       {/* Atualiza sozinho quando a aula começa ou termina. */}
       <AtualizarNaHora
-        momentos={[aoVivo?.fim, proxima?.inicio, doEstudio?.aula.inicio]}
+        momentos={[aoVivo?.fim, aoVivo && new Date(Date.parse(aoVivo.fim) + 30 * 60_000).toISOString(), proxima?.inicio, doEstudio?.aula.inicio]}
         aCada={!aoVivo && proxima && Date.parse(proxima.inicio) - agora.getTime() < 2 * 3_600_000 ? 60_000 : undefined}
       />
       {painel && <PainelDaAula d={painel} />}

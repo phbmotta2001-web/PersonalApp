@@ -13,9 +13,9 @@ import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
 import { lerFichaDoAluno } from "@/data/convites";
-import { relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { relatoriosDispensados, relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
 import { mesAnterior, nomeDoMes as nomeDoMesDoRelatorio } from "@/lib/relatorio";
-import { IniciarTreino } from "@/components/ControlesDoTreino";
+import { IniciarTreino, NaoEnviarRelatorios } from "@/components/ControlesDoTreino";
 import { diasComTreino } from "@/lib/treino";
 import { rotuloNivel } from "@/lib/aluno";
 import { aulasParaDecidir, pedidosPendentes, reposicoesPorAluno } from "@/data/aulas";
@@ -83,7 +83,7 @@ async function Conteudo() {
   const [naoLidos, pedidos, aulas, financeiro, cobrancas, aniversarios, suspensas, alunos, decidir, reposicoes, estudios, turmasHoje, matriculas] = await Promise.all([
     contarAvisosNaoLidos(),
     pedidosPendentes(),
-    listarAulas(agora.toISOString(), new Date(agora.getTime() + 7 * 86_400_000).toISOString()),
+    listarAulas(new Date(agora.getTime() - FOLGA_DA_AULA).toISOString(), new Date(agora.getTime() + 7 * 86_400_000).toISOString()),
     financeiroDoMes(hoje),
     listarCobrancas(),
     aniversariantesDoMes(hoje),
@@ -97,27 +97,33 @@ async function Conteudo() {
   ]);
   // Decisão 117: nos 7 primeiros dias do mês, os relatórios do mês que acabou ainda não enviados.
   const mesDoRelatorio = mesAnterior(hoje.slice(0, 7));
-  const [concluidas, pedidosDeTurma, relatorios] = await Promise.all([
+  const inicioDoMes = Number(hoje.slice(8, 10)) <= 7;
+  const [concluidas, pedidosDeTurma, relatorios, dispensados] = await Promise.all([
     experimentaisConcluidas(),
     pedidosDeFrequencia(),
-    Number(hoje.slice(8, 10)) <= 7 ? relatoriosDoMes(mesDoRelatorio) : Promise.resolve([]),
+    inicioDoMes ? relatoriosDoMes(mesDoRelatorio) : Promise.resolve([]),
+    inicioDoMes ? relatoriosDispensados(mesDoRelatorio) : Promise.resolve(false),
   ]);
-  const relatoriosPorEnviar = relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm).length;
+  // Decisão 131: "Não enviar" tira o aviso; os relatórios continuam na tela dos relatórios.
+  const relatoriosPorEnviar = dispensados ? 0 : relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm).length;
   const paraDecidir = pedidosDeTurma.filter((p) => !p.meu);
   // Decisão 88: aluno que aceitou o convite nos últimos 30 dias e ainda não está na agenda.
   const recemChegados = alunos.filter(
     (a) => a.situacao === "ativo" && a.aceitoEm && agora.getTime() - Date.parse(a.aceitoEm) < 30 * 86_400_000 && !matriculas[a.vinculoId],
   );
   const emAndamento = await aulaEmAndamento(turmasHoje, agora);
+  // Decisão 131: a aula fica aberta até meia hora depois do fim (ou até o personal finalizar).
   const vindouras = aulas.filter(
-    (a) => (a.situacao === "agendada" || a.situacao === "confirmada") && Date.parse(a.fim) > agora.getTime() && !a.treinoEncerrado,
+    (a) => (a.situacao === "agendada" || a.situacao === "confirmada") && Date.parse(a.fim) + FOLGA_DA_AULA > agora.getTime() && !a.treinoEncerrado,
   );
   // Decisão 113: a aula particular que está acontecendo agora vira um painel grande no alto,
   // com o perfil do aluno e o treino do dia; o cartão "próxima aula" passa para a seguinte.
   // Decisão 117: o personal pode começar o treino antes da hora.
-  const aoVivo = vindouras.find((a) => Date.parse(a.inicio) <= agora.getTime() || a.treinoIniciado);
+  // Decisão 131: quando a aula seguinte começa, ela entra no lugar da que passou do horário.
+  const comecadas = vindouras.filter((a) => Date.parse(a.inicio) <= agora.getTime() || a.treinoIniciado);
+  const aoVivo = comecadas.find((a) => Date.parse(a.fim) > agora.getTime()) ?? comecadas.at(-1);
   const painel = aoVivo ? await painelDaAula(aoVivo) : null;
-  const seguintes = aoVivo ? vindouras.filter((a) => a !== aoVivo) : vindouras;
+  const seguintes = vindouras.filter((a) => !comecadas.includes(a));
   // Decisão 118: o cartão grande mostra só a próxima aula de hoje; sem mais aulas hoje, "bom descanso".
   const proxima = seguintes[0] && emBrasilia(seguintes[0].inicio).data === hoje ? seguintes[0] : undefined;
   const resto = proxima ? seguintes.slice(1) : seguintes;
@@ -193,7 +199,12 @@ async function Conteudo() {
               </Pendencia>
             ))}
             {relatoriosPorEnviar > 0 && (
-              <Pendencia href={`/agenda/relatorios?mes=${mesDoRelatorio}`} icone="estrela" tom="text-brand">
+              <Pendencia
+                href={`/agenda/relatorios?mes=${mesDoRelatorio}`}
+                icone="estrela"
+                tom="text-brand"
+                extra={<NaoEnviarRelatorios mes={mesDoRelatorio} />}
+              >
                 <strong>Relatórios de {nomeDoMesDoRelatorio(mesDoRelatorio, true)}</strong> prontos: {relatoriosPorEnviar}{" "}
                 {relatoriosPorEnviar === 1 ? "aluno" : "alunos"} para ver e enviar
               </Pendencia>
@@ -239,7 +250,7 @@ async function Conteudo() {
 
       {/* Decisão 108: tudo o que precisa do professor fica em cima, antes de qualquer outra coisa. */}
       {/* Atualiza sozinho quando a aula particular (ou a turma do estúdio) começa ou termina. */}
-      <AtualizarNaHora momentos={[aoVivo?.fim, seguintes[0]?.inicio, ...turmasHoje.flatMap((t) => [t.inicio, t.fim])]} />
+      <AtualizarNaHora momentos={[aoVivo?.fim, aoVivo && new Date(Date.parse(aoVivo.fim) + FOLGA_DA_AULA).toISOString(), seguintes[0]?.inicio, ...turmasHoje.flatMap((t) => [t.inicio, t.fim])]} />
       {painel && <PainelDaAula d={painel} />}
       {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} />}
       {temPendencia && precisaDeVoce}
@@ -470,7 +481,10 @@ function diaCurto(inicio: string): string {
   return `${curtoDoDia(diaDaSemana(data)).toLowerCase()} ${dataCurta(data)}`;
 }
 
-function Pendencia({ href, icone, tom, children }: { href: string; icone: NomeIcone; tom: string; children: React.ReactNode }) {
+/** Decisão 131: a aula particular fecha sozinha meia hora depois do fim. */
+const FOLGA_DA_AULA = 30 * 60_000;
+
+function Pendencia({ href, icone, tom, children, extra }: { href: string; icone: NomeIcone; tom: string; children: React.ReactNode; extra?: React.ReactNode }) {
   return (
     <li>
       <Link href={href} className="flex items-center gap-2.5 py-2 text-[14.5px]">
@@ -478,6 +492,7 @@ function Pendencia({ href, icone, tom, children }: { href: string; icone: NomeIc
         <span className="min-w-0 flex-1">{children}</span>
         <span className="text-ink-3" aria-hidden="true">›</span>
       </Link>
+      {extra && <div className="-mt-1 pb-2 pl-[28px]">{extra}</div>}
     </li>
   );
 }

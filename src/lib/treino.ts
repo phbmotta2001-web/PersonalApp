@@ -22,6 +22,8 @@ export interface Exercicio {
   unidade: Unidade;
   medida: MedidaDaSerie;
   obs: string | null;
+  /** Decisão 131: link do YouTube com o vídeo de execução (opcional). */
+  video?: string | null;
   /** Decisão 129: as séries com que a próxima aula começa (últimos valores usados). */
   proximas?: SerieFeita[];
 }
@@ -111,6 +113,17 @@ export const resumoDoExercicio = (e: Exercicio) => {
     .filter(Boolean)
     .join(" · ");
 };
+
+/**
+ * Decisão 131: o link do vídeo como fica salvo. Vazio = sem vídeo (null); link que não é do
+ * YouTube = false. Aceita sem o "https://" (como vem ao copiar de alguns lugares).
+ */
+export function linkDoYoutube(texto: string): string | null | false {
+  const t = texto.trim();
+  if (!t) return null;
+  const link = /^https?:\/\//i.test(t) ? t.replace(/^http:/i, "https:") : `https://${t}`;
+  return link.length <= 300 && /^https:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\/\S+$/i.test(link) ? link : false;
+}
 
 /** O nome para comparar: sem acentos, espaços extras nem maiúsculas (igual à função nome_do_exercicio do banco). */
 export const chaveDoNome = (nome: string) =>

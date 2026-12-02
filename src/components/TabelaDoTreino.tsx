@@ -1,3 +1,4 @@
+import { VideoDoExercicio } from "./VideoDoExercicio";
 import { rotuloDescanso, textoDaCarga, textoDaProximaAula, type Exercicio } from "@/lib/treino";
 
 /** Decisão 114: os exercícios de um dia, só para ler (séries, repetições, carga e descanso). */
@@ -22,6 +23,7 @@ export function TabelaDoTreino({ exercicios }: { exercicios: Exercicio[] }) {
               </span>
             )}
             {e.obs && <span className="mt-1.5 block text-[13.5px] text-ink-2">{e.obs}</span>}
+            {e.video && <VideoDoExercicio link={e.video} className="mt-1.5" />}
           </span>
         </li>
       ))}

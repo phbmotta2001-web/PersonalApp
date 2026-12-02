@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { registrarSeries, treinoDaAula } from "@/data/treino";
+import { VideoDoExercicio } from "./VideoDoExercicio";
 import { lerNumero, resumoDoExercicio, rotuloDaMedida, seriesDaProximaAula, textoDaCarga, type Exercicio, type RegistroDoExercicio, type SerieFeita } from "@/lib/treino";
 
 // Decisões 114 e 117: durante a aula, o treino com o exercício atual em destaque, cada série com a
@@ -180,6 +181,7 @@ export function TreinoAoVivo({
                   </p>
                   {resumoDoExercicio(e) && <p className="mt-0.5 text-[14px] text-ink-3">{resumoDoExercicio(e)}</p>}
                   {e.obs && <p className="mt-1 rounded-[10px] bg-surface-2 px-2.5 py-1.5 text-[14px] text-ink-2">{e.obs}</p>}
+                  {e.video && <VideoDoExercicio link={e.video} className="mt-1.5" />}
                 </div>
                 <button
                   type="button"

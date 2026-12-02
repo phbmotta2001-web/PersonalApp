@@ -81,9 +81,16 @@ async function Conteudo() {
         <Numero titulo="A receber" valor={financeiro.aReceber} />
         <Numero titulo="Atrasado" valor={financeiro.atrasado} cor={financeiro.atrasado > 0 ? "text-bad" : undefined} />
       </section>
-      {financeiro.previsto > 0 && (
+      {(financeiro.previsto > 0 || financeiro.atrasado > 0) && (
         <p className="-mt-2 text-[13px] text-ink-3 lg:mt-[-8px]">
-          A receber inclui {centavosParaReais(financeiro.previsto)} de mensalidades que ainda vão ser geradas.
+          A receber inclui{" "}
+          {[
+            financeiro.atrasado > 0 && `${centavosParaReais(financeiro.atrasado)} em atraso`,
+            financeiro.previsto > 0 && `${centavosParaReais(financeiro.previsto)} de mensalidades que ainda vão ser geradas`,
+          ]
+            .filter(Boolean)
+            .join(" e ")}
+          .
         </p>
       )}
       {/* Decisão 102: quanto recebe no mês, por origem (estúdios, personal, online, avulsas). */}

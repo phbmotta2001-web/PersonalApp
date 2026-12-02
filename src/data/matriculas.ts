@@ -211,6 +211,8 @@ export async function aulaAgoraDoAluno(): Promise<{ id: string; inicio: string; 
   const { supabase, id } = await usuarioAtual();
   if (!id) return null;
   const agora = new Date().toISOString();
+  // Decisão 131: a aula continua aberta até meia hora depois do fim.
+  const fimMinimo = new Date(Date.now() - 30 * 60_000).toISOString();
   const { data } = await supabase
     .from("aulas")
     .select("id, inicio, fim, local, vinculo_id")
@@ -219,10 +221,10 @@ export async function aulaAgoraDoAluno(): Promise<{ id: string; inicio: string; 
     // e que o personal ainda não encerrou.
     .or(`inicio.lte.${agora},treino_iniciado_em.not.is.null`)
     .is("treino_encerrado_em", null)
-    .gt("fim", agora)
+    .gt("fim", fimMinimo)
     .in("situacao", ["agendada", "confirmada"])
     .not("vinculo_id", "is", null)
-    .order("inicio")
+    .order("inicio", { ascending: false })
     .limit(1);
   const a = data?.[0];
   return a ? { id: a.id, inicio: a.inicio, fim: a.fim, local: a.local, vinculoId: a.vinculo_id as string } : null;
