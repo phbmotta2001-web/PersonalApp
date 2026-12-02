@@ -498,7 +498,7 @@ export function FormMatricula({
         )}
         {dados.diaVencimento != null && (
           <p className="-mt-1 rounded-[12px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
-            {textoDosVencimentos(dados.inicio, dados.diaVencimento, ciclo, atual ? hoje : null)}
+            {textoDosVencimentos(dados.inicio, dados.diaVencimento, ciclo, atual ? hoje : null, atual?.diaVencimento)}
           </p>
         )}
         <fieldset className="flex flex-col gap-2">
@@ -598,19 +598,23 @@ const dataBr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 /**
  * Explica as datas como o banco calcula (gerar_cobrancas): a 1ª mensalidade vence no
- * início e cobre até o 1º vencimento normal (proporcional, se o dia for outro); depois,
- * vence a cada ciclo no dia escolhido. Alterando (hoje informado): só o próximo vencimento.
+ * início e cobre até o 1º vencimento normal (pelas aulas do período, se o dia for outro, decisão 135);
+ * depois, vence a cada ciclo no dia escolhido. Alterando (hoje informado): o próximo vencimento e,
+ * se o dia mudou, que as mensalidades em aberto mudam junto.
  */
-function textoDosVencimentos(inicio: string, dia: number, ciclo: number, hoje: string | null): string {
+function textoDosVencimentos(inicio: string, dia: number, ciclo: number, hoje: string | null, diaSalvo?: number | null): string {
   const quando = ciclo === 1 ? `todo dia ${dia}` : `a cada ${ciclo} meses, no dia ${dia}`;
   const curto = dia > 28 ? " (ou no último dia, nos meses mais curtos)" : "";
-  if (hoje) return `Vence ${quando}${curto}. Próximo vencimento: ${dataBr(proximaDataNoDia(somarDias(hoje, -1), dia))}.`;
+  if (hoje) {
+    const mudou = diaSalvo != null && diaSalvo !== dia ? " As mensalidades em aberto deste mês em diante passam para o novo dia." : "";
+    return `Vence ${quando}${curto}. Próximo vencimento: ${dataBr(proximaDataNoDia(somarDias(hoje, -1), dia))}.${mudou}`;
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return `Vence ${quando}${curto}.`;
   const desde = ciclo > 1 ? proximoVencimento(inicio, diaDoMes(inicio), ciclo - 1) : inicio;
   const primeiro = proximaDataNoDia(desde, dia);
   const cheio = proximoVencimento(inicio, diaDoMes(inicio), ciclo) === primeiro;
   return (
-    `1ª mensalidade: vence no início (${dataBr(inicio)})${cheio ? "" : `, proporcional até ${dataBr(somarDias(primeiro, -1))}`}. ` +
+    `1ª mensalidade: vence no início (${dataBr(inicio)})${cheio ? "" : `, pelas aulas até ${dataBr(somarDias(primeiro, -1))}`}. ` +
     `Depois, vence ${quando}${curto}, a partir de ${dataBr(primeiro)}.`
   );
 }

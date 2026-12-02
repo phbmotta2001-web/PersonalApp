@@ -1,7 +1,7 @@
 // Cobranças (Fase 1, etapa 7). Ver docs/plano-fase-1-agenda.md.
 //
 // Regras (decisões de 18/10/2026):
-// - Mensalidades geradas sozinhas pela matrícula; a 1ª é proporcional (o banco calcula).
+// - Mensalidades geradas sozinhas pela matrícula; a 1ª é pelas aulas até o 1º vencimento (o banco calcula, decisão 135).
 // - Cada mensalidade aparece uma semana antes do vencimento.
 // - Atrasada: vermelho para os dois (e o nome do aluno em vermelho na lista do personal).
 // - Pagamento por fora: o aluno avisa "Já paguei" e o personal confirma.
@@ -136,7 +136,7 @@ export interface MatriculaParaPrevisao {
  * Soma das mensalidades que ainda NÃO foram criadas (cada uma aparece só uma semana
  * antes do vencimento) e vencem de `hoje` até `ate`, inclusive. Segue o mesmo
  * calendário do banco (somar_meses_no_dia). Sem mensalidade criada ainda, não prevê:
- * a 1ª (proporcional) sai na hora da matrícula.
+ * a 1ª (pelas aulas) sai na hora da matrícula.
  */
 export function mensalidadesPrevistas(matriculas: MatriculaParaPrevisao[], hoje: string, ate: string): number {
   let total = 0;
