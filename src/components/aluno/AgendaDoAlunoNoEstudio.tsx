@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   avisarFaltaNoEstudio,
   desfazerFaltaNoEstudio,
@@ -15,7 +15,8 @@ import {
   type FilaDoAluno,
   type ReposicaoDoAluno,
 } from "@/data/aluno-estudio";
-import { DIAS, dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
+import { DIAS, dataCurta, diaDaSemana, emBrasilia, minParaHora, somarDias } from "@/lib/expediente";
+import { PX_POR_MIN, emFaixas, faixaDeHorarios, fimEmMinutos, minutoDe } from "@/lib/grade-da-semana";
 import { ESTILO_CAIXA } from "../Formulario";
 import { Aviso } from "../Formulario";
 
@@ -23,6 +24,7 @@ const mesma = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLo
 
 /**
  * Agenda do estúdio para o aluno: as turmas da semana com a ocupação (ex.: 4/5), sem nomes.
+ * Decisão 132: na mesma grade dos professores; a turma tocada abre embaixo, com as ações.
  * Na turma dele: "Vou faltar" (com antecedência, ganha reposição). Em turma com vaga da mesma
  * modalidade: toque para repor. O professor é avisado; ninguém precisa responder.
  */
@@ -59,6 +61,10 @@ export function AgendaDoAlunoNoEstudio({
   const minhasTurmas = [...new Map(aulas.filter((a) => a.minha === "fixa").map((a) => [a.turmaId, rotulo(a)])).entries()];
   const [trocar, setTrocar] = useState("");
   const naFila = (turmaId: string) => fila.find((x) => x.turmaId === turmaId);
+  // A turma tocada abre embaixo da grade: rola até ela.
+  useEffect(() => {
+    if (escolhida) document.getElementById("turma-escolhida")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [escolhida]);
 
   const entrar = (a: AulaNaAgendaDoAluno, daFila = false) => {
     const troca = daFila ? null : trocar || null;
@@ -70,7 +76,6 @@ export function AgendaDoAlunoNoEstudio({
       )
     )
       return;
-    setEscolhida(null);
     agir(a.id, async () => {
       const r = await entrarNaTurma(a.turmaId, troca);
       if (!r.ok) return r;
@@ -150,219 +155,302 @@ export function AgendaDoAlunoNoEstudio({
       });
     if (Date.parse(a.inicio) - agora < estudio.marcarH * 3_600_000)
       return setAviso({ tipo: "erro", aula: a.id, texto: `Marque com pelo menos ${estudio.marcarH} h de antecedência.` });
-    setEscolhida(null);
     agir(a.id, async () => {
       const r = await marcarReposicaoNoEstudio(a.id);
       return r.ok ? { ok: true, texto: "Reposição marcada. O professor já foi avisado." } : r;
     });
   };
 
+  // Decisão 132: a mesma grade dos professores e da coordenação (dias lado a lado, cada turma na
+  // altura do horário), sem os nomes dos alunos: só as vagas ocupadas e o total de cada turma.
+  const colunas = dias
+    .map((d) => ({ data: d, nome: DIAS[diaDaSemana(d)], aberto: estudio.funcionamento[diaDaSemana(d)], doDia: aulas.filter((a) => emBrasilia(a.inicio).data === d) }))
+    .filter((c) => !definido || c.aberto || c.doDia.length > 0);
+  const { de, ate, altura, horas } = faixaDeHorarios(
+    colunas.map((c) => c.aberto),
+    aulas,
+  );
+  const sel = aulas.find((a) => a.id === escolhida) ?? null;
+  const escolher = (id: string) => {
+    setAviso(null);
+    setEscolhida(escolhida === id ? null : id);
+  };
+
   return (
     <>
-    <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
-      <span className="size-2 shrink-0 rounded-full bg-info" aria-hidden="true" /> Pontinho azul: pessoas na lista de espera da turma.
-    </p>
-    <div className="grid gap-4 lg:grid-cols-7 lg:gap-2">
-      {dias.map((d) => {
-        const doDia = aulas.filter((a) => emBrasilia(a.inicio).data === d);
-        const fechado = definido && !estudio.funcionamento[diaDaSemana(d)];
-        const nome = DIAS[diaDaSemana(d)];
-        return (
-          <section key={d} className="flex flex-col gap-1.5" aria-label={`${nome.nome}, ${dataCurta(d)}`}>
-            <h2 className={`text-[14px] font-extrabold tracking-[0.04em] uppercase ${d === hoje ? "text-brand" : "text-ink-3"}`}>
-              <span className="lg:hidden">{nome.nome}</span>
-              <span className="hidden lg:inline">{nome.curto}</span> · {dataCurta(d)}
-              {d === hoje && " · hoje"}
-            </h2>
-            {doDia.length === 0 ? (
-              <p className="text-[14px] text-ink-3">{fechado ? "Fechado" : "Sem turmas"}</p>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {doDia.map((a) => {
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-ink-2" aria-label="Legenda">
+        <li className="flex items-center gap-1.5">
+          <span className="size-3.5 rounded-[4px] border-[1.5px] border-estudio bg-estudio-soft" /> Sua aula
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-3.5 rounded-[4px] border-[1.5px] border-line bg-surface" /> Com vaga
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-3.5 rounded-[4px] border-[1.5px] border-gold bg-gold-soft" /> Lotada
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-info" /> Lista de espera
+        </li>
+      </ul>
+
+      <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[20px] border border-line bg-surface">
+        <div className="grid" style={{ gridTemplateColumns: `44px repeat(${colunas.length}, minmax(92px, 1fr))` }}>
+          <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
+          {colunas.map((c) => (
+            <div
+              key={c.data}
+              className={`sticky top-0 z-20 flex flex-col items-center border-b border-l border-line bg-surface py-2 text-[13px] font-bold ${c.data === hoje ? "text-brand" : "text-ink"}`}
+            >
+              <span>{c.data === hoje ? "Hoje" : c.nome.curto}</span>
+              <span className="text-[12px] font-semibold text-ink-3">{dataCurta(c.data)}</span>
+            </div>
+          ))}
+
+          <div className="sticky left-0 z-10 bg-surface" style={{ height: altura }}>
+            {horas.map((h) => (
+              <span key={h} className={`absolute right-1.5 text-[11.5px] text-ink-3 ${h === de ? "translate-y-0.5" : "-translate-y-1/2"}`} style={{ top: (h - de) * PX_POR_MIN }}>
+                {minParaHora(h)}
+              </span>
+            ))}
+          </div>
+
+          {colunas.map((c) => {
+            const faixas = emFaixas(c.doDia, fimEmMinutos);
+            return (
+              <div key={c.data} className="relative border-l border-line" style={{ height: altura }}>
+                {c.aberto && c.aberto.inicio > de && <div className="absolute inset-x-0 top-0 bg-surface-2" style={{ height: (c.aberto.inicio - de) * PX_POR_MIN }} />}
+                {c.aberto && c.aberto.fim < ate && <div className="absolute inset-x-0 bottom-0 bg-surface-2" style={{ height: (ate - c.aberto.fim) * PX_POR_MIN }} />}
+                {horas.map((h) => (
+                  <div key={h} className="absolute inset-x-0 border-t border-line/60" style={{ top: (h - de) * PX_POR_MIN }} />
+                ))}
+                {c.doDia.map((a) => {
+                  const ini = minutoDe(a.inicio);
+                  const fimA = Math.max(ini + 30, fimEmMinutos(a));
+                  const { faixa, total } = faixas.get(a.id) ?? { faixa: 0, total: 1 };
                   const passou = Date.parse(a.inicio) <= agora;
                   const lotada = a.ocupadas >= a.vagas;
-                  const minha = a.minha !== null;
-                  const podeRepor = !minha && !passou && !lotada && !a.cancelada && !!creditoPara(a.modalidade);
-                  const tocavel = !minha && !passou && !a.cancelada;
-                  const filaMinha = naFila(a.turmaId);
-                  const tom = a.cancelada || passou
-                    ? "border-line bg-surface-2 text-ink-3"
-                    : minha && !a.aviseiFalta
-                      ? "border-estudio bg-estudio-soft text-estudio"
-                      : tocavel
-                        ? "border-line bg-surface hover:border-brand"
-                        : "border-line bg-surface text-ink-3";
-                  const conteudo = (
-                    <>
-                      <span className="flex items-center gap-2">
-                        <span className="flex-1 text-[15px] font-extrabold tabular-nums">{emBrasilia(a.inicio).hora}</span>
-                        <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${
-                            lotada ? "bg-gold-soft text-gold" : "bg-surface-2 text-ink-2"
-                          }`}
-                        >
+                  const minha = a.minha !== null && !a.aviseiFalta;
+                  const tom =
+                    a.cancelada || passou
+                      ? "border-line bg-surface-2 text-ink-3"
+                      : minha
+                        ? "border-estudio bg-estudio-soft text-estudio"
+                        : lotada
+                          ? "border-gold bg-gold-soft text-ink"
+                          : "border-line bg-surface text-ink";
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      aria-pressed={escolhida === a.id}
+                      aria-label={`${emBrasilia(a.inicio).hora}, ${a.modalidade}: ${a.ocupadas} de ${a.vagas} vagas ocupadas`}
+                      onClick={() => escolher(a.id)}
+                      className={`absolute z-[5] flex flex-col overflow-hidden rounded-[8px] border border-l-[3px] px-1.5 py-0.5 text-left text-[12px] leading-tight ${tom} ${
+                        escolhida === a.id ? "ring-2 ring-brand" : ""
+                      } ${a.cancelada ? "line-through" : ""}`}
+                      style={{
+                        top: (ini - de) * PX_POR_MIN + 2,
+                        height: (fimA - ini) * PX_POR_MIN - 4,
+                        left: `calc(${(faixa / total) * 100}% + ${total > 1 ? 1 : 4}px)`,
+                        width: `calc(${100 / total}% - ${total > 1 ? 2 : 7}px)`,
+                      }}
+                    >
+                      <span className="flex items-center gap-1">
+                        <span className="min-w-0 flex-1 truncate font-bold">{a.modalidade}</span>
+                        <span className={`shrink-0 font-extrabold tabular-nums ${lotada && !passou ? "text-gold" : ""}`}>
                           {a.ocupadas}/{a.vagas}
                         </span>
                       </span>
-                      {a.naFila > 0 && (
-                        <span className="flex items-center gap-1" aria-label={`${a.naFila} na lista de espera`} title="Lista de espera">
+                      <span className="truncate text-[11px] font-semibold opacity-85">
+                        {a.cancelada ? "Cancelada" : a.minha && a.aviseiFalta ? "Falta avisada" : a.minha === "reposicao" ? "Reposição" : (a.professor ?? "")}
+                      </span>
+                      {!a.cancelada && a.naFila > 0 && (
+                        <span className="flex items-center gap-0.5 py-0.5" aria-hidden="true">
                           {Array.from({ length: Math.min(a.naFila, 5) }, (_, k) => (
-                            <span key={k} className="size-2 rounded-full bg-info" />
+                            <span key={k} className="size-1.5 shrink-0 rounded-full bg-info" />
                           ))}
-                          {a.naFila > 5 && <span className="text-[11.5px] font-bold text-info">+{a.naFila - 5}</span>}
+                          {a.naFila > 5 && <span className="text-[10px] font-bold text-info">+{a.naFila - 5}</span>}
                         </span>
                       )}
-                      <span className="block truncate text-[15px] font-bold">{a.modalidade}</span>
-                      <span className="block truncate text-[13px] opacity-85">
-                        {a.cancelada
-                          ? "Cancelada"
-                          : a.minha === "fixa"
-                            ? a.aviseiFalta
-                              ? "Sua turma · falta avisada"
-                              : "Sua turma"
-                            : a.minha === "reposicao"
-                              ? a.aviseiFalta
-                                ? "Reposição · falta avisada"
-                                : "Sua reposição"
-                              : lotada
-                                ? "Lotada"
-                                : passou
-                                  ? (a.professor ?? "")
-                                  : `Vaga${a.professor ? ` · com ${a.professor}` : ""}`}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={a.id} className="flex flex-col gap-1">
-                      {tocavel ? (
-                        <button
-                          type="button"
-                          disabled={ocupado}
-                          aria-expanded={escolhida === a.id}
-                          onClick={() => setEscolhida(escolhida === a.id ? null : a.id)}
-                          className={`flex flex-col rounded-[14px] border px-3 py-2 text-left ${tom} ${escolhida === a.id ? "border-brand" : ""}`}
-                        >
-                          {conteudo}
-                        </button>
-                      ) : (
-                        <div className={`flex flex-col rounded-[14px] border border-l-[3px] px-3 py-2 ${tom}`}>{conteudo}</div>
-                      )}
-                      {tocavel && escolhida === a.id && (
-                        <div className="flex flex-col gap-2 px-1">
-                          {podeRepor && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={ocupado}
-                                onClick={() => repor(a)}
-                                className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
-                              >
-                                {ocupado ? "Entrando…" : "Repor nesta aula"}
-                              </button>
-                              <span className="text-[12.5px] text-ink-3">Usa uma reposição de {a.modalidade}, só neste dia.</span>
-                            </>
-                          )}
-                          {a.livres != null &&
-                            (filaMinha ? (
-                              <div className="flex flex-col gap-1.5 rounded-[12px] bg-info-soft p-2.5 text-[13.5px]">
-                                {filaMinha.situacao === "oferecida" ? (
-                                  <>
-                                    <span className="font-bold text-info">
-                                      Abriu vaga para você!
-                                      {filaMinha.expiraEm && ` Entre até ${dataCurta(emBrasilia(filaMinha.expiraEm).data)} às ${emBrasilia(filaMinha.expiraEm).hora}.`}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      disabled={ocupado}
-                                      onClick={() => entrar(a, true)}
-                                      className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
-                                    >
-                                      Entrar na turma
-                                    </button>
-                                  </>
-                                ) : (
-                                  <span className="font-bold text-info">Você é o {filaMinha.posicao}º da lista de espera.</span>
-                                )}
-                                <button type="button" disabled={ocupado} onClick={() => desistirDaFila(a)} className="self-start font-bold text-bad">
-                                  Sair da fila
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="flex flex-col gap-1.5">
-                                <span className="text-[12.5px] font-bold text-ink-2">Toda semana</span>
-                                {minhasTurmas.length > 0 && (
-                                  <select value={trocar} onChange={(e) => setTrocar(e.target.value)} className={ESTILO_CAIXA} aria-label="Aumentar ou trocar">
-                                    <option value="">Aumentar: mais esta turma</option>
-                                    {minhasTurmas.map(([id, nome]) => (
-                                      <option key={id} value={id}>
-                                        Trocar pela de {nome}
-                                      </option>
-                                    ))}
-                                  </select>
-                                )}
-                                {a.livres > 0 ? (
-                                  <button
-                                    type="button"
-                                    disabled={ocupado}
-                                    onClick={() => entrar(a)}
-                                    className="min-h-[44px] rounded-[12px] border border-brand bg-surface px-3 text-[14.5px] font-bold text-brand"
-                                  >
-                                    {trocar ? "Trocar de turma" : "Entrar nesta turma"}
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    disabled={ocupado}
-                                    onClick={() => esperar(a)}
-                                    className="min-h-[44px] rounded-[12px] border border-info bg-surface px-3 text-[14.5px] font-bold text-info"
-                                  >
-                                    Turma cheia: entrar na lista de espera
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                        </div>
-                      )}
-                      {minha && !passou && !a.cancelada && (
-                        <div className="flex gap-3 px-1 text-[13.5px] font-semibold">
-                          {a.minha === "fixa" && minhasTurmas.length > 1 && (
-                            <button type="button" disabled={ocupado} onClick={() => largar(a)} className="order-last ml-auto text-ink-3">
-                              Sair desta turma
-                            </button>
-                          )}
-                          {!a.aviseiFalta ? (
-                            <button type="button" disabled={ocupado} onClick={() => faltar(a)} className="text-bad">
-                              {a.minha === "reposicao" ? "Desmarcar reposição" : "Vou faltar"}
-                            </button>
-                          ) : (
-                            a.minha === "fixa" && (
-                              <button
-                                type="button"
-                                disabled={ocupado}
-                                onClick={() =>
-                                  agir(a.id, async () => {
-                                    const r = await desfazerFaltaNoEstudio(a.id);
-                                    return r.ok ? { ok: true, texto: "Pronto: você continua na aula." } : r;
-                                  })
-                                }
-                                className="text-brand"
-                              >
-                                Desfazer: vou à aula
-                              </button>
-                            )
-                          )}
-                        </div>
-                      )}
-                      {aviso?.aula === a.id && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
-                    </li>
+                    </button>
                   );
                 })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-    </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {sel ? (
+        <TurmaEscolhida key={sel.id}>{detalhe(sel)}</TurmaEscolhida>
+      ) : (
+        <p className="text-[13px] text-ink-3">Toque numa turma para ver as vagas, repor, avisar falta ou entrar na lista de espera.</p>
+      )}
     </>
+  );
+
+  function detalhe(a: AulaNaAgendaDoAluno) {
+    const passou = Date.parse(a.inicio) <= agora;
+    const lotada = a.ocupadas >= a.vagas;
+    const minha = a.minha !== null;
+    const podeRepor = !minha && !passou && !lotada && !a.cancelada && !!creditoPara(a.modalidade);
+    const tocavel = !minha && !passou && !a.cancelada;
+    const filaMinha = naFila(a.turmaId);
+    const livres = Math.max(0, a.vagas - a.ocupadas);
+    const situacao = a.cancelada
+      ? "Cancelada"
+      : a.minha === "fixa"
+        ? a.aviseiFalta
+          ? "Sua turma · falta avisada"
+          : "Sua turma"
+        : a.minha === "reposicao"
+          ? a.aviseiFalta
+            ? "Reposição · falta avisada"
+            : "Sua reposição"
+          : passou
+            ? "Já aconteceu"
+            : lotada
+              ? "Lotada"
+              : `${livres} ${livres === 1 ? "vaga livre" : "vagas livres"}`;
+    return (
+      <>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold tracking-[0.04em] text-ink-3 uppercase">
+              {DIAS[diaDaSemana(emBrasilia(a.inicio).data)].nome} · {dataCurta(emBrasilia(a.inicio).data)}
+            </p>
+            <p className="text-[18px] font-extrabold">
+              {emBrasilia(a.inicio).hora} às {emBrasilia(a.fim).hora} · {a.modalidade}
+            </p>
+            <p className="text-[14px] text-ink-2">
+              {[a.professor && `Com ${a.professor}`, `${a.ocupadas} de ${a.vagas} vagas ocupadas`].filter(Boolean).join(" · ")}
+            </p>
+            <p className={`mt-0.5 text-[14px] font-bold ${minha && !a.aviseiFalta ? "text-estudio" : lotada && !passou ? "text-gold" : "text-ink-2"}`}>
+              {situacao}
+              {a.naFila > 0 && !a.cancelada && <span className="font-semibold text-info"> · {a.naFila} na lista de espera</span>}
+            </p>
+          </div>
+          <button type="button" onClick={() => setEscolhida(null)} aria-label="Fechar" className="grid size-10 shrink-0 place-items-center rounded-full text-[20px] text-ink-3">
+            ×
+          </button>
+        </div>
+        {tocavel && (
+          <div className="flex flex-col gap-2">
+            {podeRepor && (
+              <>
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => repor(a)}
+                  className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
+                >
+                  {ocupado ? "Entrando…" : "Repor nesta aula"}
+                </button>
+                <span className="text-[12.5px] text-ink-3">Usa uma reposição de {a.modalidade}, só neste dia.</span>
+              </>
+            )}
+            {a.livres != null &&
+              (filaMinha ? (
+                <div className="flex flex-col gap-1.5 rounded-[12px] bg-info-soft p-2.5 text-[13.5px]">
+                  {filaMinha.situacao === "oferecida" ? (
+                    <>
+                      <span className="font-bold text-info">
+                        Abriu vaga para você!
+                        {filaMinha.expiraEm && ` Entre até ${dataCurta(emBrasilia(filaMinha.expiraEm).data)} às ${emBrasilia(filaMinha.expiraEm).hora}.`}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={ocupado}
+                        onClick={() => entrar(a, true)}
+                        className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
+                      >
+                        Entrar na turma
+                      </button>
+                    </>
+                  ) : (
+                    <span className="font-bold text-info">Você é o {filaMinha.posicao}º da lista de espera.</span>
+                  )}
+                  <button type="button" disabled={ocupado} onClick={() => desistirDaFila(a)} className="self-start font-bold text-bad">
+                    Sair da fila
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[12.5px] font-bold text-ink-2">Toda semana</span>
+                  {minhasTurmas.length > 0 && (
+                    <select value={trocar} onChange={(e) => setTrocar(e.target.value)} className={ESTILO_CAIXA} aria-label="Aumentar ou trocar">
+                      <option value="">Aumentar: mais esta turma</option>
+                      {minhasTurmas.map(([id, nome]) => (
+                        <option key={id} value={id}>
+                          Trocar pela de {nome}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {a.livres > 0 ? (
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() => entrar(a)}
+                      className="min-h-[44px] rounded-[12px] border border-brand bg-surface px-3 text-[14.5px] font-bold text-brand"
+                    >
+                      {trocar ? "Trocar de turma" : "Entrar nesta turma"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() => esperar(a)}
+                      className="min-h-[44px] rounded-[12px] border border-info bg-surface px-3 text-[14.5px] font-bold text-info"
+                    >
+                      Turma cheia: entrar na lista de espera
+                    </button>
+                  )}
+                </div>
+              ))}
+          </div>
+        )}
+        {minha && !passou && !a.cancelada && (
+          <div className="flex gap-3 text-[14px] font-semibold">
+            {a.minha === "fixa" && minhasTurmas.length > 1 && (
+              <button type="button" disabled={ocupado} onClick={() => largar(a)} className="order-last ml-auto min-h-10 text-ink-3">
+                Sair desta turma
+              </button>
+            )}
+            {!a.aviseiFalta ? (
+              <button type="button" disabled={ocupado} onClick={() => faltar(a)} className="min-h-10 text-bad">
+                {a.minha === "reposicao" ? "Desmarcar reposição" : "Vou faltar"}
+              </button>
+            ) : (
+              a.minha === "fixa" && (
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() =>
+                    agir(a.id, async () => {
+                      const r = await desfazerFaltaNoEstudio(a.id);
+                      return r.ok ? { ok: true, texto: "Pronto: você continua na aula." } : r;
+                    })
+                  }
+                  className="min-h-10 text-brand"
+                >
+                  Desfazer: vou à aula
+                </button>
+              )
+            )}
+          </div>
+        )}
+        {aviso?.aula === a.id && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+      </>
+    );
+  }
+}
+
+/** Decisão 132: o que dá para fazer na turma tocada, embaixo da grade. */
+function TurmaEscolhida({ children }: { children: React.ReactNode }) {
+  return (
+    <section id="turma-escolhida" className="flex scroll-mb-28 flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4" aria-label="Turma escolhida">
+      {children}
+    </section>
   );
 }

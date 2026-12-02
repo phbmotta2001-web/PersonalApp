@@ -16,7 +16,7 @@ import { CadastrarAlunoDaEquipe } from "@/components/estudio/CadastrarAlunoDaEqu
 import { MeusAlunosNoEstudio } from "@/components/estudio/MeusAlunosNoEstudio";
 import { ausenciasDoEstudio, reposicoesAbertas } from "@/data/reposicao";
 import { usuarioAtual } from "@/lib/supabase/servidor";
-import { agoraEmBrasilia, diaDaSemana, instante, somarDias } from "@/lib/expediente";
+import { agoraEmBrasilia, diaDaSemana, emBrasilia, instante, somarDias } from "@/lib/expediente";
 
 export const metadata: Metadata = {
   title: "Estúdio",
@@ -83,7 +83,16 @@ async function Conteudo({
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-10">
       <AtualizarNaHora momentos={deHoje.flatMap((a) => [a.inicio, a.fim])} />
-      {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} />}
+      {emAndamento && (
+        <AulaEmAndamento
+          key={emAndamento.id}
+          aula={emAndamento}
+          // Decisão 132: as aulas de hoje neste estúdio, para as setas.
+          aulasDoDia={aulas
+            .filter((a) => a.estudioId === id && !a.turno && !a.cancelada && emBrasilia(a.inicio).data === hoje)
+            .map((a) => ({ id: a.id, inicio: a.inicio }))}
+        />
+      )}
       <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="text-[13px] opacity-85">{estudio.papel === "coordenacao" ? "Você coordena" : "Você é professor"}</span>
         <span className="font-display text-[26px] leading-tight font-extrabold">{estudio.nome}</span>

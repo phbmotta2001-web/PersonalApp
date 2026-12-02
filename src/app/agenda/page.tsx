@@ -70,7 +70,7 @@ async function Conteudo() {
         estudios={estudiosDoProfissional}
         aulasHoje={turmasDeHoje}
         agora={agora}
-        emAndamento={emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} />}
+        emAndamento={emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} aulasDoDia={turmasDoDia(turmasDeHoje, emAndamento.estudioId)} />}
         experimentais={
           <>
             {paraDecidir.length > 0 && <PedidosDeFrequencia lista={paraDecidir} coordenacao />}
@@ -252,7 +252,7 @@ async function Conteudo() {
       {/* Atualiza sozinho quando a aula particular (ou a turma do estúdio) começa ou termina. */}
       <AtualizarNaHora momentos={[aoVivo?.fim, aoVivo && new Date(Date.parse(aoVivo.fim) + FOLGA_DA_AULA).toISOString(), seguintes[0]?.inicio, ...turmasHoje.flatMap((t) => [t.inicio, t.fim])]} />
       {painel && <PainelDaAula d={painel} />}
-      {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} />}
+      {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} aulasDoDia={turmasDoDia(turmasHoje, emAndamento.estudioId)} />}
       {temPendencia && precisaDeVoce}
       {paraDecidir.length > 0 && <PedidosDeFrequencia lista={paraDecidir} coordenacao />}
       {concluidas.length > 0 && <ExperimentaisConcluidas lista={concluidas} />}
@@ -475,6 +475,10 @@ async function aulaEmAndamento(aulas: AulaDeTurma[], agora: Date) {
   const a = aulas.find((x) => !x.turno && !x.cancelada && Date.parse(x.inicio) <= t && Date.parse(x.fim) > t);
   return a ? lerAulaParaChamada(a.id) : null;
 }
+
+/** Decisão 132: as aulas de turma do dia no mesmo estúdio, para as setas da aula em andamento. */
+const turmasDoDia = (aulas: AulaDeTurma[], estudioId: string) =>
+  aulas.filter((a) => !a.turno && !a.cancelada && a.estudioId === estudioId).map((a) => ({ id: a.id, inicio: a.inicio }));
 
 function diaCurto(inicio: string): string {
   const { data } = emBrasilia(inicio);
