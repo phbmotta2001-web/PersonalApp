@@ -6,6 +6,7 @@ import { salvarAlunoSemConta } from "@/data/convites";
 import { ehMenor, problemasDoAlunoSemConta, type DadosAlunoSemConta } from "@/lib/convite";
 import { frase } from "@/lib/formato";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { CampoDataDeNascimento } from "../CampoDataDeNascimento";
 
 /** Cadastrar ou alterar um aluno que não usa o app (etapa 5b). */
 export function FormAlunoSemConta({
@@ -77,14 +78,7 @@ export function FormAlunoSemConta({
         />
       </Campo>
       <Campo id="sc-nasc" rotulo="Data de nascimento">
-        <input
-          id="sc-nasc"
-          type="date"
-          max={hoje}
-          value={dados.dataNascimento}
-          onChange={(e) => mudar({ dataNascimento: e.target.value })}
-          className={ESTILO_CAIXA}
-        />
+        <CampoDataDeNascimento id="sc-nasc" max={hoje} valor={dados.dataNascimento} aoMudar={(d) => mudar({ dataNascimento: d })} className={ESTILO_CAIXA} />
       </Campo>
       <Campo id="sc-whats" rotulo="WhatsApp do aluno" opcional>
         <input

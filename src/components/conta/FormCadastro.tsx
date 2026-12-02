@@ -17,6 +17,7 @@ import { frase } from "@/lib/formato";
 import { Chip } from "../Chip";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 import { AceiteDosTermos } from "./AceiteDosTermos";
+import { CampoDataDeNascimento } from "../CampoDataDeNascimento";
 
 const VAZIO: DadosCadastro = {
   email: "",
@@ -164,13 +165,12 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
         rotulo="Data de nascimento"
         ajuda="Só maiores de 18 anos. O personal vê a sua idade, nunca a data."
       >
-        <input
+        <CampoDataDeNascimento
           id="cad-nascimento"
-          type="date"
           autoComplete="bday"
           max={dataMaxima()}
-          value={dados.dataNascimento}
-          onChange={(e) => mudar({ dataNascimento: e.target.value })}
+          valor={dados.dataNascimento}
+          aoMudar={(d) => mudar({ dataNascimento: d })}
           className={ESTILO_CAIXA}
         />
       </Campo>
