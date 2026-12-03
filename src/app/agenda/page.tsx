@@ -16,7 +16,7 @@ import { lerFichaDoAluno } from "@/data/convites";
 import { relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
 import { mesAnterior, nomeDoMes as nomeDoMesDoRelatorio } from "@/lib/relatorio";
 import { IniciarTreino, NaoEnviarRelatorio } from "@/components/ControlesDoTreino";
-import { diasComTreino } from "@/lib/treino";
+import { treinoDoDiaDaSemana } from "@/lib/treino";
 import { rotuloNivel } from "@/lib/aluno";
 import { aulasParaDecidir, pedidosPendentes, reposicoesPorAluno } from "@/data/aulas";
 import { contarAvisosNaoLidos } from "@/data/avisos";
@@ -517,8 +517,8 @@ async function painelDaAula(a: { id: string; inicio: string; fim: string; local:
     avaliacoesDoVinculo(a.vinculoId),
     treinoDaAula(a.id),
   ]);
-  // Decisão 117: o treino do dia da semana, a não ser que o personal tenha trocado.
-  const diaPadrao = diaDaSemana(emBrasilia(a.inicio).data);
+  // Decisões 117 e 136: o treino ligado ao dia da semana da aula, a não ser que o personal tenha trocado.
+  const diaPadrao = treinoDoDiaDaSemana(treino, diaDaSemana(emBrasilia(a.inicio).data));
   const dia = daAula.dia ?? diaPadrao;
   return {
     ...base,
@@ -528,13 +528,14 @@ async function painelDaAula(a: { id: string; inicio: string; fim: string; local:
     nivel: ficha?.nivel ? rotuloNivel(ficha.nivel) : null,
     restricoes: ficha?.restricoes ?? null,
     ultimaAvaliacao: avaliacoes.at(-1) ?? null,
-    foco: treino.focos[dia] ?? null,
-    exercicios: treino.exercicios[dia] ?? [],
+    foco: dia == null ? null : (treino.focos[dia] ?? null),
+    exercicios: dia == null ? [] : (treino.exercicios[dia] ?? []),
     registros: daAula.registros,
     dia,
+    nomeDoTreino: dia == null ? null : (treino.treinos.find((t) => t.n === dia)?.nome ?? null),
     diaPadrao,
     diaGuardado: daAula.dia,
-    diasComTreino: diasComTreino(treino).map((d) => ({ dia: d, foco: treino.focos[d] ?? null })),
+    diasComTreino: [...treino.treinos].sort((x, y) => x.n - y.n).map((t) => ({ dia: t.n, nome: t.nome, foco: t.foco })),
     link: `/agenda/alunos/${a.vinculoId}`,
   };
 }

@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { salvarTreinoDoDia, treinoCompleto, type ExercicioParaSalvar } from "@/data/treino";
+import { removerTreino, salvarDadosDoTreino, salvarTreinoDoDia, treinoCompleto, type ExercicioParaSalvar } from "@/data/treino";
+import { DIAS } from "@/lib/expediente";
 import { DESCANSOS, lerNumero, linkDoYoutube, textoDaProximaAula, UNIDADES, type Exercicio, type MedidaDaSerie, type Unidade } from "@/lib/treino";
 import { Aviso, ESTILO_CAIXA } from "../Formulario";
 import { NomeDoExercicio } from "./NomeDoExercicio";
@@ -11,6 +12,7 @@ import { NomeDoExercicio } from "./NomeDoExercicio";
 // treino") e os exercícios, um por linha, com séries, repetições, carga e descanso.
 // Decisão 117: carga em kg, lb ou placas; repetições ou segundos (isometria); observação.
 // Decisão 129: a ficha mostra os valores que vêm das aulas; mudar aqui vale mais do que eles.
+// Decisão 136: cada treino tem nome e os dias da semana em que é o da aula (cada dia em um treino só).
 
 interface Linha {
   chave: number;
@@ -56,44 +58,55 @@ const CAMPO = "min-h-11 rounded-[10px] border border-line bg-surface px-2.5 text
 export function EditorDoTreinoDoDia({
   vinculoId,
   dia,
+  nomeInicial,
+  diasIniciais,
+  diasDeAula = [],
+  outrosTreinos = [],
   focoInicial,
   exerciciosIniciais,
-  outrosDias = [],
   nomes = [],
   voltar,
 }: {
   vinculoId: string;
+  /** Número do treino. */
   dia: number;
+  nomeInicial: string;
+  /** Dias da semana em que este treino é o da aula. */
+  diasIniciais: number[];
+  /** Dias de aula da matrícula (em destaque). */
+  diasDeAula?: number[];
+  /** Os outros treinos e os dias deles (um dia escolhido aqui sai do outro). */
+  outrosTreinos?: { nome: string; dias: number[] }[];
   focoInicial: string;
   exerciciosIniciais: Exercicio[];
-  /** Os outros dias de aula do aluno, para usar o mesmo treino neles. */
-  outrosDias?: { dia: number; nome: string; temTreino: boolean }[];
   /** Nomes de exercícios que o personal já usa, para sugerir. */
   nomes?: string[];
   voltar: string;
 }) {
   const router = useRouter();
+  const [nome, setNome] = useState(nomeInicial);
+  const [semana, setSemana] = useState<number[]>(diasIniciais);
   const [foco, setFoco] = useState(focoInicial);
   const [linhas, setLinhas] = useState<Linha[]>(() => (exerciciosIniciais.length ? exerciciosIniciais.map(paraLinha) : [linhaVazia()]));
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [confirmarApagar, setConfirmarApagar] = useState(false);
-  // Dias que recebem uma cópia deste treino ao salvar.
-  const [copiarPara, setCopiarPara] = useState<number[]>([]);
   const [ocupado, iniciar] = useTransition();
   // A tela pode ficar guardada no aparelho: quando chega ficha nova (depois de uma aula, por
   // exemplo) e não há mudança por salvar, mostra os valores novos.
   const [sujo, setSujo] = useState(false);
-  const versao = JSON.stringify([focoInicial, exerciciosIniciais]);
+  const versao = JSON.stringify([nomeInicial, diasIniciais, focoInicial, exerciciosIniciais]);
   const [versaoVista, setVersaoVista] = useState(versao);
   if (versao !== versaoVista && !sujo && !ocupado) {
     setVersaoVista(versao);
+    setNome(nomeInicial);
+    setSemana(diasIniciais);
     setFoco(focoInicial);
     setLinhas(exerciciosIniciais.length ? exerciciosIniciais.map(paraLinha) : [linhaVazia()]);
   }
-  const temTreino = focoInicial.trim() !== "" || exerciciosIniciais.length > 0;
-
-  const nomeDe = (d: number) => (outrosDias.find((o) => o.dia === d)?.nome ?? "").toLowerCase();
-  const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+  // Dias escolhidos aqui que estavam em outro treino (saem dele ao salvar).
+  const tirados = outrosTreinos
+    .map((o) => ({ nome: o.nome, dias: o.dias.filter((d) => semana.includes(d) && !diasIniciais.includes(d)) }))
+    .filter((o) => o.dias.length > 0);
 
   const mudar = (chave: number, parte: Partial<Linha>) => {
     setAviso(null);
@@ -109,11 +122,12 @@ export function EditorDoTreinoDoDia({
     });
   };
 
-  const enviar = (fp: string, ex: Exercicio[], depois: () => void) =>
+  const remover = () =>
     iniciar(async () => {
-      const r = await salvarTreinoDoDia(vinculoId, dia, fp, ex);
+      const r = await removerTreino(vinculoId, dia);
       if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
-      depois();
+      router.push(voltar);
+      router.refresh();
     });
 
   const salvar = () => {
@@ -137,29 +151,78 @@ export function EditorDoTreinoDoDia({
       limpar: l.limpar,
     }));
     if (ex.some((e) => e.cargaKg != null && Number.isNaN(e.cargaKg))) return setAviso({ tipo: "erro", texto: "Confira as cargas (só números, como 40 ou 12,5)." });
-    if (!foco.trim() && ex.length === 0) return setAviso({ tipo: "erro", texto: "Escreva o que será trabalhado ou adicione um exercício." });
+    if (!nome.trim()) return setAviso({ tipo: "erro", texto: "Dê um nome ao treino." });
     iniciar(async () => {
+      if (nome.trim() !== nomeInicial || semana.join() !== diasIniciais.join()) {
+        const d = await salvarDadosDoTreino(vinculoId, dia, nome, semana);
+        if (!d.ok) return setAviso({ tipo: "erro", texto: d.erro });
+      }
       const r = await salvarTreinoDoDia(vinculoId, dia, foco, ex);
       if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
       // Lê o que ficou salvo: os exercícios novos ganham id e entram os valores vindos das aulas.
       const salvos = (await treinoCompleto(vinculoId)).exercicios[dia];
       if (salvos?.length === ex.length) setLinhas(salvos.length ? salvos.map(paraLinha) : [linhaVazia()]);
       setSujo(false);
-      // A cópia vai sem os ids: cada dia fica com os próprios exercícios (e o banco os mantém juntos).
-      const copia: ExercicioParaSalvar[] = (salvos?.length === ex.length ? salvos : ex).map((e) => ({ ...e, id: undefined, limpar: false }));
-      for (const d of copiarPara) {
-        const c = await salvarTreinoDoDia(vinculoId, d, foco, copia);
-        if (!c.ok) return setAviso({ tipo: "erro", texto: `Salvo aqui, mas não em ${nomeDe(d)}. Tente de novo.` });
-      }
-      const nomes = copiarPara.map(nomeDe);
-      setCopiarPara([]);
       router.refresh();
-      setAviso({ tipo: "ok", texto: nomes.length ? `Treino salvo aqui e em ${juntar(nomes)}.` : "Treino salvo." });
+      setAviso({ tipo: "ok", texto: "Treino salvo." });
     });
   };
 
   return (
     <div className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[14px] font-bold text-ink-2">Nome do treino</span>
+        <input
+          value={nome}
+          maxLength={40}
+          onChange={(e) => {
+            setAviso(null);
+            setSujo(true);
+            setNome(e.target.value);
+          }}
+          placeholder="Ex.: Treino A"
+          className={ESTILO_CAIXA}
+        />
+      </label>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Dias da semana</legend>
+        <div className="grid grid-cols-7 gap-1">
+          {DIAS.map((d) => {
+            const ativo = semana.includes(d.valor);
+            return (
+              <button
+                key={d.valor}
+                type="button"
+                aria-pressed={ativo}
+                aria-label={d.nome}
+                onClick={() => {
+                  setAviso(null);
+                  setSujo(true);
+                  setSemana((xs) => (ativo ? xs.filter((x) => x !== d.valor) : [...xs, d.valor].sort((a, b) => a - b)));
+                }}
+                className={`min-h-10 rounded-full border text-[13.5px] font-semibold ${
+                  ativo ? "border-ink bg-ink text-app" : diasDeAula.includes(d.valor) ? "border-brand bg-surface text-brand" : "border-line bg-surface text-ink-3"
+                }`}
+              >
+                {d.curto}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[13px] text-ink-3">
+          {semana.length === 0
+            ? "Sem dia fixo: dá para escolher este treino na aula."
+            : "Nesses dias, é o treino que aparece na aula."}
+          {diasDeAula.length > 0 && " Em destaque, os dias de aula do aluno."}
+        </span>
+        {tirados.length > 0 && (
+          <span className="text-[13px] font-semibold text-gold">
+            {tirados.map((o) => `${o.dias.map((d) => DIAS[d].curto).join(", ")} sai do ${o.nome}`).join(" · ")}.
+          </span>
+        )}
+      </fieldset>
+
       <label className="flex flex-col gap-1.5">
         <span className="text-[14px] font-bold text-ink-2">O que será trabalhado</span>
         <input
@@ -328,36 +391,6 @@ export function EditorDoTreinoDoDia({
         </button>
       </section>
 
-      {outrosDias.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="Usar este treino em outros dias">
-          <h2 className="text-[14px] font-bold text-ink-2">Usar o mesmo treino também em</h2>
-          <div className="flex flex-wrap gap-2">
-            {outrosDias.map((o) => {
-              const ativo = copiarPara.includes(o.dia);
-              return (
-                <button
-                  key={o.dia}
-                  type="button"
-                  aria-pressed={ativo}
-                  onClick={() => {
-                    setAviso(null);
-                    setCopiarPara((xs) => (ativo ? xs.filter((x) => x !== o.dia) : [...xs, o.dia].sort((a, b) => a - b)));
-                  }}
-                  className={`min-h-10 rounded-full border px-3.5 text-[14px] font-semibold ${
-                    ativo ? "border-ink bg-ink text-app" : "border-line bg-surface text-ink-2"
-                  }`}
-                >
-                  {o.nome}
-                </button>
-              );
-            })}
-          </div>
-          {copiarPara.some((d) => outrosDias.find((o) => o.dia === d)?.temTreino) && (
-            <p className="text-[13px] text-ink-3">O treino que já estava nesses dias será substituído.</p>
-          )}
-        </section>
-      )}
-
       <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
       <button
         type="button"
@@ -368,29 +401,23 @@ export function EditorDoTreinoDoDia({
         {ocupado ? "Salvando…" : "Salvar treino"}
       </button>
 
-      {temTreino &&
-        (confirmarApagar ? (
-          <div className="flex flex-col gap-2 rounded-[16px] border border-bad/40 p-3">
-            <p className="text-[14.5px]">Apagar o treino deste dia? O que já foi registrado nas aulas continua no gráfico.</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={ocupado}
-                onClick={() => enviar("", [], () => router.push(voltar))}
-                className="min-h-11 rounded-[12px] bg-bad font-bold text-white"
-              >
-                Apagar
-              </button>
-              <button type="button" onClick={() => setConfirmarApagar(false)} className="min-h-11 rounded-[12px] border border-line font-bold">
-                Voltar
-              </button>
-            </div>
+      {confirmarApagar ? (
+        <div className="flex flex-col gap-2 rounded-[16px] border border-bad/40 p-3">
+          <p className="text-[14.5px]">Remover {nomeInicial}? O que já foi registrado nas aulas continua no gráfico e no relatório.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={ocupado} onClick={remover} className="min-h-11 rounded-[12px] bg-bad font-bold text-white">
+              Remover
+            </button>
+            <button type="button" onClick={() => setConfirmarApagar(false)} className="min-h-11 rounded-[12px] border border-line font-bold">
+              Voltar
+            </button>
           </div>
-        ) : (
-          <button type="button" onClick={() => setConfirmarApagar(true)} className="self-center text-[14px] font-semibold text-bad">
-            Apagar o treino deste dia
-          </button>
-        ))}
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirmarApagar(true)} className="self-center text-[14px] font-semibold text-bad">
+          Remover este treino
+        </button>
+      )}
     </div>
   );
 }

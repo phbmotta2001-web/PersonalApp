@@ -9,6 +9,7 @@ import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
 import { meusRelatorios, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { treinoDoDiaDaSemana } from "@/lib/treino";
 import { nomeDoMes } from "@/lib/relatorio";
 import { regrasPendentes } from "@/data/aluno-aulas";
 import { RegrasDoPersonal } from "@/components/aluno/RegrasDoPersonal";
@@ -106,8 +107,8 @@ async function Conteudo() {
       avaliacoesDoVinculo(aoVivo.vinculoId),
       treinoDaAula(aoVivo.id),
     ]);
-    // Decisão 117: o treino que o personal escolheu para a aula (o padrão é o do dia da semana).
-    const dia = daAula.dia ?? diaDaSemana(emBrasilia(aoVivo.inicio).data);
+    // Decisões 117 e 136: o treino que o personal escolheu para a aula (o padrão é o ligado ao dia da semana).
+    const dia = daAula.dia ?? treinoDoDiaDaSemana(treino, diaDaSemana(emBrasilia(aoVivo.inicio).data));
     painel = {
       quem: "aluno",
       nome: personais.find((p) => p.vinculoId === aoVivo.vinculoId)?.nome ?? "seu personal",
@@ -118,10 +119,11 @@ async function Conteudo() {
       nivel: conta.perfil.nivel ? rotuloNivel(conta.perfil.nivel) : null,
       ultimaAvaliacao: avaliacoes.at(-1) ?? null,
       aulaId: aoVivo.id,
-      foco: treino.focos[dia] ?? null,
-      exercicios: treino.exercicios[dia] ?? [],
+      foco: dia == null ? null : (treino.focos[dia] ?? null),
+      exercicios: dia == null ? [] : (treino.exercicios[dia] ?? []),
       registros: daAula.registros,
       dia,
+      nomeDoTreino: dia == null ? null : (treino.treinos.find((t) => t.n === dia)?.nome ?? null),
       diaGuardado: daAula.dia,
       link: `/aluno/personal/${aoVivo.vinculoId}`,
     };

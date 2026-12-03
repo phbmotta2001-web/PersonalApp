@@ -28,16 +28,40 @@ export interface Exercicio {
   proximas?: SerieFeita[];
 }
 
+/** Decisão 136: um treino do aluno (Treino A, B…), ligado a nenhum, um ou vários dias da semana. */
+export interface TreinoDoAluno {
+  /** Número do treino (0 a 19). */
+  n: number;
+  nome: string;
+  /** Dias da semana (0 = domingo) em que é o treino da aula. */
+  dias: number[];
+  foco: string | null;
+}
+
 export interface TreinoCompleto {
-  /** Dia da semana (0 = domingo) → o que se trabalha no dia. */
+  /** Os treinos, na ordem em que foram criados. */
+  treinos: TreinoDoAluno[];
+  /** Número do treino → o que se trabalha nele. */
   focos: Record<number, string | null>;
-  /** Dia da semana → exercícios na ordem. */
+  /** Número do treino → exercícios na ordem. */
   exercicios: Record<number, Exercicio[]>;
 }
 
-/** Dias com treino (foco ou exercícios). */
-export const diasComTreino = (t: TreinoCompleto) =>
-  [...new Set([...Object.keys(t.focos), ...Object.keys(t.exercicios)].map(Number))].sort((a, b) => a - b);
+/** O treino ligado a um dia da semana (0 = domingo), se houver. */
+export const treinoDoDiaDaSemana = (t: TreinoCompleto, diaDaSemana: number): number | null =>
+  t.treinos.find((x) => x.dias.includes(diaDaSemana))?.n ?? null;
+
+/** Nome do treino pelo número. */
+export const nomeDoTreino = (t: TreinoCompleto, n: number | null): string =>
+  (n == null ? null : t.treinos.find((x) => x.n === n)?.nome) ?? "Treino";
+
+const CURTOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+/** "Seg e Qui", "Seg, Qua e Sex" ou "Sem dia fixo". */
+export function diasDoTreinoEmTexto(dias: number[]): string {
+  const xs = [...dias].sort((a, b) => a - b).map((d) => CURTOS[d]);
+  if (xs.length === 0) return "Sem dia fixo";
+  return xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`;
+}
 
 /** Uma série feita: carga (na unidade do exercício) e repetições ou segundos. */
 export interface SerieFeita {

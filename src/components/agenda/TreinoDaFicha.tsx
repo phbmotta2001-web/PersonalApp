@@ -1,70 +1,65 @@
 import Link from "next/link";
-import { DIAS } from "@/lib/expediente";
-import { diasComTreino, type TreinoCompleto } from "@/lib/treino";
+import { diasDoTreinoEmTexto, type TreinoCompleto } from "@/lib/treino";
 import { Icone } from "../Icone";
+import { NovoTreino } from "./NovoTreino";
 
 /**
- * Decisão 114: na ficha, os dias de aula do aluno com o que será trabalhado e o botão para o
- * treino completo. Dias fora da matrícula só aparecem se ainda têm treino (para poder apagar).
+ * Decisão 136: os treinos do aluno (Treino A, B…), cada um com os dias da semana em que é o da
+ * aula, o que será trabalhado e o número de exercícios. O personal cria, abre e remove; o aluno vê.
  */
 export function TreinoDaFicha({
-  dias,
   treino,
   base,
   quem,
+  vinculoId,
+  titulo,
 }: {
-  /** Dias de aula da matrícula. */
-  dias: number[];
   treino: TreinoCompleto;
-  /** Endereço base do treino do dia: ".../treino" (o dia vai no fim). */
+  /** Endereço base do treino: ".../treino" (o número do treino vai no fim). */
   base: string;
   quem: "personal" | "aluno";
+  /** Personal: para criar treino. */
+  vinculoId?: string;
+  /** Aluno com mais de um personal: o nome de quem montou. */
+  titulo?: string;
 }) {
-  const comTreino = diasComTreino(treino);
-  const lista = DIAS.filter((d) => (quem === "personal" ? dias.includes(d.valor) || comTreino.includes(d.valor) : comTreino.includes(d.valor)));
+  const lista = [...treino.treinos].sort((a, b) => a.n - b.n);
   if (quem === "aluno" && lista.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Treino">
+    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label={titulo ?? "Treinos"}>
       <div className="flex items-center gap-2">
         <Icone nome="estrela" className="size-[18px] text-brand" />
-        <h3 className="flex-1 text-[16px] font-bold">{quem === "aluno" ? "Seu treino" : "Treino"}</h3>
+        <h3 className="flex-1 text-[16px] font-bold">{titulo ?? (quem === "aluno" ? "Seus treinos" : "Treinos")}</h3>
         {quem === "personal" && <span className="text-[13px] text-ink-3">o aluno vê no app</span>}
       </div>
       {lista.length === 0 ? (
-        <p className="text-[14px] text-ink-3">Crie a matrícula com os dias de aula para montar o treino.</p>
+        <p className="text-[14px] text-ink-3">Nenhum treino ainda. Crie o primeiro e escolha os dias da semana em que ele vale.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
-          {lista.map((d) => {
-            const foco = treino.focos[d.valor];
-            const n = treino.exercicios[d.valor]?.length ?? 0;
-            const tem = foco || n > 0;
+          {lista.map((t) => {
+            const n = treino.exercicios[t.n]?.length ?? 0;
             return (
-              <li key={d.valor} className="flex items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-bold text-ink-3">
-                    {d.nome}
-                    {quem === "personal" && !dias.includes(d.valor) && " · não é mais dia de aula"}
+              <li key={t.n}>
+                <Link href={`${base}/${t.n}`} className="flex items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15.5px] font-bold">{t.nome}</span>
+                    <span className="block text-[13px] font-semibold text-ink-3">{diasDoTreinoEmTexto(t.dias)}</span>
+                    {(t.foco || n > 0) && (
+                      <span className="block truncate text-[13.5px] text-ink-2">
+                        {[t.foco, n > 0 && `${n} ${n === 1 ? "exercício" : "exercícios"}`].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
                   </span>
-                  <span className={`block truncate text-[15.5px] font-semibold ${tem ? "" : "text-ink-3"}`}>
-                    {foco || (n > 0 ? "Treino montado" : "Sem treino")}
+                  <span className="text-ink-3" aria-hidden="true">
+                    ›
                   </span>
-                  {n > 0 && (
-                    <span className="block text-[13px] text-ink-3">
-                      {n} {n === 1 ? "exercício" : "exercícios"}
-                    </span>
-                  )}
-                </span>
-                <Link
-                  href={`${base}/${d.valor}`}
-                  className={`shrink-0 rounded-[11px] px-3 py-2 text-[14px] font-bold ${tem ? "bg-brand text-brand-ink" : "border border-brand text-brand"}`}
-                >
-                  {tem ? "Exibir treino" : "Montar treino"}
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
+      {quem === "personal" && vinculoId && lista.length < 20 && <NovoTreino vinculoId={vinculoId} base={base} />}
     </section>
   );
 }

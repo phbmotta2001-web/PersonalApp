@@ -27,12 +27,13 @@ export interface DadosDoPainel {
   foco: string | null;
   exercicios: Exercicio[];
   registros: RegistroDoExercicio[];
-  /** Decisão 117: o dia do treino usado na aula, o do dia da semana e os dias com treino (para trocar). */
-  dia?: number;
-  diaPadrao?: number;
-  /** O que está guardado na aula (vazio = o do dia da semana). */
+  /** Decisões 117 e 136: o treino usado na aula, o ligado ao dia da semana e os treinos (para trocar). */
+  dia?: number | null;
+  nomeDoTreino?: string | null;
+  diaPadrao?: number | null;
+  /** O que está guardado na aula (vazio = o ligado ao dia da semana). */
   diaGuardado?: number | null;
-  diasComTreino?: { dia: number; foco: string | null }[];
+  diasComTreino?: { dia: number; nome: string; foco: string | null }[];
   /** Personal: a ficha do aluno. Aluno: a página do personal (treino da semana). */
   link?: string;
 }
@@ -103,8 +104,9 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
           <Icone nome="estrela" className="size-4" /> Treino de hoje
         </p>
         {d.foco && <p className="font-display text-[22px] leading-tight font-extrabold">{d.foco}</p>}
-        {d.quem === "personal" && d.aulaId && d.dia != null && d.diaPadrao != null && d.diasComTreino && (
-          <TrocarTreino aulaId={d.aulaId} dias={d.diasComTreino} escolhido={d.dia} padrao={d.diaPadrao} />
+        {d.nomeDoTreino && <p className="text-[14px] font-bold text-ink-3">{d.nomeDoTreino}</p>}
+        {d.quem === "personal" && d.aulaId && d.diasComTreino && d.diasComTreino.length > 0 && (
+          <TrocarTreino aulaId={d.aulaId} dias={d.diasComTreino} escolhido={d.dia ?? null} padrao={d.diaPadrao ?? null} />
         )}
         {d.exercicios.length > 0 && d.aulaId ? (
           <TreinoAoVivo
@@ -118,7 +120,11 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
         ) : (
           !d.foco && (
             <p className="text-[15px] text-ink-3">
-              {d.quem === "personal" ? "Nenhum treino montado para este dia. Dá para montar na ficha." : "Seu personal ainda não montou o treino de hoje."}
+              {d.quem === "personal"
+                ? d.dia == null
+                  ? "Nenhum treino ligado a este dia da semana. Escolha um treino acima ou ligue um dia na ficha."
+                  : "Este treino ainda não tem exercícios. Dá para montar na ficha."
+                : "Seu personal ainda não montou o treino de hoje."}
             </p>
           )
         )}

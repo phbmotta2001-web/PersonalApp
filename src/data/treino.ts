@@ -7,7 +7,7 @@ import { linkDoYoutube } from "@/lib/treino";
 import type { Exercicio, MedidaDaSerie, PontoDeTreino, SerieFeita, TreinoCompleto, TreinoDaAula, Unidade } from "@/lib/treino";
 import type { Resposta } from "./conta";
 
-/** Treino de cada dia (0 = domingo). Vazio se não houver ou se a migração 45 ainda não rodou. */
+/** O que se trabalha em cada dia da semana (0 = domingo), pelo treino ligado ao dia (decisão 136). */
 export async function treinoDoVinculo(vinculoId: string): Promise<Record<number, string>> {
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase.rpc("treino_do_vinculo", { p_vinculo: vinculoId });
@@ -15,14 +15,6 @@ export async function treinoDoVinculo(vinculoId: string): Promise<Record<number,
   return Object.fromEntries((data as { dia: number; texto: string }[]).map((t) => [t.dia, t.texto]));
 }
 
-export async function salvarTreinoDoVinculo(vinculoId: string, dia: number, texto: string): Promise<Resposta> {
-  if (!Number.isInteger(dia) || dia < 0 || dia > 6) return { ok: false, erro: "Escolha o dia." };
-  if ((texto ?? "").length > 1000) return { ok: false, erro: "Até 1000 letras por dia." };
-  const supabase = await criarClienteSupabase();
-  const { error } = await supabase.rpc("salvar_treino_vinculo", { p_vinculo: vinculoId, p_dia: dia, p_texto: texto ?? "" });
-  if (!error) return { ok: true };
-  return { ok: false, erro: /treino|dia|letras/i.test(error.message) && !/function|column/i.test(error.message) ? error.message : "Não foi possível salvar o treino." };
-}
 
 // ─── Treino com exercícios (decisões 114 e 117, migrações 71 e 74) ───────────────────────────
 
@@ -37,14 +29,14 @@ const lerSeries = (x: unknown): SerieFeita[] =>
     : [];
 const erroDoBanco = (msg: string, padrao: string) => (/function|column|schema|relation|uuid|syntax/i.test(msg) ? padrao : msg);
 
-/** Foco de cada dia e exercícios. Vazio se não houver ou se a migração 71 ainda não rodou. */
+/** Treinos (decisão 136), foco de cada um e exercícios. Vazio se não houver ou se a migração 71 ainda não rodou. */
 export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto> {
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase.rpc("treino_completo", { p_vinculo: vinculoId });
-  const vazio: TreinoCompleto = { focos: {}, exercicios: {} };
+  const vazio: TreinoCompleto = { treinos: [], focos: {}, exercicios: {} };
   if (error || !data) return vazio;
   const d = data as {
-    dias: { dia: number; foco: string | null }[];
+    dias: { dia: number; foco: string | null; nome?: string | null; semana?: number[] | null }[];
     exercicios: {
       id: string;
       dia: number;
@@ -61,7 +53,10 @@ export async function treinoCompleto(vinculoId: string): Promise<TreinoCompleto>
     }[];
   };
   const t = vazio;
-  for (const x of d.dias ?? []) t.focos[x.dia] = x.foco;
+  for (const x of d.dias ?? []) {
+    t.focos[x.dia] = x.foco;
+    t.treinos.push({ n: x.dia, nome: x.nome || `Treino ${String.fromCharCode(65 + Math.min(x.dia, 25))}`, dias: x.semana ?? [], foco: x.foco });
+  }
   for (const e of d.exercicios ?? []) {
     (t.exercicios[e.dia] ??= []).push({
       id: e.id,
@@ -94,10 +89,39 @@ export type ExercicioParaSalvar = Exercicio & {
   limpar?: boolean;
 };
 
+const diasValidos = (dias: number[]) => Array.isArray(dias) && dias.length <= 7 && dias.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+
+/** Decisão 136: novo treino (nome e dias da semana). Devolve o número dele. */
+export async function criarTreino(vinculoId: string, nome: string, dias: number[]): Promise<Resposta & { treino?: number }> {
+  if (nome.trim().length > 40) return { ok: false, erro: "O nome do treino pode ter até 40 letras." };
+  if (!diasValidos(dias)) return { ok: false, erro: "Confira os dias da semana." };
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("criar_treino", { p_vinculo: vinculoId, p_nome: nome.trim(), p_dias: dias });
+  if (error || typeof data !== "number") return { ok: false, erro: erroDoBanco(error?.message ?? "", "Não foi possível criar o treino.") };
+  return { ok: true, treino: data };
+}
+
+/** Decisão 136: nome do treino e os dias da semana em que ele é o da aula. */
+export async function salvarDadosDoTreino(vinculoId: string, treino: number, nome: string, dias: number[]): Promise<Resposta> {
+  if (!nome.trim() || nome.trim().length > 40) return { ok: false, erro: "Dê um nome ao treino (até 40 letras)." };
+  if (!diasValidos(dias)) return { ok: false, erro: "Confira os dias da semana." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("salvar_dados_do_treino", { p_vinculo: vinculoId, p_treino: treino, p_nome: nome.trim(), p_dias: dias });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível salvar o treino.") } : { ok: true };
+}
+
+/** Decisão 136: remove o treino. O que já foi registrado nas aulas continua no gráfico. */
+export async function removerTreino(vinculoId: string, treino: number): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("remover_treino", { p_vinculo: vinculoId, p_treino: treino });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível remover o treino.") } : { ok: true };
+}
+
+/** Foco e exercícios de um treino (dia = número do treino, decisão 136). */
 export async function salvarTreinoDoDia(vinculoId: string, dia: number, foco: string, exercicios: ExercicioParaSalvar[]): Promise<Resposta> {
-  if (!Number.isInteger(dia) || dia < 0 || dia > 6) return { ok: false, erro: "Escolha o dia." };
+  if (!Number.isInteger(dia) || dia < 0 || dia > 19) return { ok: false, erro: "Escolha o treino." };
   if (foco.trim().length > 120) return { ok: false, erro: "O que será trabalhado pode ter até 120 letras." };
-  if (exercicios.length > 40) return { ok: false, erro: "Use no máximo 40 exercícios por dia." };
+  if (exercicios.length > 40) return { ok: false, erro: "Use no máximo 40 exercícios por treino." };
   if (exercicios.some((e) => !e.nome.trim())) return { ok: false, erro: "Escreva o nome de cada exercício." };
   if (exercicios.some((e) => e.cargaKg != null && (Number.isNaN(e.cargaKg) || e.cargaKg < 0 || e.cargaKg > 2000)))
     return { ok: false, erro: "Confira as cargas." };

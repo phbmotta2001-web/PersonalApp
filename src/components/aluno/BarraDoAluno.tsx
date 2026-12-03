@@ -11,6 +11,8 @@ import { useTecladoAberto } from "../useTecladoAberto";
 const ABAS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/aluno", rotulo: "Início", icone: "casa" },
   { href: "/aluno/aulas", rotulo: "Aulas", icone: "calendario" },
+  // Decisão 136: os treinos que o personal montou.
+  { href: "/aluno/treinos", rotulo: "Treinos", icone: "estrela" },
   { href: "/aluno/pagamentos", rotulo: "Pagamentos", icone: "dinheiro" },
   { href: "/perfil", rotulo: "Perfil", icone: "usuario" },
 ];
@@ -35,12 +37,14 @@ function Barra({ caminho }: { caminho: string }) {
       aria-label="Principal"
       className={`${teclado ? "hidden" : ""} fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {ABAS.map((a) => {
           const ativa =
             a.href === "/aluno"
-              ? caminho === "/aluno" || caminho.startsWith("/aluno/personal")
-              : caminho.startsWith(a.href);
+              ? caminho === "/aluno" || (caminho.startsWith("/aluno/personal") && !caminho.includes("/treino/"))
+              : a.href === "/aluno/treinos"
+                ? caminho.startsWith(a.href) || (caminho.startsWith("/aluno/personal") && caminho.includes("/treino/"))
+                : caminho.startsWith(a.href);
           return (
             <li key={a.href}>
               <Link

@@ -15,10 +15,9 @@ import { regrasParaAluno } from "@/data/aluno-aulas";
 import { reposicoesDisponiveis } from "@/data/aulas";
 import { cobrancasDoAluno, pixDaCobranca, pixParaAluno } from "@/data/cobrancas";
 import { checkinsPendentesDoAluno } from "@/data/questionarios";
-import { evolucaoDoTreino, meusRelatorios, treinoCompleto } from "@/data/treino";
+import { evolucaoDoTreino, meusRelatorios } from "@/data/treino";
 import { nomeDoMes } from "@/lib/relatorio";
 import { EvolucaoDasCargas } from "@/components/agenda/EvolucaoDasCargas";
-import { TreinoDaFicha } from "@/components/agenda/TreinoDaFicha";
 import { AvaliacaoFisica } from "@/components/agenda/AvaliacaoFisica";
 import { avaliacoesDoVinculo, pedidoDeAvaliacao } from "@/data/avaliacoes";
 import { lerMatricula, matriculasSuspensas, pedidosRecusadosDoAluno, proximasAulasDoAluno } from "@/data/matriculas";
@@ -66,7 +65,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     );
 
   const primeiro = p.nome.split(" ")[0];
-  const [matricula, aulas, reposicoes, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, treino, evolucao, avaliacoes, pedidoAvaliacao, relatorios] = await Promise.all([
+  const [matricula, aulas, reposicoes, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, evolucao, avaliacoes, pedidoAvaliacao, relatorios] = await Promise.all([
     lerMatricula(vinculo),
     proximasAulasDoAluno(vinculo),
     reposicoesDisponiveis(vinculo),
@@ -76,7 +75,6 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     pixParaAluno(vinculo),
     checkinsPendentesDoAluno(vinculo),
     matriculasSuspensas(),
-    treinoCompleto(vinculo),
     evolucaoDoTreino(vinculo),
     avaliacoesDoVinculo(vinculo),
     pedidoDeAvaliacao(vinculo),
@@ -174,8 +172,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           </section>
         )}
 
-        {/* Decisão 114: o treino de cada dia (o que trabalha e os exercícios) e a evolução nas aulas. */}
-        <TreinoDaFicha dias={[]} treino={treino} base={`/aluno/personal/${vinculo}/treino`} quem="aluno" />
+        {/* Decisão 136: os treinos ficam na aba Treinos; aqui, a evolução nas aulas. */}
         <EvolucaoDasCargas pontos={evolucao} />
         {/* Decisão 117: os relatórios do mês que o personal enviou. */}
         {meusRelatoriosAqui.length > 0 && (

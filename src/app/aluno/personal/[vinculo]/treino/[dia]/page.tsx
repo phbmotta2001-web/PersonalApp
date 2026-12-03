@@ -6,13 +6,13 @@ import { Cabecalho, Carregando } from "@/components/Formulario";
 import { TabelaDoTreino } from "@/components/TabelaDoTreino";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { treinoCompleto } from "@/data/treino";
-import { DIAS } from "@/lib/expediente";
+import { diasDoTreinoEmTexto } from "@/lib/treino";
 
 export const metadata: Metadata = {
   title: "Treino",
 };
 
-// Decisão 114: o aluno vê o treino de um dia, montado pelo personal.
+// Decisões 114 e 136: o aluno vê um treino montado pelo personal.
 export default function PaginaTreinoDoAluno({ params }: PageProps<"/aluno/personal/[vinculo]/treino/[dia]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
@@ -28,20 +28,21 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
   await exigirAluno(`/aluno/personal/${vinculo}/treino/${diaTexto}`);
   const dia = Number(diaTexto);
   const treino = await treinoCompleto(vinculo);
-  const voltar = `/aluno/personal/${vinculo}`;
-  const nomeDoDia = DIAS.find((d) => d.valor === dia)?.nome;
+  const voltar = "/aluno/treinos";
+  const este = treino.treinos.find((t) => t.n === dia);
   const foco = treino.focos[dia];
   const exercicios = treino.exercicios[dia] ?? [];
 
   return (
     <>
-      <Cabecalho titulo={nomeDoDia ? `Treino de ${nomeDoDia.toLowerCase()}` : "Treino"}>
+      <Cabecalho titulo={este?.nome ?? "Treino"}>
         <BotaoVoltar reserva={voltar} className="hover:bg-surface-2" />
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
+        {este && <p className="-mt-2 text-[14px] font-semibold text-ink-3">{diasDoTreinoEmTexto(este.dias)}</p>}
         {!foco && exercicios.length === 0 ? (
           <p className="text-[15px] text-ink-2">
-            Ainda não há treino para este dia.{" "}
+            {este ? "Seu personal ainda não montou este treino." : "Este treino não existe mais."}{" "}
             <Link href={voltar} className="font-semibold text-brand">
               Voltar
             </Link>

@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
-import { nomeDoDia } from "@/lib/expediente";
 
 // Decisão 117: o personal começa o treino antes da hora, encerra antes do fim e troca o treino da aula.
 
@@ -84,19 +83,30 @@ export function NaoEnviarRelatorio({ vinculoId, mes }: { vinculoId: string; mes:
   );
 }
 
-/** Troca o treino da aula pelo de outro dia da semana. O padrão é o do dia da aula. */
-export function TrocarTreino({ aulaId, dias, escolhido, padrao }: { aulaId: string; dias: { dia: number; foco: string | null }[]; escolhido: number; padrao: number }) {
+/** Troca o treino da aula (decisão 136: por outro treino do aluno). O padrão é o ligado ao dia da aula. */
+export function TrocarTreino({
+  aulaId,
+  dias,
+  escolhido,
+  padrao,
+}: {
+  aulaId: string;
+  dias: { dia: number; nome: string; foco: string | null }[];
+  escolhido: number | null;
+  padrao: number | null;
+}) {
   const router = useRouter();
   const [pendente, trocar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   if (dias.length < 2 && dias.some((d) => d.dia === escolhido)) return null;
   return (
     <label className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-3">
-      Trocar o treino
+      {escolhido == null ? "Escolher o treino" : "Trocar o treino"}
       <select
-        value={escolhido}
+        value={escolhido ?? ""}
         disabled={pendente}
         onChange={(ev) => {
+          if (ev.target.value === "") return;
           const dia = Number(ev.target.value);
           trocar(async () => {
             const r = await escolherTreinoDaAula(aulaId, dia === padrao ? null : dia);
@@ -107,10 +117,10 @@ export function TrocarTreino({ aulaId, dias, escolhido, padrao }: { aulaId: stri
         }}
         className="min-h-11 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-semibold text-ink"
       >
-        {!dias.some((d) => d.dia === escolhido) && <option value={escolhido}>{nomeDoDia(escolhido)}: sem treino</option>}
+        {(escolhido == null || !dias.some((d) => d.dia === escolhido)) && <option value="">Escolha o treino</option>}
         {dias.map((d) => (
           <option key={d.dia} value={d.dia}>
-            {nomeDoDia(d.dia)}
+            {d.nome}
             {d.foco ? `: ${d.foco}` : ""}
             {d.dia === padrao ? " (o de hoje)" : ""}
           </option>

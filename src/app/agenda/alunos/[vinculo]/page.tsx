@@ -140,8 +140,8 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         </div>
       </section>
 
-      {/* Decisão 114: o treino de cada dia de aula (o que trabalha e os exercícios) e a evolução nas aulas. */}
-      <TreinoDaFicha dias={[...new Set(matricula?.horarios.map((h) => h.dia) ?? [])]} treino={treino} base={`/agenda/alunos/${vinculo}/treino`} quem="personal" />
+      {/* Decisão 136: os treinos do aluno (com os dias da semana de cada um) e a evolução nas aulas. */}
+      <TreinoDaFicha treino={treino} base={`/agenda/alunos/${vinculo}/treino`} quem="personal" vinculoId={vinculo} />
       <EvolucaoDasCargas pontos={evolucao} />
       {/* Decisão 117: relatório do mês (gráficos, total levantado e medidas), para ver e enviar ao aluno. */}
       <Link
