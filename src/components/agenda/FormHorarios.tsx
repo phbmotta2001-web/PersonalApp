@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeHora } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { salvarExpediente } from "@/data/expediente";
@@ -9,7 +10,6 @@ import {
   expedientePadrao,
   FAIXA_PADRAO,
   MAX_FAIXAS_POR_DIA,
-  minParaHora,
   opcoesDeHora,
   problemasDasFaixas,
   type Duracao,
@@ -20,7 +20,6 @@ import { Chip } from "../Chip";
 import { ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { Icone } from "../Icone";
 
-const estiloSelect = "min-h-10 rounded-[11px] border border-line bg-surface px-2 text-[15px] tabular-nums";
 
 const ordenar = (faixas: Faixa[]) => [...faixas].sort((a, b) => a.dia - b.dia || a.inicioMin - b.inicioMin);
 
@@ -153,29 +152,9 @@ export function FormHorarios({
                   <div className="mt-3 flex flex-col gap-2">
                     {lista.map((f, i) => (
                       <div key={i} className="flex flex-wrap items-center gap-2 text-[15px] text-ink-2">
-                        <label className="sr-only" htmlFor={`ini-${d.valor}-${i}`}>Início</label>
-                        <select
-                          id={`ini-${d.valor}-${i}`}
-                          value={f.inicioMin}
-                          onChange={(e) => mudarFaixa(d.valor, i, { inicioMin: Number(e.target.value) })}
-                          className={estiloSelect}
-                        >
-                          {opcoesDeHora(0, 1410).map((m) => (
-                            <option key={m} value={m}>{minParaHora(m)}</option>
-                          ))}
-                        </select>
+                        <CampoDeHora compacto rotulo={`${d.nome}: início`} valor={f.inicioMin} opcoes={opcoesDeHora(0, 1410)} mudar={(m) => mudarFaixa(d.valor, i, { inicioMin: m })} />
                         <span>às</span>
-                        <label className="sr-only" htmlFor={`fim-${d.valor}-${i}`}>Fim</label>
-                        <select
-                          id={`fim-${d.valor}-${i}`}
-                          value={f.fimMin}
-                          onChange={(e) => mudarFaixa(d.valor, i, { fimMin: Number(e.target.value) })}
-                          className={estiloSelect}
-                        >
-                          {opcoesDeHora(30, 1440).map((m) => (
-                            <option key={m} value={m}>{minParaHora(m)}</option>
-                          ))}
-                        </select>
+                        <CampoDeHora compacto rotulo={`${d.nome}: fim`} valor={f.fimMin} opcoes={opcoesDeHora(30, 1440)} mudar={(m) => mudarFaixa(d.valor, i, { fimMin: m })} />
                         <button
                           type="button"
                           onClick={() => removerFaixa(d.valor, i)}

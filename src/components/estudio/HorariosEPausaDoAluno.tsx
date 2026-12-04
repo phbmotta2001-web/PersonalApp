@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { criarPausaDoAluno, encerrarPausaDoAluno, salvarTurmasDoAluno, type FichaDoAlunoEstudio as Ficha } from "@/data/estudio";
@@ -107,7 +109,6 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
   const [ate, setAte] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
-  const campo = "min-h-10 rounded-[10px] border border-line bg-surface px-2 text-[15px] text-ink";
 
   return (
     <div className={CAIXA}>
@@ -121,8 +122,8 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
           <button
             type="button"
             disabled={ocupado}
-            onClick={() => {
-              if (!window.confirm("Encerrar a pausa? As aulas que ainda não aconteceram voltam ao normal.")) return;
+            onClick={async () => {
+              if (!(await confirmar("Encerrar a pausa? As aulas que ainda não aconteceram voltam ao normal."))) return;
               iniciar(async () => {
                 const r = await encerrarPausaDoAluno(p.id);
                 if (!r.ok) return setErro(r.erro);
@@ -137,15 +138,15 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
       ))}
       {abrindo ? (
         <>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
               De
-              <input type="date" value={de} onChange={(e) => setDe(e.target.value)} className={campo} />
-            </label>
-            <label className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
+              <CampoDeData rotulo="De" valor={de} mudar={(v) => setDe(v)} />
+            </div>
+            <div className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
               Até
-              <input type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} className={campo} />
-            </label>
+              <CampoDeData rotulo="Até" valor={ate} min={de || undefined} depoisDe={de || undefined} mudar={(v) => setAte(v)} />
+            </div>
           </div>
           <p className="text-[13px] text-ink-3">As aulas desse período ficam como falta avisada, a vaga fica livre e cada aula vira uma reposição.</p>
           <Aviso>{erro}</Aviso>

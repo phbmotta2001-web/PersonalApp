@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { Abertura } from "@/components/Abertura";
 import { RegistrarApp } from "@/components/RegistrarApp";
+import { ConfirmacaoNaTela } from "@/components/Confirmacao";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Abertura />
         {children}
         <RegistrarApp />
+        <ConfirmacaoNaTela />
       </body>
     </html>
   );

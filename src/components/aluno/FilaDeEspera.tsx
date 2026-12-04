@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -60,8 +61,8 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
               <button
                 type="button"
                 disabled={ocupado}
-                onClick={() => {
-                  if (confirm(`Sair da lista de espera de ${f.turma}?`)) agir(() => sairDaFila(f.turmaId));
+                onClick={async () => {
+                  if ((await confirmar(`Sair da lista de espera de ${f.turma}?`, { perigo: true }))) agir(() => sairDaFila(f.turmaId));
                 }}
                 className="min-h-[48px] flex-1 rounded-[13px] border border-line bg-surface px-4 font-bold text-bad"
               >

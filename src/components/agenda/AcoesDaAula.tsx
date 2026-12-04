@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -439,17 +440,11 @@ function Remarcar({
       <label htmlFor="rem-data" className="text-[14px] font-bold text-ink-2">
         Para qual dia?
       </label>
-      <input
-        id="rem-data"
-        type="date"
-        value={data}
-        onChange={(e) => {
-          setData(e.target.value);
+      <CampoDeData rotulo="Para qual dia?" valor={data} mudar={(v) => {
+          setData(v);
           setHora(null);
           setLivres(null);
-        }}
-        className={ESTILO_CAIXA}
-      />
+        }} />
       <p className="text-[14px] font-bold text-ink-2">Seus horários livres</p>
       {livres === null ? (
         <p className="text-[13px] text-ink-3">Carregando…</p>
@@ -470,21 +465,10 @@ function Remarcar({
           ))}
         </div>
       )}
-      <label className="flex items-center gap-2 text-[13px] text-ink-3">
+      <div className="flex items-center gap-2 text-[13px] text-ink-3">
         Outro horário:
-        <select
-          value={hora ?? ""}
-          onChange={(e) => setHora(e.target.value === "" ? null : Number(e.target.value))}
-          className="min-h-10 rounded-[11px] border border-line bg-surface px-2 text-[15px] tabular-nums text-ink"
-        >
-          <option value="">—</option>
-          {opcoesDeHora(0, 1440 - duracao).map((m) => (
-            <option key={m} value={m}>
-              {minParaHora(m)}
-            </option>
-          ))}
-        </select>
-      </label>
+        <CampoDeHora compacto rotulo="Outro horário" vazio="—" valor={hora} opcoes={opcoesDeHora(0, 1440 - duracao)} mudar={setHora} />
+      </div>
       <button
         type="button"
         disabled={hora === null || ocupado}

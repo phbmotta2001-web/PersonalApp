@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { criarBloqueio } from "@/data/expediente";
@@ -14,8 +15,8 @@ export function BloquearHorario({ dia, min, duracao }: { dia: string; min: numbe
     <button
       type="button"
       disabled={pendente}
-      onClick={() => {
-        if (!window.confirm(`Deixar ${minParaHora(min)}–${minParaHora(fim)} indisponível? Os alunos não conseguem marcar nesse horário.`)) return;
+      onClick={async () => {
+        if (!(await confirmar(`Deixar ${minParaHora(min)}–${minParaHora(fim)} indisponível? Os alunos não conseguem marcar nesse horário.`))) return;
         bloquear(async () => {
           const r = await criarBloqueio({ diaInteiro: false, dataInicio: dia, dataFim: dia, inicioMin: min, fimMin: fim, motivo: "" });
           if (!r.ok) window.alert(r.erro);

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useState, useTransition } from "react";
 import { atribuirProfessor, encerrarTurmas, type EstudioCompleto } from "@/data/estudio";
 import { DIAS, minParaHora } from "@/lib/expediente";
@@ -57,8 +58,8 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
   const [ocupado, iniciar] = useTransition();
   const alvo = filtrar(estudio.turmas, filtro);
   const comAlunos = alvo.filter((t) => t.alunos.length > 0).length;
-  const remover = (ids: string[], pergunta: string, depois?: () => void) => {
-    if (!confirm(pergunta)) return;
+  const remover = async (ids: string[], pergunta: string, depois?: () => void) => {
+    if (!(await confirmar(pergunta))) return;
     iniciar(async () => {
       setAviso(null);
       const r = await encerrarTurmas(ids);

@@ -1,9 +1,10 @@
 "use client";
 
+import { EscolhaEmBotoes } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { salvarRegrasDosAlunos } from "@/data/aluno-estudio";
-import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 
 const HORAS_FALTA = [0, 1, 2, 3, 4, 6, 8, 12, 24, 48];
 const HORAS_MARCAR = [0, 1, 2, 3, 4, 6, 12, 24];
@@ -31,37 +32,24 @@ export function RegrasDosAlunos({ estudioId, faltaH, marcarH, validadeDias }: { 
         <p className="text-[14px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 38).</p>
       ) : (
         <>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
               Avisar a falta para ganhar reposição
-              <select value={falta} onChange={(e) => setFalta(Number(e.target.value))} className={ESTILO_CAIXA}>
-                {opcoes(HORAS_FALTA, falta).map((h) => (
-                  <option key={h} value={h}>
-                    {horas(h)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+              <EscolhaEmBotoes rotulo="Avisar a falta" valor={falta} opcoes={opcoes(HORAS_FALTA, falta).map((h) => ({ valor: h, texto: horas(h) }))} mudar={setFalta} />
+            </div>
+            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
               Marcar reposição
-              <select value={marcar} onChange={(e) => setMarcar(Number(e.target.value))} className={ESTILO_CAIXA}>
-                {opcoes(HORAS_MARCAR, marcar).map((h) => (
-                  <option key={h} value={h}>
-                    {horas(h)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+              <EscolhaEmBotoes rotulo="Marcar reposição" valor={marcar} opcoes={opcoes(HORAS_MARCAR, marcar).map((h) => ({ valor: h, texto: horas(h) }))} mudar={setMarcar} />
+            </div>
+            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
               A reposição vale
-              <select value={validade} onChange={(e) => setValidade(Number(e.target.value))} className={ESTILO_CAIXA}>
-                {opcoes(DIAS_VALIDADE, validade).map((d) => (
-                  <option key={d} value={d}>
-                    {d === 0 ? "Até o fim do mês" : `${d} dias`}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <EscolhaEmBotoes
+                rotulo="A reposição vale"
+                valor={validade}
+                opcoes={opcoes(DIAS_VALIDADE, validade).map((d) => ({ valor: d, texto: d === 0 ? "Até o fim do mês" : `${d} dias` }))}
+                mudar={setValidade}
+              />
+            </div>
           </div>
           <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
           <button

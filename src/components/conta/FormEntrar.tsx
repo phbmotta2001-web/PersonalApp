@@ -44,7 +44,7 @@ export function FormEntrar() {
         </p>
       )}
       {confirmadoEmOutroNavegador && (
-        <Aviso tipo="ok">E-mail confirmado! Entre com seu e-mail e senha para continuar.</Aviso>
+        <Aviso tipo="ok" fixo>E-mail confirmado! Entre com seu e-mail e senha para continuar.</Aviso>
       )}
 
       <Campo id="ent-email" rotulo="E-mail">

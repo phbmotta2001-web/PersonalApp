@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { apagarAvaliacao, pedirAvaliacao, programarAvaliacao, salvarAvaliacao } from "@/data/avaliacoes";
@@ -313,10 +315,10 @@ function FormAvaliacao({
     <div className="flex flex-col gap-3 rounded-[16px] border-2 border-brand bg-surface-2 p-3">
       <p className="font-bold">{inicial ? `Avaliação de ${dataBr(inicial.data)}` : "Nova avaliação"}</p>
       <div className="grid grid-cols-2 gap-3">
-        <label className={ROTULO + " col-span-2 sm:col-span-1"}>
+        <div className={ROTULO + " col-span-2 sm:col-span-1"}>
           Data
-          <input type="date" value={data} max={hoje} onChange={(e) => setData(e.target.value)} className={ESTILO_CAIXA} />
-        </label>
+          <CampoDeData rotulo="Data" valor={data} max={hoje} mudar={(v) => setData(v)} />
+        </div>
         <label className={ROTULO}>
           <span>Peso (kg){antes(ultima?.pesoKg)}</span>
           <input inputMode="decimal" value={peso} onChange={(e) => setPeso(e.target.value)} className={ESTILO_CAIXA} />
@@ -369,7 +371,7 @@ function FormAvaliacao({
             disabled={ocupado}
             onClick={() =>
               iniciar(async () => {
-                if (!window.confirm("Apagar esta avaliação?")) return;
+                if (!(await confirmar("Apagar esta avaliação?", { perigo: true }))) return;
                 const r = await apagarAvaliacao(inicial.id);
                 if (!r.ok) return setErro(r.erro);
                 fechar();

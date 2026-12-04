@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData, CampoDeHora, CampoDeOpcao } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -9,10 +10,10 @@ import {
   type NovaProgramacao,
   type Questionario,
 } from "@/data/questionarios";
-import { DIAS, minParaHora, opcoesDeHora } from "@/lib/expediente";
+import { DIAS, opcoesDeHora } from "@/lib/expediente";
 import { FREQUENCIAS, textoDaProgramacao, type Programacao } from "@/lib/questionario";
 import { Chip } from "../Chip";
-import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { Icone } from "../Icone";
 
 const estiloSelect = "min-h-11 w-full rounded-[11px] border border-line bg-surface px-2 text-[15px]";
@@ -161,60 +162,30 @@ export function ProgramacoesDoAluno({
           </div>
           <div className="grid grid-cols-2 gap-2">
             {editando.frequencia === "mensal" ? (
-              <label className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
+              <div className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
                 Dia do mês
-                <select
-                  value={editando.diaMes}
-                  onChange={(e) => setEditando({ ...editando, diaMes: Number(e.target.value) })}
-                  className={estiloSelect}
-                >
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                    <option key={d} value={d}>
-                      Dia {d}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <CampoDeOpcao
+                  rotulo="Dia do mês"
+                  valor={editando.diaMes}
+                  opcoes={Array.from({ length: 31 }, (_, i) => ({ valor: i + 1, texto: String(i + 1) }))}
+                  mudar={(d) => setEditando({ ...editando, diaMes: d })}
+                />
+              </div>
             ) : (
-              <label className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
+              <div className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
                 Dia da semana
-                <select
-                  value={editando.diaSemana}
-                  onChange={(e) => setEditando({ ...editando, diaSemana: Number(e.target.value) })}
-                  className={estiloSelect}
-                >
-                  {DIAS.map((d) => (
-                    <option key={d.valor} value={d.valor}>
-                      {d.nome}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <CampoDeOpcao rotulo="Dia da semana" valor={editando.diaSemana} opcoes={DIAS.map((d) => ({ valor: d.valor, texto: d.curto }))} mudar={(d) => setEditando({ ...editando, diaSemana: d })} />
+              </div>
             )}
-            <label className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
+            <div className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
               Hora
-              <select
-                value={editando.horaMin}
-                onChange={(e) => setEditando({ ...editando, horaMin: Number(e.target.value) })}
-                className={estiloSelect}
-              >
-                {opcoesDeHora(0, 1410).map((m) => (
-                  <option key={m} value={m}>
-                    {minParaHora(m)}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <CampoDeHora rotulo="Hora" valor={editando.horaMin} opcoes={opcoesDeHora(0, 1410)} mudar={(m) => setEditando({ ...editando, horaMin: m })} />
+            </div>
           </div>
-          <label className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
+          <div className="flex flex-col gap-1 text-[14px] font-semibold text-ink-2">
             Começa em
-            <input
-              type="date"
-              value={editando.inicio}
-              onChange={(e) => setEditando({ ...editando, inicio: e.target.value || hoje })}
-              className={ESTILO_CAIXA}
-            />
-          </label>
+            <CampoDeData rotulo="Começa em" valor={editando.inicio} mudar={(v) => setEditando({ ...editando, inicio: v || hoje })} />
+          </div>
           <p className="text-[13px] text-ink-3">
             Na data, o questionário fica pendente para o aluno e aparece aqui para você mandar o link pelo WhatsApp. O envio
             automático chega com o WhatsApp automático.

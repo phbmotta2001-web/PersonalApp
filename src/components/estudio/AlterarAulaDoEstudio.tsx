@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { alterarAula, type AlcanceDaAula } from "@/data/estudio";
@@ -152,12 +153,12 @@ export function AlterarAulaDoEstudio({
           <button
             type="button"
             disabled={ocupado}
-            onClick={() => {
+            onClick={async () => {
               const alvo = ALCANCES.find((a) => a.valor === alcance)!.rotulo.toLowerCase();
               const pergunta = soDia
                 ? `Cancelar a aula de ${aula.data}? As outras semanas continuam.`
                 : `Remover da grade as aulas de ${alvo}? Os alunos dessas turmas saem delas.`;
-              if (confirm(pergunta)) fazer("remover");
+              if ((await confirmar(pergunta))) fazer("remover");
             }}
             className="px-2 py-2 text-[15px] font-bold text-bad"
           >

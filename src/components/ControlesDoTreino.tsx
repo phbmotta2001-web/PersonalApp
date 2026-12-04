@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
@@ -40,8 +41,8 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
       <button
         type="button"
         disabled={pendente}
-        onClick={() => {
-          if (!window.confirm("Finalizar a aula agora? O painel da aula sai do Início.")) return;
+        onClick={async () => {
+          if (!(await confirmar("Finalizar a aula agora? O painel da aula sai do Início."))) return;
           encerrar(async () => {
             const r = await encerrarTreino(aulaId);
             if (!r.ok) return setErro(r.erro);

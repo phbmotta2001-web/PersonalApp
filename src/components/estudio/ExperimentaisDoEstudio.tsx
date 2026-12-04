@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useState, useTransition, type ReactNode } from "react";
 import { desistenciaExperimental, type EstudioCompleto } from "@/data/estudio";
 import { curtoDoDia, dataCurta, diaDaSemana, emBrasilia } from "@/lib/expediente";
@@ -38,8 +39,8 @@ export function AlunosEmExperimental({
     return `${curtoDoDia(diaDaSemana(a.data))}, ${dataCurta(a.data)}${b ? ` às ${b.hora}` : ""}`;
   };
 
-  const desistiu = (id: string, nome: string) => {
-    if (!confirm(`Marcar a desistência de ${nome}? O nome sai da lista de alunos.`)) return;
+  const desistiu = async (id: string, nome: string) => {
+    if (!(await confirmar(`Marcar a desistência de ${nome}? O nome sai da lista de alunos.`, { perigo: true }))) return;
     setErro(null);
     iniciar(async () => {
       const r = await desistenciaExperimental(id);

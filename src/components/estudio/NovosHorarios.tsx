@@ -1,8 +1,9 @@
 "use client";
 
+import { CampoDeData, CampoDeHora, EscolhaEmBotoes } from "@/components/Escolhas";
 import { useState, useTransition } from "react";
 import { criarHorarios, type EstudioCompleto } from "@/data/estudio";
-import { minParaHora, opcoesDeHora } from "@/lib/expediente";
+import { opcoesDeHora } from "@/lib/expediente";
 import { Chip } from "../Chip";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 import { EscolhaDeDias } from "./EscolhaDeDias";
@@ -68,10 +69,10 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
       </div>
 
       {extra ? (
-        <label className={ROTULO + " sm:max-w-xs"}>
+        <div className={ROTULO + " sm:max-w-xs"}>
           Data
-          <input type="date" min={hoje} value={data} onChange={(e) => setData(e.target.value)} className={ESTILO_CAIXA} />
-        </label>
+          <CampoDeData rotulo="Data" valor={data} min={hoje} mudar={(v) => setData(v)} />
+        </div>
       ) : (
         <EscolhaDeDias valor={dias} mudar={setDias} abertos={abertos} />
       )}
@@ -82,23 +83,11 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
           <div key={k} className="flex items-end gap-2">
             <label className={ROTULO + " flex-1"}>
               Das
-              <select value={iv.de} onChange={(e) => mudar(k, "de", Number(e.target.value))} className={ESTILO_CAIXA}>
-                {opcoesDeHora(300, 1410).map((m) => (
-                  <option key={m} value={m}>
-                    {minParaHora(m)}
-                  </option>
-                ))}
-              </select>
+              <CampoDeHora rotulo="Das" valor={iv.de} opcoes={opcoesDeHora(300, 1410)} mudar={(m) => mudar(k, "de", m)} />
             </label>
             <label className={ROTULO + " flex-1"}>
               Às
-              <select value={iv.ate} onChange={(e) => mudar(k, "ate", Number(e.target.value))} className={ESTILO_CAIXA}>
-                {opcoesDeHora(iv.de + 30, Math.min(1440, iv.de + (turma ? 1080 : 720))).map((m) => (
-                  <option key={m} value={m}>
-                    {m === 1440 ? "24:00" : minParaHora(m)}
-                  </option>
-                ))}
-              </select>
+              <CampoDeHora rotulo="Às" valor={iv.ate} opcoes={opcoesDeHora(iv.de + 30, Math.min(1440, iv.de + (turma ? 1080 : 720)))} mudar={(m) => mudar(k, "ate", m)} />
             </label>
             {intervalos.length > 1 && (
               <button
@@ -129,16 +118,10 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
 
       {turma && (
         <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-          <label className={ROTULO}>
+          <div className={ROTULO + " col-span-2"}>
             Cada aula
-            <select value={duracao} onChange={(e) => setDuracao(Number(e.target.value))} className={ESTILO_CAIXA}>
-              {DURACOES.map((m) => (
-                <option key={m} value={m}>
-                  {textoDuracao(m)}
-                </option>
-              ))}
-            </select>
-          </label>
+            <EscolhaEmBotoes rotulo="Cada aula" valor={duracao} opcoes={DURACOES.map((m) => ({ valor: m, texto: textoDuracao(m) }))} mudar={setDuracao} />
+          </div>
           <label className={ROTULO}>
             Vagas
             <input

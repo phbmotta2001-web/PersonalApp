@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeHora, CampoDeOpcao } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { ConvidarParaOPBellNoEstudio } from "../ConvidarParaOPBell";
 import { useState, useTransition } from "react";
@@ -23,7 +24,7 @@ import { juntarComE } from "@/lib/formato";
 import { dataCompleta, fimDoPlano, NOME_DO_PLANO } from "@/lib/plano";
 import { DIAS, minParaHora } from "@/lib/expediente";
 import { corDoProfessor, indiceDaCor, TOTAL_DE_CORES } from "@/lib/cores-professor";
-import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO, ESTILO_CAIXA } from "../Formulario";
+import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO } from "../Formulario";
 import { ConviteDoAlunoEstudio } from "./ConviteDoAlunoEstudio";
 import { LinkDeAlunos } from "./LinkDeAlunos";
 import { AlunosEmExperimental, ConversaoDasExperimentais } from "./ExperimentaisDoEstudio";
@@ -610,23 +611,18 @@ function TurmasDoAluno({
       {dias.length > 0 && (
         <>
           {horarios.length > 0 && (
-            <label className="flex flex-col gap-1 text-[14px] font-bold text-ink-2 sm:max-w-[220px]">
+            <div className="flex flex-col gap-1 text-[14px] font-bold text-ink-2 sm:max-w-[220px]">
               Horário
-              <select
-                value={h ?? ""}
-                onChange={(e) => {
-                  setHorario(Number(e.target.value));
+              <CampoDeHora
+                rotulo="Horário"
+                valor={h ?? null}
+                opcoes={horarios}
+                mudar={(m) => {
+                  setHorario(m);
                   setTrocas({});
                 }}
-                className={ESTILO_CAIXA}
-              >
-                {horarios.map((m) => (
-                  <option key={m} value={m}>
-                    {minParaHora(m)}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
           )}
           <ul className="flex flex-col gap-1.5">
             {linhas.map((l) => (
@@ -635,19 +631,15 @@ function TurmasDoAluno({
                 {l.opcoes.length === 0 ? (
                   <span className="flex-1 text-[14px] text-ink-3">Já está em todas deste dia.</span>
                 ) : (
-                  <select
-                    value={l.turma?.id ?? ""}
-                    onChange={(e) => setTrocas({ ...trocas, [l.dia]: e.target.value })}
-                    className={ESTILO_CAIXA + " min-w-0 flex-1"}
-                    aria-label={`Horário de ${DIAS.find((d) => d.valor === l.dia)?.nome}`}
-                  >
-                    {!l.turma && <option value="">Sem turma às {h != null ? minParaHora(h) : ""}: escolha</option>}
-                    {l.opcoes.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {minParaHora(t.inicioMin)} · {t.modalidade} ({t.alunos.length}/{t.vagas})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="min-w-0 flex-1">
+                    <CampoDeOpcao
+                      rotulo={`Horário de ${DIAS.find((d) => d.valor === l.dia)?.nome}`}
+                      vazio={`Sem turma às ${h != null ? minParaHora(h) : ""}: escolha`}
+                      valor={l.turma?.id ?? null}
+                      opcoes={l.opcoes.map((t) => ({ valor: t.id, texto: minParaHora(t.inicioMin), detalhe: `${t.modalidade} · ${t.alunos.length}/${t.vagas}` }))}
+                      mudar={(id) => setTrocas({ ...trocas, [l.dia]: id })}
+                    />
+                  </div>
                 )}
                 {l.turma && (
                   <span className={`w-12 shrink-0 text-right text-[17px] font-extrabold ${l.cheia ? "text-bad" : ""}`} title={l.cheia ? "Turma cheia" : undefined}>

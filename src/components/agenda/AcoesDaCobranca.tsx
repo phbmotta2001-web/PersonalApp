@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -86,9 +87,9 @@ export function AcoesDaCobranca({
       {modo === "receber" ? (
         <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
           <p className="text-[16px] font-bold">Marcar como recebido</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3">
             <Campo id="rec-data" rotulo="Data">
-              <input id="rec-data" type="date" value={pagoEm} max={hoje} onChange={(e) => setPagoEm(e.target.value)} className={ESTILO_CAIXA} />
+              <CampoDeData rotulo="Data" valor={pagoEm} max={hoje} mudar={(v) => setPagoEm(v)} />
             </Campo>
             <Campo id="rec-valor" rotulo="Valor recebido">
               <div className="relative">

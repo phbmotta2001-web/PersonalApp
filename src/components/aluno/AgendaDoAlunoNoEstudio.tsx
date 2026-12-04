@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
@@ -66,14 +67,14 @@ export function AgendaDoAlunoNoEstudio({
     if (escolhida) document.getElementById("turma-escolhida")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [escolhida]);
 
-  const entrar = (a: AulaNaAgendaDoAluno, daFila = false) => {
+  const entrar = async (a: AulaNaAgendaDoAluno, daFila = false) => {
     const troca = daFila ? null : trocar || null;
     const nomeTroca = minhasTurmas.find(([id]) => id === troca)?.[1];
     if (
       !daFila &&
-      !confirm(
+      !(await confirmar(
         `${nomeTroca ? `Trocar a turma de ${nomeTroca} pela de ${rotulo(a)}` : `Entrar na turma de ${rotulo(a)} toda semana`}? A mensalidade acompanha a partir da próxima.`,
-      )
+      ))
     )
       return;
     agir(a.id, async () => {
@@ -92,15 +93,15 @@ export function AgendaDoAlunoNoEstudio({
       const r = await entrarNaFila(a.turmaId, trocar || null);
       return r.ok ? { ok: true, texto: `Você é o ${r.posicao}º da fila. Quando abrir vaga, você é avisado e tem 24 h para entrar.` } : r;
     });
-  const desistirDaFila = (a: AulaNaAgendaDoAluno) => {
-    if (!confirm("Sair da lista de espera desta turma?")) return;
+  const desistirDaFila = async (a: AulaNaAgendaDoAluno) => {
+    if (!(await confirmar("Sair da lista de espera desta turma?", { perigo: true }))) return;
     agir(a.id, async () => {
       const r = await sairDaFila(a.turmaId);
       return r.ok ? { ok: true, texto: "Você saiu da fila." } : r;
     });
   };
-  const largar = (a: AulaNaAgendaDoAluno) => {
-    if (!confirm(`Sair da turma de ${rotulo(a)} toda semana? A mensalidade acompanha a partir da próxima.`)) return;
+  const largar = async (a: AulaNaAgendaDoAluno) => {
+    if (!(await confirmar(`Sair da turma de ${rotulo(a)} toda semana? A mensalidade acompanha a partir da próxima.`, { perigo: true }))) return;
     agir(a.id, async () => {
       const r = await sairDaTurma(a.turmaId);
       if (!r.ok) return r;
@@ -118,7 +119,7 @@ export function AgendaDoAlunoNoEstudio({
       if (r.ok) router.refresh();
     });
 
-  const faltar = (a: AulaNaAgendaDoAluno) => {
+  const faltar = async (a: AulaNaAgendaDoAluno) => {
     const noPrazo = Date.parse(a.inicio) - agora >= estudio.faltaH * 3_600_000;
     const pergunta =
       a.minha === "reposicao"
@@ -128,7 +129,7 @@ export function AgendaDoAlunoNoEstudio({
         : noPrazo
           ? `Avisar que vai faltar? Você ganha uma reposição de ${a.modalidade} (vale ${estudio.validadeDias === 0 ? "até o fim do mês" : `${estudio.validadeDias} dias`}).`
           : `Faltam menos de ${estudio.faltaH} h: a falta é avisada ao professor, mas não gera reposição. Avisar mesmo assim?`;
-    if (!confirm(pergunta)) return;
+    if (!(await confirmar(pergunta))) return;
     agir(a.id, async () => {
       const r = await avisarFaltaNoEstudio(a.id);
       if (!r.ok) return r;

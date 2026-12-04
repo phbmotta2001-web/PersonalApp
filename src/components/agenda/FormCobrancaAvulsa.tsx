@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { criarCobrancaAvulsa } from "@/data/cobrancas";
@@ -63,7 +64,7 @@ export function FormCobrancaAvulsa({ alunos, hoje }: { alunos: { vinculoId: stri
           </div>
         </Campo>
         <Campo id="av-venc" rotulo="Vencimento">
-          <input id="av-venc" type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} className={ESTILO_CAIXA} />
+          <CampoDeData rotulo="Vencimento" valor={vencimento} mudar={(v) => setVencimento(v)} />
         </Campo>
       </div>
       <Aviso>{erro}</Aviso>

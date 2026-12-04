@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { fecharDiaEstudio, reabrirDiaEstudio, type DiaFechado } from "@/data/estudio";
@@ -17,9 +19,9 @@ export function DiasFechados({ estudioId, hoje, dias }: { estudioId: string; hoj
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
 
-  const fechar = () => {
+  const fechar = async () => {
     if (!data) return setAviso({ tipo: "erro", texto: "Escolha o dia." });
-    if (!confirm(`Fechar o estúdio em ${dataCurta(data)}? Todas as aulas desse dia serão canceladas e alunos e professores serão avisados.`)) return;
+    if (!(await confirmar(`Fechar o estúdio em ${dataCurta(data)}? Todas as aulas desse dia serão canceladas e alunos e professores serão avisados.`, { perigo: true }))) return;
     setAviso(null);
     iniciar(async () => {
       const r = await fecharDiaEstudio(estudioId, data, motivo);
@@ -31,8 +33,8 @@ export function DiasFechados({ estudioId, hoje, dias }: { estudioId: string; hoj
     });
   };
 
-  const reabrir = (d: string) => {
-    if (!confirm(`Reabrir o estúdio em ${dataCurta(d)}? As aulas voltam a ficar marcadas.`)) return;
+  const reabrir = async (d: string) => {
+    if (!(await confirmar(`Reabrir o estúdio em ${dataCurta(d)}? As aulas voltam a ficar marcadas.`))) return;
     setAviso(null);
     iniciar(async () => {
       const r = await reabrirDiaEstudio(estudioId, d);
@@ -47,7 +49,7 @@ export function DiasFechados({ estudioId, hoje, dias }: { estudioId: string; hoj
       <h2 className="font-bold">Fechar o estúdio num dia</h2>
       <p className="text-[14px] text-ink-3">Para enforcar um feriado ou num imprevisto. Todas as aulas do dia são canceladas e alunos e professores recebem um aviso.</p>
       <div className="flex flex-col gap-2">
-        <input type="date" aria-label="Dia" value={data} min={hoje} onChange={(e) => setData(e.target.value)} className={ESTILO_CAIXA} />
+        <CampoDeData rotulo="Dia" valor={data} min={hoje} mudar={(v) => setData(v)} />
         <input
           type="text"
           aria-label="Motivo"

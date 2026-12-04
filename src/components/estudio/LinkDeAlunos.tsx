@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useState, useTransition } from "react";
 import { linkDeAlunos } from "@/data/aluno-estudio";
 import { linkWhatsapp } from "@/lib/convite";
@@ -62,8 +63,8 @@ export function LinkDeAlunos({ estudioId, estudio }: { estudioId: string; estudi
         <button
           type="button"
           disabled={ocupado}
-          onClick={() => {
-            if (confirm("Gerar outro link? O link atual para de funcionar.")) gerar(true);
+          onClick={async () => {
+            if ((await confirmar("Gerar outro link? O link atual para de funcionar."))) gerar(true);
           }}
           className="text-ink-3"
         >

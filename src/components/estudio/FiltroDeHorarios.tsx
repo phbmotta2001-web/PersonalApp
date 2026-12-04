@@ -1,8 +1,9 @@
 "use client";
 
+import { CampoDeHora } from "@/components/Escolhas";
 import { useState } from "react";
 import type { TurmaDoEstudio } from "@/data/estudio";
-import { minParaHora, opcoesDeHora } from "@/lib/expediente";
+import { opcoesDeHora } from "@/lib/expediente";
 import { ESTILO_CAIXA } from "../Formulario";
 import { EscolhaDeDias } from "./EscolhaDeDias";
 
@@ -56,23 +57,11 @@ export function FiltroDeHorarios({ turmas, valor, mudar }: { turmas: TurmaDoEstu
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
         <label className={ROTULO}>
           Começando das
-          <select value={f.de} onChange={(e) => mudar({ ...f, de: Number(e.target.value), ate: Math.max(f.ate, Number(e.target.value) + 30) })} className={ESTILO_CAIXA}>
-            {opcoesDeHora(0, 1410).map((m) => (
-              <option key={m} value={m}>
-                {minParaHora(m)}
-              </option>
-            ))}
-          </select>
+          <CampoDeHora rotulo="Começando das" valor={f.de} opcoes={opcoesDeHora(0, 1410)} mudar={(m) => mudar({ ...f, de: m, ate: Math.max(f.ate, m + 30) })} />
         </label>
         <label className={ROTULO}>
           Às
-          <select value={f.ate} onChange={(e) => mudar({ ...f, ate: Number(e.target.value) })} className={ESTILO_CAIXA}>
-            {opcoesDeHora(f.de + 30, 1440).map((m) => (
-              <option key={m} value={m}>
-                {m === 1440 ? "24:00" : minParaHora(m)}
-              </option>
-            ))}
-          </select>
+          <CampoDeHora rotulo="Até às" valor={f.ate} opcoes={opcoesDeHora(f.de + 30, 1440)} mudar={(m) => mudar({ ...f, ate: m })} />
         </label>
       </div>
     </>

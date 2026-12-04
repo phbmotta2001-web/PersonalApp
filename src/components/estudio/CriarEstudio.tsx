@@ -1,5 +1,6 @@
 "use client";
 
+import { EscolhaEmBotoes } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { criarEstudio } from "@/data/estudio";
@@ -76,16 +77,15 @@ export function CriarEstudio({
       </div>
       <InterruptorTransito ligado={transitoLivre} mudar={setTransitoLivre} />
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
-          Aulas
-          <select value={duracao} onChange={(e) => setDuracao(Number(e.target.value))} className={ESTILO_CAIXA}>
-            {DURACOES.map((m) => (
-              <option key={m} value={m}>
-                {m === 0 ? "Não lançar aulas agora" : `De ${m < 60 || m % 60 ? `${m} min` : `${m / 60} h`}, em todo o horário`}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2 sm:col-span-2">
+          Aulas em todo o horário
+          <EscolhaEmBotoes
+            rotulo="Aulas"
+            valor={duracao}
+            opcoes={DURACOES.map((m) => ({ valor: m, texto: m === 0 ? "Lançar depois" : `De ${m < 60 || m % 60 ? `${m} min` : `${m / 60} h`}` }))}
+            mudar={setDuracao}
+          />
+        </div>
         {duracao > 0 && (
           <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
             Modalidade

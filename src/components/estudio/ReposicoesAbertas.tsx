@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { assumirReposicoes, recusarReposicao, type ReposicaoAberta } from "@/data/reposicao";
@@ -106,7 +107,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
               disabled={ocupado}
               onClick={() =>
                 iniciar(async () => {
-                  if (!confirm(`Recusar a substituição de ${nome}? Quem pediu será avisado.`)) return;
+                  if (!(await confirmar(`Recusar a substituição de ${nome}? Quem pediu será avisado.`, { perigo: true }))) return;
                   const r = await recusarReposicao(ausenciaId);
                   if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
                   router.refresh();

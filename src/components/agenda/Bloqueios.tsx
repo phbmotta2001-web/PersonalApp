@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { apagarBloqueio, criarBloqueio } from "@/data/expediente";
@@ -8,7 +9,6 @@ import {
   dataCurta,
   emBrasilia,
   LIMITE_MOTIVO,
-  minParaHora,
   opcoesDeHora,
   problemasDoBloqueio,
   somarDias,
@@ -106,54 +106,26 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
         </div>
 
         {novo.diaInteiro ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3">
             <Campo id="bl-de" rotulo="De">
-              <input
-                id="bl-de"
-                type="date"
-                value={novo.dataInicio}
-                onChange={(e) =>
-                  mudar({ dataInicio: e.target.value, dataFim: e.target.value > novo.dataFim ? e.target.value : novo.dataFim })
-                }
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="De" valor={novo.dataInicio} mudar={(v) =>
+                  mudar({ dataInicio: v, dataFim: v > novo.dataFim ? v : novo.dataFim })} />
             </Campo>
             <Campo id="bl-ate" rotulo="Até (inclusive)">
-              <input
-                id="bl-ate"
-                type="date"
-                min={novo.dataInicio}
-                value={novo.dataFim}
-                onChange={(e) => mudar({ dataFim: e.target.value })}
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="Até (inclusive)" valor={novo.dataFim} min={novo.dataInicio} depoisDe={novo.dataInicio} mudar={(v) => mudar({ dataFim: v })} />
             </Campo>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
             <Campo id="bl-dia" rotulo="Dia">
-              <input
-                id="bl-dia"
-                type="date"
-                value={novo.dataInicio}
-                onChange={(e) => mudar({ dataInicio: e.target.value })}
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="Dia" valor={novo.dataInicio} mudar={(v) => mudar({ dataInicio: v })} />
             </Campo>
             <div className="grid grid-cols-2 gap-3">
               <Campo id="bl-hini" rotulo="Das">
-                <select id="bl-hini" value={novo.inicioMin} onChange={(e) => mudar({ inicioMin: Number(e.target.value) })} className={ESTILO_CAIXA}>
-                  {opcoesDeHora(0, 1410).map((m) => (
-                    <option key={m} value={m}>{minParaHora(m)}</option>
-                  ))}
-                </select>
+                <CampoDeHora rotulo="Bloquear das" valor={novo.inicioMin} opcoes={opcoesDeHora(0, 1410)} mudar={(m) => mudar({ inicioMin: m })} />
               </Campo>
               <Campo id="bl-hfim" rotulo="Às">
-                <select id="bl-hfim" value={novo.fimMin} onChange={(e) => mudar({ fimMin: Number(e.target.value) })} className={ESTILO_CAIXA}>
-                  {opcoesDeHora(30, 1440).map((m) => (
-                    <option key={m} value={m}>{minParaHora(m)}</option>
-                  ))}
-                </select>
+                <CampoDeHora rotulo="Bloquear até" valor={novo.fimMin} opcoes={opcoesDeHora(30, 1440)} mudar={(m) => mudar({ fimMin: m })} />
               </Campo>
             </div>
           </div>

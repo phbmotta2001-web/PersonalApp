@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -100,7 +102,7 @@ export function AusenciasDoEstudio({
                 disabled={ocupado}
                 onClick={() =>
                   iniciar(async () => {
-                    if (!confirm("Desmarcar? As aulas que ninguém assumiu voltam para o professor.")) return;
+                    if (!(await confirmar("Desmarcar? As aulas que ninguém assumiu voltam para o professor.", { perigo: true }))) return;
                     const r = await cancelarAusencia(a.id);
                     if (!r.ok) return setErro(r.erro);
                     router.refresh();
@@ -228,25 +230,19 @@ function MarcarAusencia({
           Férias
         </Chip>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
           {tipo === "falta" ? "Dia" : "De"}
-          <input
-            type="date"
-            min={hoje}
-            value={de}
-            onChange={(e) => {
-              setDe(e.target.value);
-              if (ate < e.target.value) setAte(e.target.value);
-            }}
-            className={ESTILO_CAIXA}
-          />
-        </label>
+          <CampoDeData rotulo={tipo === "falta" ? "Dia" : "De"} valor={de} min={hoje} mudar={(v) => {
+              setDe(v);
+              if (ate < v) setAte(v);
+            }} />
+        </div>
         {tipo === "ferias" && (
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
             Até
-            <input type="date" min={de} value={ate} onChange={(e) => setAte(e.target.value)} className={ESTILO_CAIXA} />
-          </label>
+            <CampoDeData rotulo="Até" valor={ate} min={de} depoisDe={de} mudar={(v) => setAte(v)} />
+          </div>
         )}
       </div>
       <p className="text-[13px] text-ink-3">

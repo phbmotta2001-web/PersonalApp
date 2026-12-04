@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { avisarFaltaNoEstudio, desfazerFaltaNoEstudio, trocarHorarioNoEstudio } from "@/data/aluno-estudio";
@@ -84,7 +85,7 @@ export function AlunosAntesDaAula({
                         const x = await desfazerFaltaNoEstudio(aulaId, a.id);
                         setAviso(x.ok ? { tipo: "ok", texto: `${primeiro(a.nome)} volta para a aula.` } : { tipo: "erro", texto: x.erro });
                       } else {
-                        if (!confirm(`Avisar que ${primeiro(a.nome)} vai faltar?`)) return;
+                        if (!(await confirmar(`Avisar que ${primeiro(a.nome)} vai faltar?`))) return;
                         const x = await avisarFaltaNoEstudio(aulaId, a.id);
                         setAviso(
                           x.ok

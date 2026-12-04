@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cancelarPausa, registrarPausa, type Pausa } from "@/data/pausas";
@@ -99,29 +100,15 @@ export function PausasDoAluno({
           }}
           className="flex flex-col gap-3 border-t border-line pt-3"
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3">
             <Campo id="pausa-de" rotulo="De">
-              <input
-                id="pausa-de"
-                type="date"
-                min={hoje}
-                value={de}
-                onChange={(e) => {
-                  setDe(e.target.value);
-                  if (e.target.value && ate < e.target.value) setAte(e.target.value);
-                }}
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="De" valor={de} min={hoje} mudar={(v) => {
+                  setDe(v);
+                  if (v && ate < v) setAte(v);
+                }} />
             </Campo>
             <Campo id="pausa-ate" rotulo="Até">
-              <input
-                id="pausa-ate"
-                type="date"
-                min={de || hoje}
-                value={ate}
-                onChange={(e) => setAte(e.target.value)}
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="Até" valor={ate} min={de || hoje} depoisDe={de || hoje} mudar={(v) => setAte(v)} />
             </Campo>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Desconto">

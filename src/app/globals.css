@@ -548,3 +548,15 @@ input[type="checkbox"]:checked {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Decisão 138: o aviso de "feito" sobe de baixo. */
+@keyframes pbell-aviso-sobe {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.aviso-flutuante {
+  animation: pbell-aviso-sobe 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-flutuante { animation: none; }
+}

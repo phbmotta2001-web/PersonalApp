@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cancelarPedidoDeFrequencia, decidirPedidoDeFrequencia, type PedidoDeFrequencia } from "@/data/aluno-estudio";
@@ -50,8 +51,8 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
               <button
                 type="button"
                 disabled={ocupado}
-                onClick={() => {
-                  if (confirm(`Recusar o pedido de ${p.aluno}?`)) agir(() => decidirPedidoDeFrequencia(p.id, false));
+                onClick={async () => {
+                  if ((await confirmar(`Recusar o pedido de ${p.aluno}?`, { perigo: true }))) agir(() => decidirPedidoDeFrequencia(p.id, false));
                 }}
                 className="min-h-[48px] flex-1 rounded-[13px] border border-line bg-surface px-4 font-bold text-bad"
               >
@@ -72,8 +73,8 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
             <button
               type="button"
               disabled={ocupado}
-              onClick={() => {
-                if (confirm("Cancelar este pedido?")) agir(() => cancelarPedidoDeFrequencia(p.id));
+              onClick={async () => {
+                if ((await confirmar("Cancelar este pedido?"))) agir(() => cancelarPedidoDeFrequencia(p.id));
               }}
               className="min-h-[48px] rounded-[13px] border border-line bg-surface px-4 font-bold text-bad"
             >

@@ -1,3 +1,4 @@
+import { AvisoFlutuante } from "./AvisoFlutuante";
 // Peças comuns dos formulários (cadastro, entrar, perfil, pedido).
 
 export const ESTILO_CAIXA =
@@ -34,8 +35,10 @@ export function Campo({
 }
 
 /** Mensagem de erro ou de sucesso, lida em voz alta por leitores de tela. */
-export function Aviso({ tipo = "erro", children }: { tipo?: "erro" | "ok"; children: React.ReactNode }) {
+export function Aviso({ tipo = "erro", fixo = false, children }: { tipo?: "erro" | "ok"; /** Fica na tela (não some). */ fixo?: boolean; children: React.ReactNode }) {
   if (!children) return null;
+  // Decisão 138: "deu certo" aparece embaixo e some sozinho; o erro fica na tela.
+  if (tipo === "ok" && !fixo) return <AvisoFlutuante key={typeof children === "string" ? children : undefined}>{children}</AvisoFlutuante>;
   return (
     <p
       role={tipo === "erro" ? "alert" : "status"}

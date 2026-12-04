@@ -1,9 +1,8 @@
 "use client";
 
-import { DIAS, minParaHora, opcoesDeHora } from "@/lib/expediente";
+import { CampoDeHora } from "@/components/Escolhas";
+import { DIAS, opcoesDeHora } from "@/lib/expediente";
 import type { Funcionamento } from "@/lib/funcionamento";
-
-const CAIXA = "h-10 rounded-[10px] border border-line bg-surface px-2 text-[15px] outline-none focus:border-brand";
 
 /** Dias e horários de funcionamento: marque os dias abertos e o horário de abrir e fechar. */
 export function HorarioDeFuncionamento({ valor, mudar }: { valor: Funcionamento; mudar: (f: Funcionamento) => void }) {
@@ -26,21 +25,9 @@ export function HorarioDeFuncionamento({ valor, mudar }: { valor: Funcionamento;
             </label>
             {h ? (
               <span className="flex items-center gap-2 text-[14px] text-ink-3">
-                <select value={h.inicio} onChange={(e) => mudar({ ...valor, [d.valor]: { ...h, inicio: Number(e.target.value) } })} className={CAIXA} aria-label={`${d.nome}: abre`}>
-                  {abre.map((m) => (
-                    <option key={m} value={m}>
-                      {minParaHora(m)}
-                    </option>
-                  ))}
-                </select>
+                <CampoDeHora compacto rotulo={`${d.nome}: abre`} valor={h.inicio} opcoes={abre} mudar={(m) => mudar({ ...valor, [d.valor]: { ...h, inicio: m } })} />
                 às
-                <select value={h.fim} onChange={(e) => mudar({ ...valor, [d.valor]: { ...h, fim: Number(e.target.value) } })} className={CAIXA} aria-label={`${d.nome}: fecha`}>
-                  {fecha.map((m) => (
-                    <option key={m} value={m}>
-                      {minParaHora(m)}
-                    </option>
-                  ))}
-                </select>
+                <CampoDeHora compacto rotulo={`${d.nome}: fecha`} valor={h.fim} opcoes={fecha} mudar={(m) => mudar({ ...valor, [d.valor]: { ...h, fim: m } })} />
               </span>
             ) : (
               <span className="text-[14px] text-ink-3">Fechado</span>

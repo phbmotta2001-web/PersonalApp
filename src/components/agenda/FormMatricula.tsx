@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -251,20 +252,9 @@ export function FormMatricula({
         </div>
         {dados.horarios.map((h) => (
           <div key={h.dia} className="flex items-center gap-2">
-            <label htmlFor={`mat-hora-${h.dia}`} className="flex-1 text-[15px] font-semibold">
-              {nomeDoDia(h.dia)}
-            </label>
+            <span className="flex-1 text-[15px] font-semibold">{nomeDoDia(h.dia)}</span>
             <span className="text-[15px] text-ink-2">às</span>
-            <select
-              id={`mat-hora-${h.dia}`}
-              value={h.inicioMin}
-              onChange={(e) => mudarHora(h.dia, Number(e.target.value))}
-              className={estiloSelect}
-            >
-              {opcoesDeHora(0, 1410).map((m) => (
-                <option key={m} value={m}>{minParaHora(m)}</option>
-              ))}
-            </select>
+            <CampoDeHora compacto rotulo={`Horário de ${nomeDoDia(h.dia).toLowerCase()}`} valor={h.inicioMin} opcoes={opcoesDeHora(0, 1410)} mudar={(m) => mudarHora(h.dia, m)} />
           </div>
         ))}
         {vezes === 0 && <p className="text-[13px] text-ink-3">Toque nos dias em que {primeiro} treina.</p>}
@@ -447,29 +437,15 @@ export function FormMatricula({
         <div className="grid grid-cols-2 gap-3">
           {mudaCiclo ? (
           <Campo id="mat-inicio" rotulo="Próxima aula a partir de">
-            <input
-              id="mat-inicio"
-              type="date"
-              value={inicioCiclo ?? cicloAtual}
-              min={hoje}
-              onChange={(e) => setInicioCiclo(e.target.value || null)}
-              className={ESTILO_CAIXA}
-            />
+            <CampoDeData rotulo="Próxima aula a partir de" valor={inicioCiclo ?? cicloAtual} min={hoje} mudar={(v) => setInicioCiclo(v || null)} />
           </Campo>
           ) : (
           <Campo id="mat-inicio" rotulo={atual ? "Início" : "Início (1º pagamento)"}>
-            <input
-              id="mat-inicio"
-              type="date"
-              value={dados.inicio}
-              disabled={!!atual}
-              onChange={(e) => {
-                const inicio = e.target.value;
+            <CampoDeData rotulo={atual ? "Início" : "Início (1º pagamento)"} valor={dados.inicio} desligado={!!atual} mudar={(v) => {
+                const inicio = v;
                 // Sem escolha à mão, o vencimento acompanha o dia do início.
                 mudar(inicio && !diaMexido ? { inicio, diaVencimento: diaDoMes(inicio) } : { inicio });
-              }}
-              className={ESTILO_CAIXA}
-            />
+              }} />
           </Campo>
           )}
           <Campo id="mat-venc" rotulo="Dia do vencimento">
@@ -529,14 +505,7 @@ export function FormMatricula({
               <label htmlFor="mat-fim" className="sr-only">
                 Termina em
               </label>
-              <input
-                id="mat-fim"
-                type="date"
-                value={dados.fim}
-                min={somarDias(atual ? hoje : dados.inicio, 1)}
-                onChange={(e) => mudar({ fim: e.target.value })}
-                className={ESTILO_CAIXA}
-              />
+              <CampoDeData rotulo="Termina em" valor={dados.fim} min={somarDias(atual ? hoje : dados.inicio, 1)} mudar={(v) => mudar({ fim: v })} />
               {dados.fim && (
                 <p className="text-[13px] text-ink-3">
                   Última aula até {dados.fim.slice(8, 10)}/{dados.fim.slice(5, 7)}/{dados.fim.slice(0, 4)}. Depois disso as

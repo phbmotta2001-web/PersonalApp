@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmar } from "@/components/Confirmacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -17,8 +18,8 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
 
-  const descartar = (x: ExperimentalConcluida) => {
-    if (!confirm(`Descartar ${x.nome}? Conta como desistência e o nome sai da lista.`)) return;
+  const descartar = async (x: ExperimentalConcluida) => {
+    if (!(await confirmar(`Descartar ${x.nome}? Conta como desistência e o nome sai da lista.`, { perigo: true }))) return;
     setErro(null);
     iniciar(async () => {
       const r = await desistenciaExperimental(x.alunoId);

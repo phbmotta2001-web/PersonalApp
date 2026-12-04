@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeHora, EscolhaEmBotoes } from "@/components/Escolhas";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -360,26 +361,14 @@ function NovoHorario({
           />
         </label>
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="col-span-2 flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
             Início
-            <select value={inicio} onChange={(e) => setInicio(Number(e.target.value))} className={ESTILO_CAIXA}>
-              {opcoesDeHora(aberto?.inicio ?? 0, fecha - 30).map((m) => (
-                <option key={m} value={m}>
-                  {minParaHora(m)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
-              Duração
-              <select value={duracaoValida} onChange={(e) => setDuracao(Number(e.target.value))} className={ESTILO_CAIXA}>
-                {duracoes.map((m) => (
-                  <option key={m} value={m}>
-                    {textoDuracao(m)} (até {minParaHora(inicio + m)})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CampoDeHora rotulo="Início" valor={inicio} opcoes={opcoesDeHora(aberto?.inicio ?? 0, fecha - 30)} mudar={setInicio} />
+          </div>
+          <div className="col-span-2 flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            Duração <span className="font-semibold text-ink-3">· até {minParaHora(inicio + duracaoValida)}</span>
+            <EscolhaEmBotoes rotulo="Duração" valor={duracaoValida} opcoes={duracoes.map((m) => ({ valor: m, texto: textoDuracao(m) }))} mudar={setDuracao} />
+          </div>
         </div>
           <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
             Vagas

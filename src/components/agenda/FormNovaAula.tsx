@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { criarAula, livresNoDia, type NovaAula, type Reposicao } from "@/data/aulas";
@@ -147,16 +148,10 @@ export function FormNovaAula({
       )}
 
       <Campo id="aula-data" rotulo="Dia">
-        <input
-          id="aula-data"
-          type="date"
-          value={nova.data}
-          onChange={(e) => {
+        <CampoDeData rotulo="Dia" valor={nova.data} mudar={(v) => {
             setLivres(null);
-            mudar({ data: e.target.value, inicioMin: -1 });
-          }}
-          className={ESTILO_CAIXA}
-        />
+            mudar({ data: v, inicioMin: -1 });
+          }} />
       </Campo>
 
       <fieldset className="flex flex-col gap-[7px]">
@@ -200,21 +195,10 @@ export function FormNovaAula({
             ))}
           </div>
         )}
-        <label className="flex items-center gap-2 text-[13px] text-ink-3">
+        <div className="flex items-center gap-2 text-[13px] text-ink-3">
           Outro horário:
-          <select
-            value={nova.inicioMin}
-            onChange={(e) => mudar({ inicioMin: Number(e.target.value) })}
-            className="min-h-10 rounded-[11px] border border-line bg-surface px-2 text-[15px] tabular-nums text-ink"
-          >
-            <option value={-1}>—</option>
-            {opcoesDeHora(0, 1440 - nova.duracao).map((m) => (
-              <option key={m} value={m}>
-                {minParaHora(m)}
-              </option>
-            ))}
-          </select>
-        </label>
+          <CampoDeHora compacto rotulo="Outro horário" vazio="—" valor={nova.inicioMin} opcoes={opcoesDeHora(0, 1440 - nova.duracao)} mudar={(m) => mudar({ inicioMin: m })} />
+        </div>
       </fieldset>
 
       <Campo id="aula-local" rotulo="Local" opcional>
