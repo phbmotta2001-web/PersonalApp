@@ -1087,7 +1087,7 @@ export interface FichaDoAlunoEstudio {
   reposicoes: { modalidade: string; validoAte: string }[] | null;
   /** Decisão 127: turmas do aluno, as turmas do estúdio (para trocar) e as pausas de agora em diante. */
   minhasTurmas: string[];
-  turmasDoEstudio: { id: string; dia: number; inicioMin: number; modalidade: string; livres: number }[];
+  turmasDoEstudio: { id: string; dia: number; inicioMin: number; duracaoMin: number; modalidade: string; livres: number }[];
   pausas: { id: string; de: string; ate: string }[];
 }
 
@@ -1110,7 +1110,7 @@ export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok:
     ? await Promise.all([
         supabase
           .from("turmas")
-          .select("id, modalidade, dia_semana, inicio_min, vagas")
+          .select("id, modalidade, dia_semana, inicio_min, duracao_min, vagas")
           .eq("estudio_id", al.estudio_id)
           .eq("tipo", "turma")
           .eq("ativa", true)
@@ -1151,10 +1151,11 @@ export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok:
       treino: Object.fromEntries((f.treino ?? []).map((t) => [t.dia, t.texto])),
       reposicoes: erroReps ? null : ((reps ?? []) as { modalidade: string; valido_ate: string }[]).map((r) => ({ modalidade: r.modalidade, validoAte: r.valido_ate })),
       minhasTurmas,
-      turmasDoEstudio: ((turmas ?? []) as { id: string; modalidade: string; dia_semana: number; inicio_min: number; vagas: number }[]).map((t) => ({
+      turmasDoEstudio: ((turmas ?? []) as { id: string; modalidade: string; dia_semana: number; inicio_min: number; duracao_min: number; vagas: number }[]).map((t) => ({
         id: t.id,
         dia: t.dia_semana,
         inicioMin: t.inicio_min,
+        duracaoMin: t.duracao_min,
         modalidade: t.modalidade,
         livres: t.vagas - (ocupadas.get(t.id) ?? 0),
       })),

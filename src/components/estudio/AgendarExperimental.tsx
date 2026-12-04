@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { agendarAulaExperimental, aulasDoEstudio, type AulaNaAgendaDoEstudio } from "@/data/estudio";
+import { agendarAulaExperimental, type AulaNaAgendaDoEstudio } from "@/data/estudio";
 import { linkWhatsapp } from "@/lib/convite";
-import { curtoDoDia, dataCurta, diaDaSemana, emBrasilia, instante, somarDias } from "@/lib/expediente";
+import { curtoDoDia, dataCurta, diaDaSemana, emBrasilia } from "@/lib/expediente";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 
 /**
  * Decisão 92: o professor (ou a coordenação) agenda uma aula experimental numa aula de turma,
@@ -28,9 +29,7 @@ export function AgendarExperimental({
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
-  const [data, setData] = useState("");
-  const [aulas, setAulas] = useState<AulaNaAgendaDoEstudio[] | null>(null);
-  const [aulaId, setAulaId] = useState<string | null>(null);
+  const [aula, setAula] = useState<AulaNaAgendaDoEstudio | null>(null);
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
   const [formularios, setFormularios] = useState(true);
@@ -38,29 +37,13 @@ export function AgendarExperimental({
   const [feito, setFeito] = useState<{ nome: string; whatsapp: string; quando: string; link: string; formularios: boolean } | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [ocupado, iniciar] = useTransition();
-  const [carregando, carregar] = useTransition();
 
-  const professor = (id: string | null) => equipe.find((m) => m.personalId === id)?.nome.split(" ")[0];
   const quando = (a: AulaNaAgendaDoEstudio) => {
     const b = emBrasilia(a.inicio);
     return `${curtoDoDia(diaDaSemana(b.data))}, ${dataCurta(b.data)} às ${b.hora}`;
   };
 
-  const escolherDia = (d: string) => {
-    setData(d);
-    setAulaId(null);
-    setAulas(null);
-    setErro(null);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-    carregar(async () => {
-      const lista = await aulasDoEstudio(estudioId, instante(d, 0).toISOString(), instante(somarDias(d, 1), 0).toISOString());
-      const agora = Date.now();
-      setAulas(lista.filter((a) => !a.cancelada && a.tipo === "turma" && new Date(a.inicio).getTime() > agora && a.alunos < a.vagas && (!soDoProfessor || a.professorId === soDoProfessor)));
-    });
-  };
-
   const agendar = () => {
-    const aula = aulas?.find((a) => a.id === aulaId);
     if (!aula) return setErro("Escolha a aula.");
     if (nome.trim().length < 2) return setErro("Escreva o nome do aluno.");
     setErro(null);
@@ -68,9 +51,7 @@ export function AgendarExperimental({
       const r = await agendarAulaExperimental(aula.id, nome, zap, formularios);
       if (!r.ok) return setErro(r.erro);
       setFeito({ nome: nome.trim(), whatsapp: zap.replace(/\D/g, ""), quando: `${quando(aula)} (${aula.modalidade})`, link: r.link, formularios });
-      setData("");
-      setAulas(null);
-      setAulaId(null);
+      setAula(null);
       setNome("");
       setZap("");
       router.refresh();
@@ -150,35 +131,20 @@ export function AgendarExperimental({
         </div>
       ) : (
         <>
-          <label className="flex flex-col gap-1 text-[14px] font-bold text-ink-2">
-            Dia
-            <input type="date" value={data} min={hoje} onChange={(e) => escolherDia(e.target.value)} className={ESTILO_CAIXA} />
-          </label>
-          {carregando && <p className="text-[14px] text-ink-3">Buscando as aulas…</p>}
-          {aulas && aulas.length === 0 && (
-            <p className="text-[14px] text-ink-3">{soDoProfessor ? "Nenhuma aula sua com vaga neste dia." : "Nenhuma aula com vaga neste dia."}</p>
-          )}
-          {aulas && aulas.length > 0 && (
-            <fieldset className="flex flex-col gap-1.5">
-              <legend className="pb-1 text-[14px] font-bold text-ink-2">Aula</legend>
-              {aulas.map((a) => (
-                <label
-                  key={a.id}
-                  className={`flex items-center gap-3 rounded-[12px] border px-3 py-2.5 text-[15px] ${aulaId === a.id ? "border-info bg-info-soft" : "border-line"}`}
-                >
-                  <input type="radio" name="aula-experimental" checked={aulaId === a.id} onChange={() => setAulaId(a.id)} />
-                  <span className="flex-1">
-                    <b>{emBrasilia(a.inicio).hora}</b> · {a.modalidade}
-                    {professor(a.professorId) && <span className="text-ink-3"> · {professor(a.professorId)}</span>}
-                  </span>
-                  <span className="text-[13px] text-ink-3">
-                    {a.alunos}/{a.vagas}
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          )}
-          {aulaId && (
+          {/* Decisão 137: a aula é escolhida na grade da semana, como na agenda. */}
+          <EscolherAulaNaGrade
+            estudioId={estudioId}
+            dataInicial={hoje}
+            equipe={equipe}
+            pode={(a) => a.alunos < a.vagas && (!soDoProfessor || a.professorId === soDoProfessor)}
+            escolhida={aula?.id ?? null}
+            escolher={(a) => {
+              setErro(null);
+              setAula(a);
+            }}
+            vazio={soDoProfessor ? "Nenhuma aula sua com vaga nesta semana." : "Nenhuma aula com vaga nesta semana."}
+          />
+          {aula && (
             <>
               <input type="text" aria-label="Nome do aluno" placeholder="Nome do aluno" maxLength={80} value={nome} onChange={(e) => setNome(e.target.value)} className={ESTILO_CAIXA} />
               <input

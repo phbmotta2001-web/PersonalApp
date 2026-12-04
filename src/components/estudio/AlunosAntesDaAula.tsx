@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { avisarFaltaNoEstudio, desfazerFaltaNoEstudio, trocarHorarioNoEstudio } from "@/data/aluno-estudio";
-import { aulasDoEstudio, type AlunoNaChamada, type AulaNaAgendaDoEstudio } from "@/data/estudio";
-import { emBrasilia, instante, somarDias } from "@/lib/expediente";
-import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { type AlunoNaChamada } from "@/data/estudio";
+import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
+import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 
 const BOTAO = "shrink-0 rounded-[10px] border px-2.5 py-1 text-[13.5px] font-semibold";
@@ -141,65 +141,27 @@ function TrocarHorario({
   equipe: { personalId: string; nome: string }[];
   terminar: (texto: string) => void;
 }) {
-  const [data, setData] = useState(dataDaAula);
-  const [aulas, setAulas] = useState<AulaNaAgendaDoEstudio[] | null>(null);
   const [destino, setDestino] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [carregando, carregar] = useTransition();
   const [ocupado, iniciar] = useTransition();
-  const professor = (id: string | null) => equipe.find((m) => m.personalId === id)?.nome.split(" ")[0];
-
-  const buscar = (d: string) =>
-    carregar(async () => {
-      const lista = await aulasDoEstudio(estudioId, instante(d, 0).toISOString(), instante(somarDias(d, 1), 0).toISOString());
-      const agora = Date.now();
-      setAulas(lista.filter((x) => x.id !== aulaId && !x.cancelada && x.tipo === "turma" && Date.parse(x.inicio) > agora && x.alunos < x.vagas));
-    });
-  const escolherDia = (d: string) => {
-    setData(d);
-    setDestino(null);
-    setAulas(null);
-    setErro(null);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) buscar(d);
-  };
-
-  // Abre já no dia desta aula.
-  useEffect(() => {
-    buscar(dataDaAula);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <div className="flex flex-col gap-2 rounded-[14px] bg-info-soft/60 p-3">
       <p className="text-[13.5px] text-ink-2">
         Só neste dia: nas outras semanas, {aluno.nome.split(" ")[0]} continua no horário dele. O professor da outra aula é avisado.
       </p>
-      <label className="flex flex-col gap-1 text-[14px] font-bold text-ink-2">
-        Dia
-        <input type="date" value={data} onChange={(e) => escolherDia(e.target.value)} className={ESTILO_CAIXA} />
-      </label>
-      {carregando && <p className="text-[14px] text-ink-3">Buscando as aulas…</p>}
-      {aulas && aulas.length === 0 && <p className="text-[14px] text-ink-3">Nenhuma outra aula com vaga neste dia.</p>}
-      {aulas && aulas.length > 0 && (
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="pb-1 text-[14px] font-bold text-ink-2">Aula</legend>
-          {aulas.map((x) => (
-            <label
-              key={x.id}
-              className={`flex items-center gap-3 rounded-[12px] border bg-surface px-3 py-2.5 text-[15px] ${destino === x.id ? "border-info" : "border-line"}`}
-            >
-              <input type="radio" name={`troca-${aluno.id}`} checked={destino === x.id} onChange={() => setDestino(x.id)} />
-              <span className="flex-1">
-                <b>{emBrasilia(x.inicio).hora}</b> · {x.modalidade}
-                {professor(x.professorId) && <span className="text-ink-3"> · {professor(x.professorId)}</span>}
-              </span>
-              <span className="text-[13px] text-ink-3">
-                {x.alunos}/{x.vagas}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      )}
+      {/* Decisão 137: a aula é escolhida na grade da semana, como na agenda. */}
+      <EscolherAulaNaGrade
+        estudioId={estudioId}
+        dataInicial={dataDaAula}
+        equipe={equipe}
+        pode={(x) => x.id !== aulaId && x.alunos < x.vagas}
+        escolhida={destino}
+        escolher={(x) => {
+          setErro(null);
+          setDestino(x?.id ?? null);
+        }}
+      />
       <Aviso>{erro}</Aviso>
       {destino && (
         <button

@@ -118,7 +118,7 @@ async function Conteudo({
         turmas={estudio.turmas
           .filter((t) => t.tipo === "turma" && (estudio.papel === "coordenacao" || t.professorId === eu))
           .sort((a, b) => a.diaSemana - b.diaSemana || a.inicioMin - b.inicioMin)
-          .map((t) => ({ id: t.id, dia: t.diaSemana, inicioMin: t.inicioMin, modalidade: t.modalidade, livres: t.vagas - t.alunos.length }))}
+          .map((t) => ({ id: t.id, dia: t.diaSemana, inicioMin: t.inicioMin, duracaoMin: t.duracaoMin, modalidade: t.modalidade, livres: t.vagas - t.alunos.length }))}
       />
 
       {estudio.papel === "coordenacao" && (

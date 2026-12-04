@@ -35,7 +35,7 @@ function haQuanto(iso: string | null): string {
 /** Quem pede atenção: não terminou o primeiro acesso, sumiu há mais de uma semana, ou ainda não tem alunos. */
 function situacao(p: PersonalNoPainel): { texto: string; tom: string } {
   if (!p.configurado) return { texto: "parou no primeiro acesso", tom: "bg-gold-soft text-gold" };
-  if (!p.ultimoAcesso || Date.now() - Date.parse(p.ultimoAcesso) > 7 * DIA) return { texto: "sumiu há mais de 7 dias", tom: "bg-bad/10 text-bad" };
+  if (!p.ultimoAcesso || Date.now() - Date.parse(p.ultimoAcesso) > 7 * DIA) return { texto: "sem usar há mais de 7 dias", tom: "bg-bad/10 text-bad" };
   if (p.alunosAtivos === 0) return { texto: "ainda sem alunos", tom: "bg-gold-soft text-gold" };
   return { texto: "usando", tom: "bg-ok-soft text-ok" };
 }
@@ -53,7 +53,7 @@ async function Conteudo() {
     ["Alunos ativos", t.alunosAtivos, `${t.alunosSemApp} sem app · ${t.convitesPendentes} convites esperando`],
     ["Aulas nos últimos 7 dias", t.aulas7Dias],
     ["Mensalidades pagas em 30 dias", t.cobrancasPagas30Dias],
-    ["Pessoas que entraram em 7 dias", t.entraram7Dias, "personais e alunos"],
+    ["Usaram o app em 7 dias", t.entraram7Dias, "personais e alunos"],
   ];
 
   return (
@@ -104,7 +104,7 @@ async function Conteudo() {
                     </a>
                   </div>
                   <p className="text-[13px] text-ink-3">
-                    {p.email} · entrou {haQuanto(p.criadoEm)} · último acesso {haQuanto(p.ultimoAcesso)}
+                    {p.email} · cadastro {haQuanto(p.criadoEm)} · usou o app {haQuanto(p.ultimoAcesso)}
                   </p>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px] sm:grid-cols-5">
                     {[

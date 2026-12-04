@@ -5,8 +5,8 @@ import { useState, useTransition } from "react";
 import { cadastrarAlunoPelaEquipe } from "@/data/aluno-estudio";
 import { mensagemDoConviteDoEstudio } from "../ConvidarParaOPBell";
 import { linkWhatsapp } from "@/lib/convite";
-import { DIAS, minParaHora } from "@/lib/expediente";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
+import { GradeDeTurmas, type TurmaDaGrade } from "./GradeDeTurmas";
 
 /**
  * Decisão 98: o professor (e a coordenação) cadastra um aluno com nome e WhatsApp, pode pôr nas
@@ -20,28 +20,23 @@ export function CadastrarAlunoDaEquipe({
   estudioId: string;
   estudioNome: string;
   /** As turmas do professor, com as vagas livres. */
-  turmas: { id: string; dia: number; inicioMin: number; modalidade: string; livres: number }[];
+  turmas: TurmaDaGrade[];
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
-  // Decisão 120: marca os dias e escolhe o horário de cada um (dia → turma).
+  // Decisão 120: um horário por dia (dia → turma).
   const [porDia, setPorDia] = useState<Record<number, string>>({});
   const escolhidas = Object.values(porDia).filter(Boolean);
-  const doDia = (d: number) => turmas.filter((t) => t.dia === d).sort((a, b) => a.inicioMin - b.inicioMin);
-  const diasComTurma = DIAS.filter((d) => turmas.some((t) => t.dia === d.valor));
-  const alternarDia = (d: number) => {
-    if (d in porDia) {
+  // Toque na turma: marca (no lugar da outra do mesmo dia) ou desmarca.
+  const tocar = (t: TurmaDaGrade) => {
+    if (porDia[t.dia] === t.id) {
       const resto = { ...porDia };
-      delete resto[d];
+      delete resto[t.dia];
       return setPorDia(resto);
     }
-    const opcoes = doDia(d);
-    // O mesmo horário do primeiro dia marcado, se houver turma nele com vaga; se não, a primeira com vaga.
-    const primeiro = turmas.find((t) => t.id === Object.values(porDia)[0]);
-    const igual = primeiro && opcoes.find((t) => t.inicioMin === primeiro.inicioMin && t.livres > 0);
-    setPorDia({ ...porDia, [d]: (igual ?? opcoes.find((t) => t.livres > 0) ?? opcoes[0])?.id ?? "" });
+    if (t.livres > 0) setPorDia({ ...porDia, [t.dia]: t.id });
   };
   const [feito, setFeito] = useState<{ nome: string; whatsapp: string; link: string; jaUsa: boolean } | null>(null);
   const [copiado, setCopiado] = useState(false);
@@ -121,50 +116,8 @@ export function CadastrarAlunoDaEquipe({
       {turmas.length > 0 && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Nas suas turmas (opcional)</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {diasComTurma.map((d) => {
-              const marcado = d.valor in porDia;
-              return (
-                <button
-                  key={d.valor}
-                  type="button"
-                  aria-pressed={marcado}
-                  onClick={() => alternarDia(d.valor)}
-                  className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[14.5px] font-semibold ${
-                    marcado ? "border-estudio bg-estudio dark:bg-estudio-fundo text-white" : "border-line bg-surface text-ink-2"
-                  }`}
-                >
-                  {d.curto}
-                </button>
-              );
-            })}
-          </div>
-          {Object.keys(porDia)
-            .map(Number)
-            .sort((a, b) => a - b)
-            .map((d) => {
-              const opcoes = doDia(d);
-              const t = opcoes.find((x) => x.id === porDia[d]);
-              return (
-                <label key={d} className="flex items-center gap-2">
-                  <span className="w-10 shrink-0 font-bold">{DIAS.find((x) => x.valor === d)?.curto}</span>
-                  <select
-                    value={porDia[d]}
-                    onChange={(e) => setPorDia({ ...porDia, [d]: e.target.value })}
-                    aria-label={`Horário de ${DIAS.find((x) => x.valor === d)?.nome}`}
-                    className={ESTILO_CAIXA + " min-w-0 flex-1"}
-                  >
-                    {opcoes.map((x) => (
-                      <option key={x.id} value={x.id} disabled={x.livres <= 0}>
-                        {minParaHora(x.inicioMin)} · {x.modalidade}
-                        {x.livres <= 0 ? " (cheia)" : ` (${x.livres} ${x.livres === 1 ? "vaga" : "vagas"})`}
-                      </option>
-                    ))}
-                  </select>
-                  {t && t.livres <= 0 && <span className="shrink-0 text-[13px] font-bold text-bad">cheia</span>}
-                </label>
-              );
-            })}
+          {/* Decisão 137: na grade da semana, como na agenda. Um horário por dia. */}
+          <GradeDeTurmas turmas={turmas} minhas={[]} escolhidas={porDia} tocar={tocar} />
           <span className="text-[13px] text-ink-3">Sem turma, a coordenação escolhe depois.</span>
         </fieldset>
       )}
