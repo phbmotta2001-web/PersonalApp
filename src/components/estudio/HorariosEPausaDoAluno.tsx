@@ -9,10 +9,10 @@ import { DIAS, dataCurta, minParaHora } from "@/lib/expediente";
 import { Aviso } from "../Formulario";
 import { GradeDeTurmas } from "./GradeDeTurmas";
 
-const CAIXA = "flex flex-col gap-2 rounded-[14px] border border-line bg-surface p-3";
-const TITULO = "text-[12.5px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
-const BOTAO = "self-start text-[14px] font-bold text-estudio";
-const BOTAO_CHEIO = "rounded-[12px] bg-estudio px-4 py-2 text-[14.5px] font-bold text-white dark:bg-estudio-fundo";
+const CAIXA = "flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3";
+const TITULO = "text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
+const BOTAO = "self-start text-[15px] font-bold text-estudio";
+const BOTAO_CHEIO = "rounded-[12px] bg-estudio px-4 py-2 text-[15px] font-bold text-white dark:bg-estudio-fundo";
 const nomeDoDia = (d: number) => DIAS.find((x) => x.valor === d)?.curto ?? "";
 
 /**
@@ -91,7 +91,7 @@ export function HorariosDoAluno({ alunoId, ficha, recarregar }: { alunoId: strin
             >
               {ocupado ? "Salvando…" : "Salvar horários"}
             </button>
-            <button type="button" onClick={() => setEditando(false)} className="text-[14px] font-semibold text-ink-3">
+            <button type="button" onClick={() => setEditando(false)} className="text-[15px] font-semibold text-ink-3">
               Cancelar
             </button>
           </div>
@@ -130,7 +130,7 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
                 recarregar();
               });
             }}
-            className="text-[14px] font-bold text-bad"
+            className="text-[15px] font-bold text-bad"
           >
             Encerrar
           </button>
@@ -139,11 +139,11 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
       {abrindo ? (
         <>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
+            <div className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
               De
               <CampoDeData rotulo="De" valor={de} mudar={(v) => setDe(v)} />
             </div>
-            <div className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-2">
+            <div className="flex flex-col gap-1 text-[13px] font-semibold text-ink-2">
               Até
               <CampoDeData rotulo="Até" valor={ate} min={de || undefined} depoisDe={de || undefined} mudar={(v) => setAte(v)} />
             </div>
@@ -168,7 +168,7 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
             >
               {ocupado ? "Salvando…" : "Salvar pausa"}
             </button>
-            <button type="button" onClick={() => setAbrindo(false)} className="text-[14px] font-semibold text-ink-3">
+            <button type="button" onClick={() => setAbrindo(false)} className="text-[15px] font-semibold text-ink-3">
               Cancelar
             </button>
           </div>

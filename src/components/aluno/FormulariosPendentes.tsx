@@ -5,7 +5,7 @@ import type { FormularioPendente } from "@/data/formularios-estudio";
 export function FormulariosPendentes({ lista }: { lista: FormularioPendente[] }) {
   const inicial = lista.some((f) => f.tipo !== "pesquisa");
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] border-2 border-brand bg-brand-soft p-4" aria-label="Formulários para responder">
+    <section className="flex flex-col gap-3 rounded-[20px] border-2 border-brand bg-brand-soft p-4" aria-label="Formulários para responder">
       <div>
         <p className="text-[13px] font-bold tracking-wide text-brand uppercase">Para responder</p>
         <p className="text-[15px] text-ink-2">
@@ -17,7 +17,7 @@ export function FormulariosPendentes({ lista }: { lista: FormularioPendente[] })
           <li key={f.id}>
             <Link
               href={`/aluno/formulario/${f.id}`}
-              className="flex min-h-[52px] items-center gap-3 rounded-[14px] bg-surface px-4 font-bold"
+              className="flex min-h-12 items-center gap-3 rounded-[12px] bg-surface px-4 font-bold"
             >
               <span className="min-w-0 flex-1">
                 {f.titulo}

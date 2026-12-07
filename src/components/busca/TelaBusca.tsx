@@ -21,8 +21,8 @@ export function TelaBusca({ personais }: { personais: Personal[] }) {
       <header className="flex items-center gap-2.5 pt-3.5 pr-3.5 pb-2 pl-2">
         <BotaoVoltar reserva="/" className="hover:bg-surface-2" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[21px] font-semibold">Personais</h1>
-          <p className="text-[14px] text-ink-3" aria-live="polite">
+          <h1 className="text-[20px] font-semibold">Personais</h1>
+          <p className="text-[15px] text-ink-3" aria-live="polite">
             <span className="tabular-nums">{resultados.length}</span> perto de Ipanema
           </p>
         </div>
@@ -92,7 +92,7 @@ export function TelaBusca({ personais }: { personais: Personal[] }) {
             <button
               type="button"
               onClick={() => setFiltros(FILTROS_VAZIOS)}
-              className="text-[14.5px] font-semibold text-brand"
+              className="text-[15px] font-semibold text-brand"
             >
               Limpar filtros
             </button>

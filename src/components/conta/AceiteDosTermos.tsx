@@ -26,7 +26,7 @@ export function AceiteDosTermos({
         onChange={(e) => mudar(e.target.checked)}
         className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
       />
-      <span className="text-[14px] text-ink-2">
+      <span className="text-[15px] text-ink-2">
         Li e aceito os{" "}
         <Link href="/termos" target="_blank" className="font-semibold text-brand underline">
           Termos de Uso

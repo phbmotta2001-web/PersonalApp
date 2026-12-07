@@ -53,8 +53,8 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     <div className="flex flex-col gap-4 px-[18px] pb-6">
       <MarcarRelatorioVisto vinculoId={vinculo} mes={mes} />
       <div>
-        <p className="text-[22px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
-        {personal && <p className="text-[14px] text-ink-3">Enviado por {personal}</p>}
+        <p className="text-[24px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
+        {personal && <p className="text-[15px] text-ink-3">Enviado por {personal}</p>}
       </div>
       <RelatorioDoMesNaTela r={r} />
     </div>

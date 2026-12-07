@@ -105,14 +105,14 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         ) : (
           atrasado && <p className="text-[13px] font-bold text-bad">Mensalidade atrasada</p>
         )}
-        <p className="text-[14px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           {a.semConta
             ? `${a.idade} anos${a.semConta.menor ? " (menor)" : ""} · não usa o app · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
             : `${a.idade} anos · ${rotuloGenero(a.genero)} · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`}
         </p>
         {/* Decisão 126: se o aluno já assinou o contrato atual. */}
         {!a.semConta && contrato !== "sem" && (
-          <p className={`text-[13.5px] font-semibold ${contrato.assinadoEm ? "text-ok" : "text-gold"}`}>
+          <p className={`text-[13px] font-semibold ${contrato.assinadoEm ? "text-ok" : "text-gold"}`}>
             {contrato.assinadoEm
               ? `Contrato assinado em ${new Date(contrato.assinadoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
               : "Ainda não assinou o contrato (assina ao abrir o app)"}
@@ -125,7 +125,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         className={`flex items-start gap-3 rounded-[20px] p-4 ${a.restricoes ? "bg-gold-soft text-gold" : "bg-ok-soft text-ok"}`}
       >
         <Icone nome="escudo" className="mt-0.5 size-5" />
-        <div className="text-[14.5px]">
+        <div className="text-[15px]">
           <p className="font-bold">
             {a.semConta
               ? a.restricoes ? "Observações" : "Sem observações"
@@ -146,7 +146,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       {/* Decisão 117: relatório do mês (gráficos, total levantado e medidas), para ver e enviar ao aluno. */}
       <Link
         href={`/agenda/alunos/${vinculo}/relatorio`}
-        className="flex min-h-12 items-center gap-3 rounded-[16px] border border-line bg-surface px-4 text-[15.5px] font-bold"
+        className="flex min-h-12 items-center gap-3 rounded-[12px] border border-line bg-surface px-4 text-[15px] font-bold"
       >
         <Icone nome="estrela" className="size-5 text-brand" />
         <span className="flex-1">Relatório do mês</span>
@@ -167,13 +167,13 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       {a.semConta && (
         <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Aluno sem app">
           <div className="flex items-center gap-2">
-            <h3 className="flex-1 text-[16px] font-bold">Não usa o app</h3>
-            <Link href={`/agenda/alunos/${vinculo}/editar`} className="text-[14px] font-semibold text-brand">
+            <h3 className="flex-1 text-[17px] font-bold">Não usa o app</h3>
+            <Link href={`/agenda/alunos/${vinculo}/editar`} className="text-[15px] font-semibold text-brand">
               Editar dados
             </Link>
           </div>
           {a.semConta.menor && a.semConta.responsavelNome && (
-            <p className="text-[14px] text-ink-2">
+            <p className="text-[15px] text-ink-2">
               Responsável: <strong>{a.semConta.responsavelNome}</strong>
               {a.semConta.responsavelWhatsapp && ` · ${formatarWhatsapp(a.semConta.responsavelWhatsapp)}`}. Cobranças e
               avisos pelo WhatsApp vão para o responsável.
@@ -205,8 +205,8 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
           <div className="flex items-center gap-2">
             <Icone nome="calendario" className="size-[18px] text-brand" />
-            <h3 className="flex-1 text-[16px] font-bold">Matrícula</h3>
-            <Link href={`/agenda/alunos/${vinculo}/matricula`} className="text-[14px] font-semibold text-brand">
+            <h3 className="flex-1 text-[17px] font-bold">Matrícula</h3>
+            <Link href={`/agenda/alunos/${vinculo}/matricula`} className="text-[15px] font-semibold text-brand">
               Alterar
             </Link>
           </div>
@@ -216,7 +216,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
               ? "Sem horário na agenda"
               : resumoDosHorarios(matricula.horarios, matricula.intervaloSemanas)}
           </p>
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             {[
               matricula.modalidade !== "online" && `Aulas de ${matricula.duracao} min`,
               matricula.modalidade !== "online" && matricula.local,
@@ -272,7 +272,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
 
       {cobrancas.length > 0 && (
         <section className="flex flex-col gap-1.5" aria-label="Cobranças">
-          <h3 className="text-[16px] font-semibold">Cobranças</h3>
+          <h3 className="text-[17px] font-semibold">Cobranças</h3>
           <ul className="flex flex-col gap-1.5">
             {cobrancas.slice(0, 4).map((c) => {
               const sc = situacaoDaCobranca(c, hoje);
@@ -280,11 +280,11 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
                 <li key={c.id}>
                   <Link
                     href={`/agenda/cobrancas/${c.id}`}
-                    className={`flex items-center gap-2 rounded-[14px] border bg-surface px-3 py-2.5 text-[15px] ${sc === "atrasada" ? "border-bad/50" : "border-line"}`}
+                    className={`flex items-center gap-2 rounded-[12px] border bg-surface px-3 py-2.5 text-[15px] ${sc === "atrasada" ? "border-bad/50" : "border-line"}`}
                   >
                     <span className="min-w-0 flex-1 truncate">{descricaoDaCobranca(c)}</span>
                     <span className="font-bold tabular-nums">{centavosParaReais(c.valorCentavos)}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-bold ${COR_COBRANCA[sc]}`}>{ROTULO_COBRANCA[sc]}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[sc]}`}>{ROTULO_COBRANCA[sc]}</span>
                   </Link>
                 </li>
               );
@@ -296,14 +296,14 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       {matricula && matricula.modalidade !== "presencial" && (
         <Link
           href={`/agenda/online/${vinculo}`}
-          className="flex items-center gap-3 rounded-[18px] border border-info/40 bg-info-soft p-3.5 text-info"
+          className="flex items-center gap-3 rounded-[20px] border border-info/40 bg-info-soft p-3.5 text-info"
         >
           <span className="flex-1 text-[15px] font-bold">Questionários e acompanhamento online</span>
           <span aria-hidden="true">›</span>
         </Link>
       )}
 
-      <Link href={`/agenda/historico?aluno=${vinculo}`} className="-mt-2 self-end text-[14px] font-semibold text-brand">
+      <Link href={`/agenda/historico?aluno=${vinculo}`} className="-mt-2 self-end text-[15px] font-semibold text-brand">
         Ver calendário de aulas ›
       </Link>
 
@@ -338,7 +338,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
           href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] border border-line bg-surface px-3 text-[14px] font-bold"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-bold"
         >
           <Icone nome="conversa" className="size-4" /> {a.semConta?.menor ? "Conversar com o responsável" : "Abrir conversa no WhatsApp"}
         </a>
@@ -359,10 +359,10 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
 
 function Numero({ titulo, valor, detalhe }: { titulo: string; valor: number; detalhe?: string }) {
   return (
-    <div className="rounded-[16px] border border-line bg-surface px-3 py-2.5">
-      <p className="text-[22px] font-extrabold tabular-nums">{valor}</p>
+    <div className="rounded-[12px] border border-line bg-surface px-3 py-2.5">
+      <p className="text-[24px] font-extrabold tabular-nums">{valor}</p>
       <p className="text-[13px] text-ink-3">{titulo}</p>
-      {detalhe && <p className="text-[12.5px] text-ink-3">{detalhe}</p>}
+      {detalhe && <p className="text-[13px] text-ink-3">{detalhe}</p>}
     </div>
   );
 }

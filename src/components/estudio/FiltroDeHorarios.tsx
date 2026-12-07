@@ -7,7 +7,7 @@ import { opcoesDeHora } from "@/lib/expediente";
 import { ESTILO_CAIXA } from "../Formulario";
 import { EscolhaDeDias } from "./EscolhaDeDias";
 
-const ROTULO = "flex flex-col gap-1 text-[14px] font-bold text-ink-2";
+const ROTULO = "flex flex-col gap-1 text-[15px] font-bold text-ink-2";
 
 export interface Filtro {
   tipo: "turma" | "turno" | "todos";

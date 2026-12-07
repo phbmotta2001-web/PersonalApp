@@ -41,7 +41,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Evolução nos treinos">
-      <h3 className="text-[16px] font-bold">Evolução nos treinos</h3>
+      <h3 className="text-[17px] font-bold">Evolução nos treinos</h3>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Exercício">
         {lista.map(([chave, x]) => (
           <button
@@ -49,7 +49,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
             type="button"
             aria-pressed={chave === (escolhido ?? lista[0][0])}
             onClick={() => setEscolhido(chave)}
-            className={`rounded-full border px-3 py-1.5 text-[13.5px] font-semibold ${
+            className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold ${
               chave === (escolhido ?? lista[0][0]) ? "border-ink bg-ink text-app" : "border-line bg-surface text-ink-2"
             }`}
           >
@@ -60,7 +60,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
       {serie.length >= 2 ? (
         <Grafico pontos={serie} unidade={sufixo} />
       ) : (
-        <p className="text-[14px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           {serie.length === 1
             ? `${serie[0].valor.toLocaleString("pt-BR")}${sufixoLongo} no último treino. O gráfico aparece a partir do segundo registro.`
             : "Ainda sem carga ou repetições registradas."}

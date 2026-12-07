@@ -44,7 +44,7 @@ function Trilho({ caminho, soEstudio }: { caminho: string; soEstudio: boolean })
       <Link
         href="/agenda"
         aria-label="P-Bell"
-        className="mb-4 grid size-11 place-items-center rounded-[13px] bg-lime font-display text-[20px] font-extrabold text-lime-ink"
+        className="mb-4 grid size-11 place-items-center rounded-[12px] bg-lime font-display text-[20px] font-extrabold text-lime-ink"
       >
         P
       </Link>
@@ -55,7 +55,7 @@ function Trilho({ caminho, soEstudio }: { caminho: string; soEstudio: boolean })
             key={a.href}
             href={a.href}
             aria-current={ativa ? "page" : undefined}
-            className={`flex w-[72px] flex-col items-center gap-1 rounded-[14px] py-2.5 text-[12px] font-semibold ${
+            className={`flex w-[72px] flex-col items-center gap-1 rounded-[12px] py-2.5 text-[12px] font-semibold ${
               ativa ? "bg-white/12 text-on-deep" : "hover:bg-white/6 hover:text-on-deep"
             }`}
           >

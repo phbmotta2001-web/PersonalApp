@@ -3,14 +3,14 @@ import { ATUALIZADO_EM, type Secao } from "@/lib/textos-legais";
 /** Política de Privacidade ou Termos de Uso: seções numeradas, com listas e tabelas. */
 export function DocumentoLegal({ titulo, secoes }: { titulo: string; secoes: Secao[] }) {
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-[18px] pt-8 pb-16 text-[15.5px] leading-relaxed">
+    <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-[18px] pt-8 pb-16 text-[15px] leading-relaxed">
       <header className="flex flex-col gap-1">
         <h1 className="text-[28px] leading-tight font-extrabold">{titulo}</h1>
-        <p className="text-[14px] text-ink-3">Última atualização: {ATUALIZADO_EM}</p>
+        <p className="text-[15px] text-ink-3">Última atualização: {ATUALIZADO_EM}</p>
       </header>
       {secoes.map((s, i) => (
         <section key={s.titulo} className="flex flex-col gap-2.5">
-          <h2 className="text-[19px] font-bold">
+          <h2 className="text-[20px] font-bold">
             {i + 1}. {s.titulo}
           </h2>
           {s.blocos.map((b, j) =>
@@ -26,7 +26,7 @@ export function DocumentoLegal({ titulo, secoes }: { titulo: string; secoes: Sec
               </ul>
             ) : (
               <div key={j} className="overflow-x-auto">
-                <table className="w-full border-collapse text-[14.5px]">
+                <table className="w-full border-collapse text-[15px]">
                   <thead>
                     <tr>
                       {b.tabela.cabecalho.map((c) => (

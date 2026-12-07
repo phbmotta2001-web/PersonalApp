@@ -320,13 +320,13 @@ export function AgendaDoAlunoNoEstudio({
             <p className="text-[13px] font-bold tracking-[0.04em] text-ink-3 uppercase">
               {DIAS[diaDaSemana(emBrasilia(a.inicio).data)].nome} · {dataCurta(emBrasilia(a.inicio).data)}
             </p>
-            <p className="text-[18px] font-extrabold">
+            <p className="text-[17px] font-extrabold">
               {emBrasilia(a.inicio).hora} às {emBrasilia(a.fim).hora} · {a.modalidade}
             </p>
-            <p className="text-[14px] text-ink-2">
+            <p className="text-[15px] text-ink-2">
               {[a.professor && `Com ${a.professor}`, `${a.ocupadas} de ${a.vagas} vagas ocupadas`].filter(Boolean).join(" · ")}
             </p>
-            <p className={`mt-0.5 text-[14px] font-bold ${minha && !a.aviseiFalta ? "text-estudio" : lotada && !passou ? "text-gold" : "text-ink-2"}`}>
+            <p className={`mt-0.5 text-[15px] font-bold ${minha && !a.aviseiFalta ? "text-estudio" : lotada && !passou ? "text-gold" : "text-ink-2"}`}>
               {situacao}
               {a.naFila > 0 && !a.cancelada && <span className="font-semibold text-info"> · {a.naFila} na lista de espera</span>}
             </p>
@@ -343,16 +343,16 @@ export function AgendaDoAlunoNoEstudio({
                   type="button"
                   disabled={ocupado}
                   onClick={() => repor(a)}
-                  className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
+                  className="min-h-11 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
                 >
                   {ocupado ? "Entrando…" : "Repor nesta aula"}
                 </button>
-                <span className="text-[12.5px] text-ink-3">Usa uma reposição de {a.modalidade}, só neste dia.</span>
+                <span className="text-[13px] text-ink-3">Usa uma reposição de {a.modalidade}, só neste dia.</span>
               </>
             )}
             {a.livres != null &&
               (filaMinha ? (
-                <div className="flex flex-col gap-1.5 rounded-[12px] bg-info-soft p-2.5 text-[13.5px]">
+                <div className="flex flex-col gap-1.5 rounded-[12px] bg-info-soft p-2.5 text-[13px]">
                   {filaMinha.situacao === "oferecida" ? (
                     <>
                       <span className="font-bold text-info">
@@ -363,7 +363,7 @@ export function AgendaDoAlunoNoEstudio({
                         type="button"
                         disabled={ocupado}
                         onClick={() => entrar(a, true)}
-                        className="min-h-[44px] rounded-[12px] bg-brand px-3 text-[14.5px] font-bold text-brand-ink"
+                        className="min-h-11 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
                       >
                         Entrar na turma
                       </button>
@@ -377,7 +377,7 @@ export function AgendaDoAlunoNoEstudio({
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[12.5px] font-bold text-ink-2">Toda semana</span>
+                  <span className="text-[13px] font-bold text-ink-2">Toda semana</span>
                   {minhasTurmas.length > 0 && (
                     <select value={trocar} onChange={(e) => setTrocar(e.target.value)} className={ESTILO_CAIXA} aria-label="Aumentar ou trocar">
                       <option value="">Aumentar: mais esta turma</option>
@@ -393,7 +393,7 @@ export function AgendaDoAlunoNoEstudio({
                       type="button"
                       disabled={ocupado}
                       onClick={() => entrar(a)}
-                      className="min-h-[44px] rounded-[12px] border border-brand bg-surface px-3 text-[14.5px] font-bold text-brand"
+                      className="min-h-11 rounded-[12px] border border-brand bg-surface px-3 text-[15px] font-bold text-brand"
                     >
                       {trocar ? "Trocar de turma" : "Entrar nesta turma"}
                     </button>
@@ -402,7 +402,7 @@ export function AgendaDoAlunoNoEstudio({
                       type="button"
                       disabled={ocupado}
                       onClick={() => esperar(a)}
-                      className="min-h-[44px] rounded-[12px] border border-info bg-surface px-3 text-[14.5px] font-bold text-info"
+                      className="min-h-11 rounded-[12px] border border-info bg-surface px-3 text-[15px] font-bold text-info"
                     >
                       Turma cheia: entrar na lista de espera
                     </button>
@@ -412,7 +412,7 @@ export function AgendaDoAlunoNoEstudio({
           </div>
         )}
         {minha && !passou && !a.cancelada && (
-          <div className="flex gap-3 text-[14px] font-semibold">
+          <div className="flex gap-3 text-[15px] font-semibold">
             {a.minha === "fixa" && minhasTurmas.length > 1 && (
               <button type="button" disabled={ocupado} onClick={() => largar(a)} className="order-last ml-auto min-h-10 text-ink-3">
                 Sair desta turma

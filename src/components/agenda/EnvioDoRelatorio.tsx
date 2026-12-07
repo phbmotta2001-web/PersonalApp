@@ -37,11 +37,11 @@ export function EnvioDoRelatorio({
 
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Enviar o relatório">
-      <h2 className="text-[16px] font-bold">Enviar ao aluno</h2>
+      <h2 className="text-[17px] font-bold">Enviar ao aluno</h2>
       {semConta ? (
-        <p className="text-[14px] text-ink-3">Este aluno não tem o app: dá para mandar o resumo pelo WhatsApp.</p>
+        <p className="text-[15px] text-ink-3">Este aluno não tem o app: dá para mandar o resumo pelo WhatsApp.</p>
       ) : noApp ? (
-        <p className="flex items-center gap-2 text-[14.5px] font-semibold text-ok">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-ok">
           <Icone nome="certo" className="size-4" /> Enviado no app. O aluno vê o botão “Relatório do mês” no Início.
         </p>
       ) : (
@@ -66,15 +66,15 @@ export function EnvioDoRelatorio({
           <Icone nome="conversa" className="size-4" /> Mandar o resumo por WhatsApp
         </a>
       ) : (
-        <p className="text-[13.5px] text-ink-3">Sem WhatsApp na ficha do aluno.</p>
+        <p className="text-[13px] text-ink-3">Sem WhatsApp na ficha do aluno.</p>
       )}
       {!noApp &&
         (naoEnviar ? (
-          <p className="text-[13.5px] text-ink-3">Você escolheu não enviar este relatório. Se mudar de ideia, ainda dá para enviar.</p>
+          <p className="text-[13px] text-ink-3">Você escolheu não enviar este relatório. Se mudar de ideia, ainda dá para enviar.</p>
         ) : (
           podeNaoEnviar && <NaoEnviarRelatorio vinculoId={vinculoId} mes={mes} />
         ))}
-      {erro && <p className="text-[14px] font-semibold text-bad">{erro}</p>}
+      {erro && <p className="text-[15px] font-semibold text-bad">{erro}</p>}
     </section>
   );
 }

@@ -54,7 +54,7 @@ export function CadastrarAlunoDaEquipe({
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
+      <button type="button" onClick={() => setAberto(true)} className="rounded-[12px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
         + Cadastrar aluno
       </button>
     );
@@ -65,7 +65,7 @@ export function CadastrarAlunoDaEquipe({
       <>
       <section className="flex flex-col gap-3 rounded-[20px] border border-estudio/40 bg-surface p-4" aria-label="Aluno cadastrado">
         <p className="font-bold">{feito.nome} está no estúdio.</p>
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           {feito.jaUsa ? "Já usa o P-Bell: mande o link para entrar na turma" : "Mande o link do app"} (vale 14 dias). A coordenação foi avisada.
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2 font-bold">
@@ -88,7 +88,7 @@ export function CadastrarAlunoDaEquipe({
           </button>
         </div>
       </section>
-      <button type="button" onClick={limpar} className="rounded-[16px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
+      <button type="button" onClick={limpar} className="rounded-[12px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
         + Cadastrar aluno
       </button>
       </>
@@ -115,7 +115,7 @@ export function CadastrarAlunoDaEquipe({
       </Campo>
       {turmas.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Nas suas turmas (opcional)</legend>
+          <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Nas suas turmas (opcional)</legend>
           {/* Decisão 137: na grade da semana, como na agenda. Um horário por dia. */}
           <GradeDeTurmas turmas={turmas} minhas={[]} escolhidas={porDia} tocar={tocar} />
           <span className="text-[13px] text-ink-3">Sem turma, a coordenação escolhe depois.</span>

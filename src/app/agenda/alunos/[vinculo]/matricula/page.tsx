@@ -52,7 +52,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
       <Cabecalho titulo={atual ? "Alterar matrícula" : "Nova matrícula"}>
         <BotaoVoltar reserva={`/agenda/alunos/${vinculo}`} className="hover:bg-surface-2" />
       </Cabecalho>
-      <p className="px-[18px] text-[14px] text-ink-3">{aluno.nomeCompleto}</p>
+      <p className="px-[18px] text-[15px] text-ink-3">{aluno.nomeCompleto}</p>
       <FormMatricula
         vinculoId={vinculo}
         nomeAluno={aluno.nomeCompleto}

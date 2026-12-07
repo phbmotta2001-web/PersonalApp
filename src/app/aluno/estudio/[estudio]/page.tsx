@@ -72,7 +72,7 @@ async function Conteudo({
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-28 lg:px-8">
       <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="font-display text-[24px] leading-tight font-extrabold">{estudio.nome}</span>
-        <span className="text-[14px] opacity-90">
+        <span className="text-[15px] opacity-90">
           {reposicoes.length === 0
             ? `Sem reposições no momento. Avise a falta com ${estudio.faltaH} h de antecedência para ganhar uma.`
             : `Você tem ${reposicoes.length} ${reposicoes.length === 1 ? "reposição" : "reposições"}: ${reposicoes
@@ -110,7 +110,7 @@ async function Conteudo({
         ) : (
           <span className="size-10" />
         )}
-        <h2 className="flex-1 text-center text-[16px] font-bold">
+        <h2 className="flex-1 text-center text-[17px] font-bold">
           {dataCurta(inicio)} a {dataCurta(fim)}
         </h2>
         {n < SEMANAS ? (

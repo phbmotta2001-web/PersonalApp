@@ -78,18 +78,18 @@ export function AcoesDaAula({
           <div className="min-w-0 flex-1">
             <p className="text-[13px] text-ink-3">{ROTULO_ORIGEM[aula.origem]}</p>
             {aula.vinculoId ? (
-              <Link href={`/agenda/alunos/${aula.vinculoId}`} className="text-[19px] font-extrabold hover:text-brand">
+              <Link href={`/agenda/alunos/${aula.vinculoId}`} className="text-[20px] font-extrabold hover:text-brand">
                 {aula.nome}
               </Link>
             ) : (
-              <p className="text-[19px] font-extrabold">{aula.nome}</p>
+              <p className="text-[20px] font-extrabold">{aula.nome}</p>
             )}
           </div>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold ${COR_SITUACAO[efetiva]}`}>
             {ROTULO_SITUACAO[efetiva].split(" (")[0]}
           </span>
         </div>
-        <p className={`text-[16px] font-semibold ${naoAcontece(efetiva) ? "text-ink-3 line-through" : ""}`}>
+        <p className={`text-[17px] font-semibold ${naoAcontece(efetiva) ? "text-ink-3 line-through" : ""}`}>
           {textoDaAula(aula.inicio, aula.local)}
         </p>
         <p className="text-[13px] text-ink-3">
@@ -110,7 +110,7 @@ export function AcoesDaAula({
           <p className="text-[13px] text-ink-3">Cancelada pelo aluno em cima da hora: conta como dada, sem reposição.</p>
         )}
         {aula.remarcadaPara && !meuPedido && (
-          <Link href={`/agenda/aula/${aula.remarcadaPara.id}`} className="text-[14px] font-semibold text-brand">
+          <Link href={`/agenda/aula/${aula.remarcadaPara.id}`} className="text-[15px] font-semibold text-brand">
             {aula.situacao === "remarcada" ? "Remarcada para" : "Pedido de troca para"}{" "}
             {textoDaAula(aula.remarcadaPara.inicio, null)} ›
           </Link>
@@ -126,7 +126,7 @@ export function AcoesDaAula({
       <Aviso>{erro}</Aviso>
 
       {meuPedido && (
-        <section className="flex flex-col gap-2 rounded-[18px] bg-gold-soft p-4 text-gold">
+        <section className="flex flex-col gap-2 rounded-[20px] bg-gold-soft p-4 text-gold">
           <p className="text-[15px]">
             Você pediu para remarcar para <strong>{textoDaAula(meuPedido.inicio, null)}</strong>. Aguardando {primeiro}{" "}
             responder; até lá, a aula continua neste horário.
@@ -135,7 +135,7 @@ export function AcoesDaAula({
             type="button"
             disabled={ocupado}
             onClick={() => executar(() => desistirRemarcacao(meuPedido.id))}
-            className="self-start text-[14px] font-bold underline"
+            className="self-start text-[15px] font-bold underline"
           >
             Desistir do pedido
           </button>
@@ -152,7 +152,7 @@ export function AcoesDaAula({
               type="button"
               disabled={ocupado}
               onClick={() => executar(() => marcarAula(aula.id, "cancelada_com_aviso", "personal"))}
-              className="flex min-h-12 items-center justify-center rounded-[14px] bg-bad px-3 text-[15px] font-bold text-white disabled:opacity-60"
+              className="flex min-h-12 items-center justify-center rounded-[12px] bg-bad px-3 text-[15px] font-bold text-white disabled:opacity-60"
             >
               Cancelar aula
             </button>
@@ -171,7 +171,7 @@ export function AcoesDaAula({
 
       {aula.situacao === "pendente" &&
         (aula.propostaPor === "personal" ? (
-          <p className="rounded-[14px] bg-gold-soft p-3 text-[14px] text-gold">
+          <p className="rounded-[12px] bg-gold-soft p-3 text-[15px] text-gold">
             Você sugeriu este horário. Aguardando {primeiro} aceitar ou recusar. Sem resposta, o pedido expira 2 horas antes.
           </p>
         ) : (
@@ -186,7 +186,7 @@ export function AcoesDaAula({
         ))}
 
       {aula.situacao === "recusada" && (
-        <p className="rounded-[14px] bg-surface-2 p-3 text-[14px] text-ink-2">
+        <p className="rounded-[12px] bg-surface-2 p-3 text-[15px] text-ink-2">
           Pedido recusado{aula.resposta ? `: ${aula.resposta}` : "."} O horário ficou livre e, se era reposição, ela voltou para{" "}
           {primeiro}.
         </p>
@@ -309,7 +309,7 @@ function Cancelar({
 
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
-      <p className="text-[14px] font-bold text-ink-2">Quem cancelou?</p>
+      <p className="text-[15px] font-bold text-ink-2">Quem cancelou?</p>
       <div className="grid grid-cols-2 gap-2">
         {(["aluno", "personal"] as const).map((q) => (
           <button
@@ -317,7 +317,7 @@ function Cancelar({
             type="button"
             aria-pressed={por === q}
             onClick={() => setPor(q)}
-            className={`min-h-11 rounded-[13px] border text-[15px] font-bold ${por === q ? "border-ink bg-ink text-app" : "border-line"}`}
+            className={`min-h-11 rounded-[12px] border text-[15px] font-bold ${por === q ? "border-ink bg-ink text-app" : "border-line"}`}
           >
             {q === "aluno" ? primeiro : "Eu"}
           </button>
@@ -340,7 +340,7 @@ function Cancelar({
           />
         </div>
       ) : (
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Quando você cancela, {primeiro} sempre ganha uma reposição, válida até o próximo vencimento da mensalidade.
         </p>
       )}
@@ -349,7 +349,7 @@ function Cancelar({
         type="button"
         disabled={ocupado}
         onClick={() => onConfirmar(por === "personal" || comAntecedencia ? "cancelada_com_aviso" : "cancelada_em_cima", por)}
-        className="flex min-h-[50px] w-full items-center justify-center rounded-[15px] bg-bad px-[18px] font-bold text-white disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white disabled:opacity-60"
       >
         {ocupado ? "Salvando…" : "Confirmar cancelamento"}
       </button>
@@ -364,7 +364,7 @@ function Opcao({ ativo, onClick, titulo, texto }: { ativo: boolean; onClick: () 
       role="radio"
       aria-checked={ativo}
       onClick={onClick}
-      className={`flex items-start gap-3 rounded-[14px] border p-3 text-left ${ativo ? "border-brand bg-brand-soft" : "border-line"}`}
+      className={`flex items-start gap-3 rounded-[12px] border p-3 text-left ${ativo ? "border-brand bg-brand-soft" : "border-line"}`}
     >
       <span
         aria-hidden="true"
@@ -424,7 +424,7 @@ function Remarcar({
                 type="button"
                 aria-pressed={modo === m}
                 onClick={() => setModo(m)}
-                className={`min-h-11 rounded-[13px] border px-2 text-[14.5px] font-bold ${modo === m ? "border-ink bg-ink text-app" : "border-line"}`}
+                className={`min-h-11 rounded-[12px] border px-2 text-[15px] font-bold ${modo === m ? "border-ink bg-ink text-app" : "border-line"}`}
               >
                 {m === "pedir" ? `Pedir a ${primeiro}` : "Já combinamos"}
               </button>
@@ -437,7 +437,7 @@ function Remarcar({
           </p>
         </div>
       )}
-      <label htmlFor="rem-data" className="text-[14px] font-bold text-ink-2">
+      <label htmlFor="rem-data" className="text-[15px] font-bold text-ink-2">
         Para qual dia?
       </label>
       <CampoDeData rotulo="Para qual dia?" valor={data} mudar={(v) => {
@@ -445,7 +445,7 @@ function Remarcar({
           setHora(null);
           setLivres(null);
         }} />
-      <p className="text-[14px] font-bold text-ink-2">Seus horários livres</p>
+      <p className="text-[15px] font-bold text-ink-2">Seus horários livres</p>
       {livres === null ? (
         <p className="text-[13px] text-ink-3">Carregando…</p>
       ) : livres.length === 0 ? (
@@ -537,7 +537,7 @@ function Pedido({
       {modo === "sugerir" && <Remarcar aula={aula} duracao={duracao} ocupado={ocupado} onConfirmar={onSugerir} rotulo="Sugerir" />}
       {modo === "recusar" && (
         <div className="flex flex-col gap-2">
-          <label htmlFor="motivo" className="text-[14px] font-bold text-ink-2">
+          <label htmlFor="motivo" className="text-[15px] font-bold text-ink-2">
             Motivo (opcional, {primeiro} vai ver)
           </label>
           <input
@@ -552,7 +552,7 @@ function Pedido({
             type="button"
             disabled={ocupado}
             onClick={() => onRecusar(motivo)}
-            className="flex min-h-[50px] w-full items-center justify-center rounded-[15px] bg-bad px-[18px] font-bold text-white disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white disabled:opacity-60"
           >
             {ocupado ? "Salvando…" : "Recusar pedido"}
           </button>

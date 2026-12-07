@@ -44,7 +44,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14px] text-ink-3">Quem você não marcar fica com presença.</p>
+      <p className="text-[15px] text-ink-3">Quem você não marcar fica com presença.</p>
       <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
         {alunos.map((a) => {
           const faltou = faltas.has(a.id);
@@ -55,11 +55,11 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                   nome={a.nome}
                   aberta={aberto === a.id}
                   alternar={() => setAberto(aberto === a.id ? null : a.id)}
-                  className={`text-[16px] ${faltou ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}
+                  className={`text-[17px] ${faltou ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}
                 />
                 {avisadas.has(a.id) && <span className="block text-[13px] font-semibold text-gold">Avisou que ia faltar</span>}
                 {/* Decisão 106: o treino do aluno neste dia. */}
-                {a.treino && <span className="mt-0.5 block text-[14px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
+                {a.treino && <span className="mt-0.5 block text-[15px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
                 {a.reposicao && !avisadas.has(a.id) && <span className="block text-[13px] font-semibold text-estudio">Reposição</span>}
                 {a.experimental && (
                   <button type="button" onClick={() => setVerFicha(verFicha === a.id ? null : a.id)} className="block text-left text-[13px] font-semibold text-info">

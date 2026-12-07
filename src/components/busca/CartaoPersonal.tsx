@@ -22,10 +22,10 @@ export function CartaoPersonal({
       <Avatar nome={p.nome} cor={p.cor} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[16.5px] font-bold">{p.nome}</span>
+          <span className="text-[17px] font-bold">{p.nome}</span>
           {p.nivel && <SeloNivel nivel={p.nivel} />}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-[14px] text-ink-3">
+        <div className="flex flex-wrap items-center gap-1.5 text-[15px] text-ink-3">
           <span className="inline-flex items-center gap-1 font-semibold text-ok">
             <Icone nome="escudo" className="size-4" />
             CREF verificado
@@ -53,11 +53,11 @@ export function CartaoPersonal({
             </span>
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[15px]">
           <Nota nota={p.nota} avaliacoes={p.avaliacoes} />
           <span className="text-[13px] font-bold text-ok">{p.renovacao}% renovam</span>
           <span className="tabular-nums">
-            <b className="text-[16px]">{formatarReais(p.precoAula)}</b>
+            <b className="text-[17px]">{formatarReais(p.precoAula)}</b>
             <span className="text-ink-3">/aula</span>
           </span>
         </div>

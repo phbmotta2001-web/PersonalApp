@@ -32,7 +32,7 @@ export function InicioDoSoEstudio({
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:mx-auto lg:w-full lg:max-w-2xl lg:px-8 lg:pt-8">
       <header>
-        <p className="text-[14px] text-ink-3">{estudios.map((e) => e.nome).join(" · ")}</p>
+        <p className="text-[15px] text-ink-3">{estudios.map((e) => e.nome).join(" · ")}</p>
         <h1 className="text-[24px] font-extrabold">Olá, {nome.split(" ")[0]}</h1>
       </header>
 
@@ -46,7 +46,7 @@ export function InicioDoSoEstudio({
       <EstudioNoInicio estudios={estudios} aulasHoje={aulasHoje} agora={agora} />
 
       <section className="flex flex-col gap-2" aria-label="Hoje">
-        <h2 className="text-[14px] font-extrabold tracking-[0.04em] text-ink-3 uppercase">Hoje</h2>
+        <h2 className="text-[15px] font-extrabold tracking-[0.04em] text-ink-3 uppercase">Hoje</h2>
         {doDia.length === 0 ? (
           <p className="text-ink-3">Nada mais no estúdio hoje.</p>
         ) : (
@@ -55,7 +55,7 @@ export function InicioDoSoEstudio({
               <li key={a.id}>
                 <Link
                   href={`/agenda/turma/${a.id}`}
-                  className="flex items-center gap-3 rounded-[14px] border-l-[3px] border-estudio bg-estudio-soft px-3 py-2.5 text-estudio"
+                  className="flex items-center gap-3 rounded-[12px] border-l-[3px] border-estudio bg-estudio-soft px-3 py-2.5 text-estudio"
                 >
                   <span className="w-12 shrink-0 text-[15px] font-extrabold">{emBrasilia(a.inicio).hora}</span>
                   <span className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export function InicioDoSoEstudio({
             ))}
           </ul>
         )}
-        <Link href="/agenda/calendario" className="text-[14px] font-semibold text-brand">
+        <Link href="/agenda/calendario" className="text-[15px] font-semibold text-brand">
           Ver a semana
         </Link>
       </section>
@@ -86,7 +86,7 @@ export function InicioDoSoEstudio({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">Criar o meu cadastro de personal</span>
-          <span className="block text-[14px] text-ink-2">
+          <span className="block text-[15px] text-ink-2">
             Incluso gratuitamente com o plano TEAM. Opcional: para agendar e cobrar seus alunos de fora do estúdio.
           </span>
         </span>

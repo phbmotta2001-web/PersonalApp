@@ -48,7 +48,7 @@ export function ComunicadosDoEstudio({
       <div className="flex items-center gap-2">
         <h2 className="flex-1 font-bold">Comunicados</h2>
         {!aberto && (
-          <button type="button" onClick={() => setAberto(true)} className="text-[14.5px] font-bold text-brand">
+          <button type="button" onClick={() => setAberto(true)} className="text-[15px] font-bold text-brand">
             + Enviar comunicado
           </button>
         )}
@@ -56,7 +56,7 @@ export function ComunicadosDoEstudio({
 
       {aberto &&
         (para ? (
-          <div className="flex flex-col gap-2 rounded-[14px] bg-surface-2 p-3 text-[14px]">
+          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
             <p className="font-semibold">
               Enviado para {para.lista.length} aluno{para.lista.length === 1 ? "" : "s"}. Quem tem o app vê no Início. Mande também pelo WhatsApp:
             </p>
@@ -90,7 +90,7 @@ export function ComunicadosDoEstudio({
               className={ESTILO_CAIXA + " min-h-28 py-3"}
             />
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Para quem</legend>
+              <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Para quem</legend>
               <div className="flex flex-wrap gap-2">
                 <Chip ativo={todos} onClick={() => setTodos(true)}>
                   Todos os alunos
@@ -153,7 +153,7 @@ export function ComunicadosDoEstudio({
         <ul className="flex flex-col divide-y divide-line">
           {enviados.map((c) => (
             <li key={c.id} className="flex flex-col gap-0.5 py-2">
-              <span className="line-clamp-2 text-[14.5px]">{c.texto}</span>
+              <span className="line-clamp-2 text-[15px]">{c.texto}</span>
               <span className="text-[13px] text-ink-3">
                 {dataCurta(emBrasilia(c.criadoEm).data)} · lido por {c.lidos} de {c.enviados} no app
               </span>
@@ -161,7 +161,7 @@ export function ComunicadosDoEstudio({
           ))}
         </ul>
       ) : (
-        !aberto && <p className="text-[14px] text-ink-3">Recados para os alunos: aparecem no Início do app e vão pelo WhatsApp.</p>
+        !aberto && <p className="text-[15px] text-ink-3">Recados para os alunos: aparecem no Início do app e vão pelo WhatsApp.</p>
       )}
     </section>
   );

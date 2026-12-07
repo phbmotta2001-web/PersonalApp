@@ -45,7 +45,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
         <span className="font-display text-[24px] leading-tight font-extrabold">
           {emBrasilia(aula.inicio).hora} · {aula.modalidade}
         </span>
-        <span className="text-[14px] opacity-85">
+        <span className="text-[15px] opacity-85">
           {aula.turno
             ? `Turno de trabalho · ${textoDaAula(aula.inicio, null).split(" às ")[0]}, ${emBrasilia(aula.inicio).hora} às ${emBrasilia(aula.fim).hora}`
             : `${textoDaAula(aula.inicio, null)} · ${aula.alunos.length} de ${aula.vagas} vagas`}
@@ -81,7 +81,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
       ) : !aberta ? (
         <div className="flex flex-col gap-2">
           <p className="text-ink-2">A chamada abre 30 minutos antes da aula, às {emBrasilia(new Date(abre).toISOString()).hora}.</p>
-          <h2 className="pt-2 text-[16px] font-bold">Alunos da turma ({aula.alunos.length})</h2>
+          <h2 className="pt-2 text-[17px] font-bold">Alunos da turma ({aula.alunos.length})</h2>
           <AlunosAntesDaAula
             aulaId={aula.id}
             alunos={aula.alunos}

@@ -36,13 +36,13 @@ export function GradeDeTurmas({
     fim: instante(somarDias(DOMINGO, t.dia), t.inicioMin + t.duracaoMin).toISOString(),
   }));
   const dias = [...new Set(turmas.map((t) => t.dia))].sort((x, y) => x - y);
-  if (dias.length === 0) return <p className="text-[14px] text-ink-3">O estúdio ainda não tem turmas.</p>;
+  if (dias.length === 0) return <p className="text-[15px] text-ink-3">O estúdio ainda não tem turmas.</p>;
   const limites = [{ inicio: Math.min(...itens.map((a) => minutoDe(a.inicio))), fim: Math.max(...itens.map((a) => fimEmMinutos(a))) }];
   const { de, altura, horas } = faixaDeHorarios(limites, itens);
   const escolhidasIds = new Set(Object.values(escolhidas));
 
   return (
-    <div className="max-h-[60dvh] overflow-auto rounded-[14px] border border-line bg-surface">
+    <div className="max-h-[60dvh] overflow-auto rounded-[12px] border border-line bg-surface">
       <div className="grid" style={{ gridTemplateColumns: `40px repeat(${dias.length}, minmax(76px, 1fr))` }}>
         <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
         {dias.map((d) => (

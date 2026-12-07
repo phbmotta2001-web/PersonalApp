@@ -10,7 +10,7 @@ import { EscolhaDeDias } from "./EscolhaDeDias";
 
 const DURACOES = [30, 45, 50, 60, 75, 90, 120];
 const textoDuracao = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`);
-const ROTULO = "flex flex-col gap-1 text-[14px] font-bold text-ink-2";
+const ROTULO = "flex flex-col gap-1 text-[15px] font-bold text-ink-2";
 
 /**
  * Cadastro de horários (decisão 66), igual para turma e turno: um ou mais intervalos
@@ -78,7 +78,7 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
       )}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Horários</legend>
+        <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Horários</legend>
         {intervalos.map((iv, k) => (
           <div key={k} className="flex items-end gap-2">
             <label className={ROTULO + " flex-1"}>
@@ -93,7 +93,7 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
               <button
                 type="button"
                 onClick={() => setIntervalos(intervalos.filter((_, j) => j !== k))}
-                className="grid size-[52px] shrink-0 place-items-center rounded-[13px] border border-line text-[20px] text-ink-3"
+                className="grid size-[52px] shrink-0 place-items-center rounded-[12px] border border-line text-[20px] text-ink-3"
                 aria-label="Tirar este intervalo"
               >
                 ×
@@ -137,7 +137,7 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
         </div>
       )}
 
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         {total === 0
           ? "Nada para criar: confira os dias e horários."
           : `Vai criar ${total} ${turma ? (total === 1 ? "aula" : "aulas") : total === 1 ? "turno" : "turnos"}${extra ? " só nesta data" : " que se repetem toda semana"}.`}

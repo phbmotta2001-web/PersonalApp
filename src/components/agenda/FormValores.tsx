@@ -46,7 +46,7 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Quanto custa <strong>cada aula</strong> conforme quantas vezes por semana o aluno treina. Deixe em branco o que você
           não oferece. Cada mensalidade conta as aulas marcadas no mês: valor da aula × aulas (8, 9 ou 10 em 2x por semana).
         </p>
@@ -58,7 +58,7 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
               <li key={v} className="flex items-center gap-3 py-3">
                 <label htmlFor={`valor-${v}`} className="w-[64px] shrink-0 leading-tight">
                   <span className="block text-[17px] font-extrabold">{v}x</span>
-                  <span className="block text-[12.5px] text-ink-3">por semana</span>
+                  <span className="block text-[13px] text-ink-3">por semana</span>
                 </label>
                 <div className="relative min-w-0 flex-1">
                   <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-ink-3">R$</span>
@@ -75,7 +75,7 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
                     aria-describedby={`mensal-${v}`}
                   />
                 </div>
-                <span id={`mensal-${v}`} className="w-[84px] shrink-0 text-right text-[12.5px] leading-tight text-ink-3 tabular-nums">
+                <span id={`mensal-${v}`} className="w-[84px] shrink-0 text-right text-[13px] leading-tight text-ink-3 tabular-nums">
                   {aula != null && !Number.isNaN(aula) ? (
                     <>
                       a partir de

@@ -55,14 +55,14 @@ function TelaDeEspera({ recusado }: { recusado: boolean }) {
           <a href="/aguardando" className={ESTILO_BOTAO_PRINCIPAL}>
             Ver se já foi liberado
           </a>
-          <p className="text-[14px] text-ink-3">
+          <p className="text-[15px] text-ink-3">
             É professor e recebeu o convite de um estúdio? Abra o link do convite e toque em Entrar na equipe. Não precisa esperar.
           </p>
         </>
       )}
       <div className="flex items-center justify-between gap-3 pt-2">
         <BotaoSair />
-        <Link href="/conta/excluir" className="text-[14px] font-semibold text-ink-3 underline">
+        <Link href="/conta/excluir" className="text-[15px] font-semibold text-ink-3 underline">
           Excluir minha conta
         </Link>
       </div>

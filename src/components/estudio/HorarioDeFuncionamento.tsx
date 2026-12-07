@@ -9,7 +9,7 @@ export function HorarioDeFuncionamento({ valor, mudar }: { valor: Funcionamento;
   const abre = opcoesDeHora(0, 1410);
   const fecha = opcoesDeHora(30, 1440);
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-[16px] border border-line bg-surface px-3">
+    <ul className="flex flex-col divide-y divide-line rounded-[12px] border border-line bg-surface px-3">
       {DIAS.map((d) => {
         const h = valor[d.valor];
         return (
@@ -24,13 +24,13 @@ export function HorarioDeFuncionamento({ valor, mudar }: { valor: Funcionamento;
               {d.nome}
             </label>
             {h ? (
-              <span className="flex items-center gap-2 text-[14px] text-ink-3">
+              <span className="flex items-center gap-2 text-[15px] text-ink-3">
                 <CampoDeHora compacto rotulo={`${d.nome}: abre`} valor={h.inicio} opcoes={abre} mudar={(m) => mudar({ ...valor, [d.valor]: { ...h, inicio: m } })} />
                 às
                 <CampoDeHora compacto rotulo={`${d.nome}: fecha`} valor={h.fim} opcoes={fecha} mudar={(m) => mudar({ ...valor, [d.valor]: { ...h, fim: m } })} />
               </span>
             ) : (
-              <span className="text-[14px] text-ink-3">Fechado</span>
+              <span className="text-[15px] text-ink-3">Fechado</span>
             )}
           </li>
         );

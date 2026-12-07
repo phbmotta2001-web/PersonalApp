@@ -51,9 +51,9 @@ const paraLinha = (e: Exercicio): Linha => ({
 });
 const linhaVazia = (): Linha => ({ chave: proximaChave++, nome: "", series: "3", repeticoes: "", carga: "", descanso: "60", unidade: "kg", medida: "reps", obs: "", video: "" });
 // Escolha pequena dentro do rótulo do campo (kg/lb/placas, repetições/segundos).
-const ESCOLHA = "-my-1 rounded-[6px] bg-transparent py-0.5 text-[12.5px] font-bold text-brand outline-none";
+const ESCOLHA = "-my-1 rounded-[6px] bg-transparent py-0.5 text-[13px] font-bold text-brand outline-none";
 
-const CAMPO = "min-h-11 rounded-[10px] border border-line bg-surface px-2.5 text-[15px] text-ink outline-none focus:border-brand";
+const CAMPO = "min-h-11 rounded-[12px] border border-line bg-surface px-2.5 text-[15px] text-ink outline-none focus:border-brand";
 
 export function EditorDoTreinoDoDia({
   vinculoId,
@@ -171,7 +171,7 @@ export function EditorDoTreinoDoDia({
   return (
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-bold text-ink-2">Nome do treino</span>
+        <span className="text-[15px] font-bold text-ink-2">Nome do treino</span>
         <input
           value={nome}
           maxLength={40}
@@ -186,7 +186,7 @@ export function EditorDoTreinoDoDia({
       </label>
 
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Dias da semana</legend>
+        <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Dias da semana</legend>
         <div className="grid grid-cols-7 gap-1">
           {DIAS.map((d) => {
             const ativo = semana.includes(d.valor);
@@ -201,7 +201,7 @@ export function EditorDoTreinoDoDia({
                   setSujo(true);
                   setSemana((xs) => (ativo ? xs.filter((x) => x !== d.valor) : [...xs, d.valor].sort((a, b) => a - b)));
                 }}
-                className={`min-h-10 rounded-full border text-[13.5px] font-semibold ${
+                className={`min-h-10 rounded-full border text-[13px] font-semibold ${
                   ativo ? "border-ink bg-ink text-app" : diasDeAula.includes(d.valor) ? "border-brand bg-surface text-brand" : "border-line bg-surface text-ink-3"
                 }`}
               >
@@ -224,7 +224,7 @@ export function EditorDoTreinoDoDia({
       </fieldset>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-bold text-ink-2">O que será trabalhado</span>
+        <span className="text-[15px] font-bold text-ink-2">O que será trabalhado</span>
         <input
           value={foco}
           maxLength={120}
@@ -240,10 +240,10 @@ export function EditorDoTreinoDoDia({
       </label>
 
       <section className="flex flex-col gap-2" aria-label="Exercícios">
-        <h2 className="text-[14px] font-bold text-ink-2">Exercícios</h2>
+        <h2 className="text-[15px] font-bold text-ink-2">Exercícios</h2>
         <ol className="flex flex-col gap-2.5">
           {linhas.map((l, i) => (
-            <li key={l.chave} className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface p-3">
+            <li key={l.chave} className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
               <div className="flex items-center gap-2">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[13px] font-bold text-ink-2">{i + 1}</span>
                 <NomeDoExercicio
@@ -266,7 +266,7 @@ export function EditorDoTreinoDoDia({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="flex flex-col gap-0.5 text-[12.5px] font-semibold text-ink-3">
+                <label className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
                   Séries
                   <select value={l.series} onChange={(e) => mudar(l.chave, { series: e.target.value })} className={CAMPO}>
                     <option value="">—</option>
@@ -277,7 +277,7 @@ export function EditorDoTreinoDoDia({
                     ))}
                   </select>
                 </label>
-                <div className="flex flex-col gap-0.5 text-[12.5px] font-semibold text-ink-3">
+                <div className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
                   <select
                     aria-label={`Repetições ou segundos no exercício ${i + 1}`}
                     value={l.medida}
@@ -296,7 +296,7 @@ export function EditorDoTreinoDoDia({
                     className={CAMPO}
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 text-[12.5px] font-semibold text-ink-3">
+                <div className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
                   <span className="flex items-center gap-1">
                     Carga
                     <select
@@ -321,7 +321,7 @@ export function EditorDoTreinoDoDia({
                     className={`${CAMPO} tabular-nums`}
                   />
                 </div>
-                <label className="flex flex-col gap-0.5 text-[12.5px] font-semibold text-ink-3">
+                <label className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
                   Descanso
                   <select value={l.descanso} onChange={(e) => mudar(l.chave, { descanso: e.target.value })} className={CAMPO}>
                     <option value="">—</option>
@@ -334,7 +334,7 @@ export function EditorDoTreinoDoDia({
                 </label>
               </div>
               {l.proxima && !l.limpar && (
-                <div className="flex flex-col gap-1 rounded-[10px] bg-surface-2 px-2.5 py-2 text-[13.5px] text-ink-2">
+                <div className="flex flex-col gap-1 rounded-[12px] bg-surface-2 px-2.5 py-2 text-[13px] text-ink-2">
                   <p>
                     <b>Próxima aula:</b> {l.proxima}
                   </p>
@@ -349,7 +349,7 @@ export function EditorDoTreinoDoDia({
                 maxLength={200}
                 onChange={(e) => mudar(l.chave, { obs: e.target.value })}
                 placeholder="Observações (ex.: banco no 3º furo, pegada fechada)"
-                className={`${CAMPO} text-[14px]`}
+                className={`${CAMPO} text-[15px]`}
               />
               <input
                 aria-label={`Vídeo do exercício ${i + 1} (link do YouTube)`}
@@ -360,7 +360,7 @@ export function EditorDoTreinoDoDia({
                 autoComplete="off"
                 onChange={(e) => mudar(l.chave, { video: e.target.value })}
                 placeholder="Vídeo de execução: link do YouTube (opcional)"
-                className={`${CAMPO} text-[14px] ${linkDoYoutube(l.video) === false ? "border-bad" : ""}`}
+                className={`${CAMPO} text-[15px] ${linkDoYoutube(l.video) === false ? "border-bad" : ""}`}
               />
               {linhas.length > 1 && (
                 <div className="flex gap-3 text-[13px] font-semibold text-ink-3">
@@ -396,14 +396,14 @@ export function EditorDoTreinoDoDia({
         type="button"
         disabled={ocupado}
         onClick={salvar}
-        className="min-h-12 rounded-[14px] bg-brand text-[15.5px] font-bold text-brand-ink"
+        className="min-h-12 rounded-[12px] bg-brand text-[15px] font-bold text-brand-ink"
       >
         {ocupado ? "Salvando…" : "Salvar treino"}
       </button>
 
       {confirmarApagar ? (
-        <div className="flex flex-col gap-2 rounded-[16px] border border-bad/40 p-3">
-          <p className="text-[14.5px]">Remover {nomeInicial}? O que já foi registrado nas aulas continua no gráfico e no relatório.</p>
+        <div className="flex flex-col gap-2 rounded-[12px] border border-bad/40 p-3">
+          <p className="text-[15px]">Remover {nomeInicial}? O que já foi registrado nas aulas continua no gráfico e no relatório.</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={ocupado} onClick={remover} className="min-h-11 rounded-[12px] bg-bad font-bold text-white">
               Remover
@@ -414,7 +414,7 @@ export function EditorDoTreinoDoDia({
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setConfirmarApagar(true)} className="self-center text-[14px] font-semibold text-bad">
+        <button type="button" onClick={() => setConfirmarApagar(true)} className="self-center text-[15px] font-semibold text-bad">
           Remover este treino
         </button>
       )}

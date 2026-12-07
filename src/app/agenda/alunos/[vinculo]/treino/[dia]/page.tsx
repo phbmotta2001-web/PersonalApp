@@ -56,7 +56,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
         <BotaoVoltar reserva={ficha} className="hover:bg-surface-2" />
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
-        <p className="text-[14px] text-ink-3">{aluno.nomeCompleto}</p>
+        <p className="text-[15px] text-ink-3">{aluno.nomeCompleto}</p>
         <EditorDoTreinoDoDia
           vinculoId={vinculo}
           dia={dia}

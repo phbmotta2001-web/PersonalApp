@@ -15,7 +15,7 @@ export function EscolhaDeDias({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Dias {valor.length > 1 && <span className="font-semibold text-ink-3">· {valor.length} dias</span>}</legend>
+      <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Dias {valor.length > 1 && <span className="font-semibold text-ink-3">· {valor.length} dias</span>}</legend>
       <div className="flex flex-wrap gap-1.5">
         {DIAS.map((d) => {
           const marcado = valor.includes(d.valor);
@@ -27,7 +27,7 @@ export function EscolhaDeDias({
               aria-pressed={marcado}
               disabled={fechado && !marcado}
               onClick={() => mudar(marcado ? valor.filter((x) => x !== d.valor) : [...valor, d.valor])}
-              className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[14.5px] font-semibold disabled:opacity-35 ${
+              className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[15px] font-semibold disabled:opacity-35 ${
                 marcado ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink-2"
               }`}
             >

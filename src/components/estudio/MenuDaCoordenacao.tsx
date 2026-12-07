@@ -20,12 +20,12 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
   // Conta empresarial: só "Sair". Personal que coordena: volta para a área dele.
   const saida = empresa ? (
     <form action={sair}>
-      <button type="submit" className="rounded-[12px] px-3 py-2 text-[14px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
+      <button type="submit" className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
         Sair
       </button>
     </form>
   ) : (
-    <Link href="/agenda/conta" className="rounded-[12px] px-3 py-2 text-[14px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
+    <Link href="/agenda/conta" className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
       Sair do painel
     </Link>
   );
@@ -35,8 +35,8 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
       {/* Computador */}
       <nav aria-label="Coordenação" className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-1 bg-estudio-fundo px-3 py-6 text-on-estudio-2 lg:flex">
         <div className="mb-5 px-3">
-          <p className="text-[12.5px] font-bold tracking-[0.06em] uppercase opacity-80">Coordenação</p>
-          <p className="font-display text-[22px] leading-tight font-extrabold text-on-estudio">{nome}</p>
+          <p className="text-[13px] font-bold tracking-[0.06em] uppercase opacity-80">Coordenação</p>
+          <p className="font-display text-[24px] leading-tight font-extrabold text-on-estudio">{nome}</p>
         </div>
         {ABAS_DA_COORDENACAO.map((a) => {
           const ativa = a.valor === aba;
@@ -46,7 +46,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
               href={href(a.valor)}
               scroll={false}
               aria-current={ativa ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15.5px] font-semibold ${
+              className={`flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] font-semibold ${
                 ativa ? "bg-white/15 text-on-estudio" : "hover:bg-white/8 hover:text-on-estudio"
               }`}
             >
@@ -62,7 +62,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
       <header className="flex items-center gap-2 bg-estudio-fundo px-[18px] pt-[calc(env(safe-area-inset-top)+14px)] pb-3.5 text-on-estudio lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-bold tracking-[0.06em] text-on-estudio-2 uppercase">Coordenação</p>
-          <p className="truncate font-display text-[21px] leading-tight font-extrabold">{nome}</p>
+          <p className="truncate font-display text-[20px] leading-tight font-extrabold">{nome}</p>
         </div>
         {saida}
       </header>

@@ -39,7 +39,7 @@ export function FormExcluirConta() {
           className={ESTILO_CAIXA}
         />
       </Campo>
-      <label className="flex items-start gap-3 text-[14px] text-ink-2">
+      <label className="flex items-start gap-3 text-[15px] text-ink-2">
         <input
           type="checkbox"
           checked={entendi}
@@ -52,7 +52,7 @@ export function FormExcluirConta() {
       <button
         type="submit"
         disabled={!senha || !entendi || ocupado}
-        className="flex min-h-[50px] w-full items-center justify-center rounded-[15px] bg-bad px-[18px] font-bold text-white disabled:opacity-50"
+        className="flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white disabled:opacity-50"
       >
         {ocupado ? "Excluindo…" : "Excluir minha conta"}
       </button>

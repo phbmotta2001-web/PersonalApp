@@ -52,11 +52,11 @@ export function AlunosEmExperimental({
 
   return (
     <section className="flex flex-col gap-2" aria-label="Em aula experimental">
-      <h2 className="text-[18px] font-bold">Aula experimental ({estudio.experimentais.length})</h2>
+      <h2 className="text-[17px] font-bold">Aula experimental ({estudio.experimentais.length})</h2>
       <Aviso>{erro}</Aviso>
       <ul className="flex flex-col gap-2">
         {estudio.experimentais.map((a) => (
-          <li key={a.id} className="flex flex-col gap-2 rounded-[18px] border border-l-[5px] border-line border-l-info bg-surface px-4 py-3">
+          <li key={a.id} className="flex flex-col gap-2 rounded-[20px] border border-l-[5px] border-line border-l-info bg-surface px-4 py-3">
             <button
               type="button"
               onClick={() => {
@@ -78,19 +78,19 @@ export function AlunosEmExperimental({
               </span>
             </button>
             {aberto === a.id && (
-              <div className="flex flex-col gap-2.5 rounded-[14px] bg-surface-2 p-3">
+              <div className="flex flex-col gap-2.5 rounded-[12px] bg-surface-2 p-3">
                 {cadastrando === a.id ? (
                   escolherTurmas(a.id)
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => setCadastrando(a.id)} className="min-h-[46px] flex-1 rounded-[13px] bg-brand px-4 font-bold text-brand-ink">
+                    <button type="button" onClick={() => setCadastrando(a.id)} className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink">
                       Cadastrar aluno
                     </button>
                     <button
                       type="button"
                       disabled={ocupado}
                       onClick={() => desistiu(a.id, a.nome)}
-                      className="min-h-[46px] flex-1 rounded-[13px] border border-line bg-surface px-4 font-bold text-bad"
+                      className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
                     >
                       Desistência
                     </button>
@@ -109,7 +109,7 @@ type Conta = { total: number; mat: number; des: number };
 
 function Linha({ rotulo, c }: { rotulo: string; c: Conta }) {
   return (
-    <li className="flex items-center gap-3 py-2 text-[14.5px]">
+    <li className="flex items-center gap-3 py-2 text-[15px]">
       <span className="min-w-0 flex-1">
         <b>{rotulo}</b>
         <span className="block text-[13px] text-ink-3">
@@ -117,7 +117,7 @@ function Linha({ rotulo, c }: { rotulo: string; c: Conta }) {
           {c.total - c.mat - c.des > 0 && ` · ${c.total - c.mat - c.des} sem resposta`}
         </span>
       </span>
-      <span className="text-[19px] font-extrabold text-info">{porcento(c.mat, c.des)}</span>
+      <span className="text-[20px] font-extrabold text-info">{porcento(c.mat, c.des)}</span>
     </li>
   );
 }
@@ -149,9 +149,9 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
   return (
     <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Experimentais">
       <div className="flex items-center gap-2 pb-1">
-        <h2 className="flex-1 text-[16px] font-semibold">Experimentais</h2>
+        <h2 className="flex-1 text-[17px] font-semibold">Experimentais</h2>
         <span className="text-[13px] text-ink-3">conversão</span>
-        <span className="text-[19px] font-extrabold text-info">{porcento(geral.mat, geral.des)}</span>
+        <span className="text-[20px] font-extrabold text-info">{porcento(geral.mat, geral.des)}</span>
       </div>
       <div className="flex gap-1.5" role="group" aria-label="Ver por">
         {(
@@ -165,7 +165,7 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
             type="button"
             aria-pressed={porProfessor === v}
             onClick={() => setPorProfessor(v)}
-            className={`rounded-full border px-3 py-1 text-[13.5px] font-semibold ${porProfessor === v ? "border-info bg-info-soft text-info" : "border-line text-ink-2"}`}
+            className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${porProfessor === v ? "border-info bg-info-soft text-info" : "border-line text-ink-2"}`}
           >
             {rotulo}
           </button>
@@ -176,7 +176,7 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
           ? professores.map((p) => <Linha key={p.nome} rotulo={p.nome} c={p} />)
           : meses.map(([mes, c]) => <Linha key={mes} rotulo={`${MESES[Number(mes.slice(5, 7)) - 1]}/${mes.slice(0, 4)}`} c={c} />)}
       </ul>
-      <p className="text-[12.5px] text-ink-3">A conversão conta só quem já teve resposta (entrou ou desistiu).</p>
+      <p className="text-[13px] text-ink-3">A conversão conta só quem já teve resposta (entrou ou desistiu).</p>
     </section>
   );
 }

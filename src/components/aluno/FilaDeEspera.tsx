@@ -29,17 +29,17 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
       {lista.map((f) => {
         const vez = f.situacao === "oferecida";
         return (
-          <div key={f.turmaId} className={`flex flex-col gap-3 rounded-[22px] border-2 p-4 ${vez ? "border-brand bg-brand-soft" : "border-info bg-info-soft"}`}>
+          <div key={f.turmaId} className={`flex flex-col gap-3 rounded-[20px] border-2 p-4 ${vez ? "border-brand bg-brand-soft" : "border-info bg-info-soft"}`}>
             <div>
               <p className={`text-[13px] font-bold tracking-wide uppercase ${vez ? "text-brand" : "text-info"}`}>
                 {vez ? "Abriu vaga para você" : "Lista de espera"}
               </p>
-              <p className="font-display text-[22px] leading-tight font-extrabold">{f.turma}</p>
-              <p className="text-[14.5px] text-ink-2">
+              <p className="font-display text-[24px] leading-tight font-extrabold">{f.turma}</p>
+              <p className="text-[15px] text-ink-2">
                 {f.estudio}
                 {f.trocar && ` · no lugar da de ${f.trocar}`}
               </p>
-              <p className="mt-1 text-[14.5px] font-semibold">
+              <p className="mt-1 text-[15px] font-semibold">
                 {vez
                   ? f.expiraEm
                     ? `Entre até ${dataCurta(emBrasilia(f.expiraEm).data)} às ${emBrasilia(f.expiraEm).hora}. Depois, a vaga vai para o próximo.`
@@ -53,7 +53,7 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
                   type="button"
                   disabled={ocupado}
                   onClick={() => agir(() => entrarNaTurma(f.turmaId))}
-                  className="min-h-[48px] flex-1 rounded-[13px] bg-brand px-4 font-bold text-brand-ink"
+                  className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
                 >
                   Entrar na turma
                 </button>
@@ -64,13 +64,13 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
                 onClick={async () => {
                   if ((await confirmar(`Sair da lista de espera de ${f.turma}?`, { perigo: true }))) agir(() => sairDaFila(f.turmaId));
                 }}
-                className="min-h-[48px] flex-1 rounded-[13px] border border-line bg-surface px-4 font-bold text-bad"
+                className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
               >
                 Sair da fila
               </button>
             </div>
             {!vez && (
-              <Link href={`/aluno/estudio/${f.estudioId}`} className="text-[14px] font-bold text-info">
+              <Link href={`/aluno/estudio/${f.estudioId}`} className="text-[15px] font-bold text-info">
                 Ver a agenda do estúdio ›
               </Link>
             )}

@@ -47,26 +47,26 @@ export async function ListaOnline() {
                 : { texto: "Aguardando resposta", cor: "bg-gold-soft text-gold" };
             return (
               <li key={a.vinculoId}>
-                <LinkDaLista href={`/agenda/online/${a.vinculoId}`} className="flex items-center gap-3 py-3 lg:rounded-[14px] lg:px-2">
+                <LinkDaLista href={`/agenda/online/${a.vinculoId}`} className="flex items-center gap-3 py-3 lg:rounded-[12px] lg:px-2">
                   <Avatar nome={a.nome} cor="av6" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className={`truncate font-bold ${atrasado ? "text-bad" : ""}`}>{a.nome}</span>
                       {a.modalidade === "hibrido" && (
-                        <span className="shrink-0 rounded-full bg-info-soft px-2 py-0.5 text-[12.5px] font-bold text-info">
+                        <span className="shrink-0 rounded-full bg-info-soft px-2 py-0.5 text-[13px] font-bold text-info">
                           Híbrido
                         </span>
                       )}
                     </span>
-                    <span className="block text-[14px] text-ink-3">
+                    <span className="block text-[15px] text-ink-3">
                       {resumoDaModalidade(a.matricula)}
                       {a.modalidade === "hibrido" &&
                         ` · ${resumoDosHorarios(a.matricula.horarios, a.matricula.intervaloSemanas)}`}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-1.5">
-                      <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-bold ${situacao.cor}`}>{situacao.texto}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${situacao.cor}`}>{situacao.texto}</span>
                       {atrasado && (
-                        <span className="rounded-full bg-bad/10 px-2 py-0.5 text-[12.5px] font-bold text-bad">
+                        <span className="rounded-full bg-bad/10 px-2 py-0.5 text-[13px] font-bold text-bad">
                           {suspensas[a.vinculoId] ? "Matrícula suspensa" : "Mensalidade atrasada"}
                         </span>
                       )}

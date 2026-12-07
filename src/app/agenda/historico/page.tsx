@@ -109,19 +109,19 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/his
           Marcadas <strong className="tabular-nums">{marcadas}</strong>
         </span>
       </section>
-      <p className="-mt-2 text-[12.5px] text-ink-3">
+      <p className="-mt-2 text-[13px] text-ink-3">
         Perdidas = faltas e cancelamentos em cima da hora. Aula que passou sem marcação conta como dada.
       </p>
 
       <section className="flex flex-col gap-2" aria-label="Aulas do dia escolhido">
-        <h3 className="text-[16px] font-bold">
+        <h3 className="text-[17px] font-bold">
           {dia === hoje ? "Hoje" : nomeDoDia(diaDaSemana(dia))}{" "}
           <span className="font-normal text-ink-3">
             {dia.slice(8, 10)}/{dia.slice(5, 7)}
           </span>
         </h3>
         {listaDoDia.length === 0 ? (
-          <p className="rounded-[16px] border border-dashed border-line p-3 text-[15px] text-ink-3">Nenhuma aula neste dia.</p>
+          <p className="rounded-[12px] border border-dashed border-line p-3 text-[15px] text-ink-3">Nenhuma aula neste dia.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {listaDoDia.map((a) => {
@@ -143,7 +143,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/his
                 <li key={a.id}>
                   <Link
                     href={`/agenda/aula/${a.id}`}
-                    className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2.5"
                   >
                     <span
                       className={`h-9 w-1.5 shrink-0 rounded-full ${cat ? cat.ponto : "border border-brand"}`}
@@ -157,7 +157,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/his
                       )}
                     </span>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${cat ? cat.etiqueta : "bg-brand-soft text-brand"}`}
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[13px] font-bold ${cat ? cat.etiqueta : "bg-brand-soft text-brand"}`}
                     >
                       {etiqueta}
                     </span>

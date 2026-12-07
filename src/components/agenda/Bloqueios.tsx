@@ -85,7 +85,7 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
       <form onSubmit={adicionar} noValidate className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4">
         <h2 className="text-[17px] font-semibold">Novo bloqueio</h2>
 
-        <div role="radiogroup" aria-label="Tipo de bloqueio" className="grid grid-cols-2 gap-1.5 rounded-[14px] bg-surface-2 p-1">
+        <div role="radiogroup" aria-label="Tipo de bloqueio" className="grid grid-cols-2 gap-1.5 rounded-[12px] bg-surface-2 p-1">
           {[
             { valor: true, rotulo: "Dia inteiro" },
             { valor: false, rotulo: "Algumas horas" },
@@ -96,7 +96,7 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
               role="radio"
               aria-checked={novo.diaInteiro === o.valor}
               onClick={() => mudar({ diaInteiro: o.valor })}
-              className={`min-h-11 rounded-[11px] text-[15px] font-bold ${
+              className={`min-h-11 rounded-[12px] text-[15px] font-bold ${
                 novo.diaInteiro === o.valor ? "bg-surface text-ink shadow-sm" : "text-ink-2"
               }`}
             >
@@ -162,10 +162,10 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-bold tabular-nums">{descrever(b)}</p>
-                  {b.motivo && <p className="truncate text-[14px] text-ink-3">{b.motivo}</p>}
+                  {b.motivo && <p className="truncate text-[15px] text-ink-3">{b.motivo}</p>}
                 </div>
                 {apagando === b.id ? (
-                  <span className="flex gap-2 text-[14px] font-bold">
+                  <span className="flex gap-2 text-[15px] font-bold">
                     <button type="button" onClick={() => setApagando(null)} className="text-ink-3">
                       Manter
                     </button>

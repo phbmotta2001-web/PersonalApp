@@ -36,11 +36,11 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
 
   return (
     <section className="flex flex-col gap-3" aria-label="Cadastros para aprovar">
-      <h2 className="text-[18px] font-bold">Cadastros para aprovar ({pendentes.length})</h2>
+      <h2 className="text-[17px] font-bold">Cadastros para aprovar ({pendentes.length})</h2>
       <Aviso>{erro}</Aviso>
 
       {aprovados.map((c) => (
-        <div key={c.id} role="status" className="flex flex-wrap items-center gap-2 rounded-[18px] bg-ok-soft p-4 text-ok">
+        <div key={c.id} role="status" className="flex flex-wrap items-center gap-2 rounded-[20px] bg-ok-soft p-4 text-ok">
           <span className="font-bold">{c.nome} aprovado</span>
           <a
             href={linkWhatsapp(
@@ -49,7 +49,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto text-[14px] font-semibold underline"
+            className="ml-auto text-[15px] font-semibold underline"
           >
             Avisar pelo WhatsApp ›
           </a>
@@ -61,7 +61,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
       ) : (
         <ul className="flex flex-col gap-2.5">
           {pendentes.map((c) => (
-            <li key={c.id} className="flex flex-col gap-3 rounded-[18px] border-2 border-brand bg-surface p-4">
+            <li key={c.id} className="flex flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4">
               <Dados cadastro={c} />
               <div className="flex gap-2">
                 <button type="button" disabled={ocupado} onClick={() => decidir(c, false)} className={`${BOTAO} border border-line text-bad`}>
@@ -82,7 +82,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
       )}
 
       {recusados.length > 0 && (
-        <details className="rounded-[18px] border border-line bg-surface p-4">
+        <details className="rounded-[20px] border border-line bg-surface p-4">
           <summary className="cursor-pointer font-semibold">Recusados ({recusados.length})</summary>
           <ul className="mt-3 flex flex-col divide-y divide-line">
             {recusados.map((c) => (
@@ -92,7 +92,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
                   type="button"
                   disabled={ocupado}
                   onClick={() => decidir(c, true)}
-                  className="min-h-11 self-start text-[14px] font-semibold text-brand disabled:opacity-60"
+                  className="min-h-11 self-start text-[15px] font-semibold text-brand disabled:opacity-60"
                 >
                   Aprovar mesmo assim
                 </button>
@@ -109,18 +109,18 @@ function Dados({ cadastro: c }: { cadastro: CadastroNoPainel }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[16px] font-bold">{c.nome}</span>
-        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[12.5px] font-bold text-brand">{TIPO[c.tipo]}</span>
+        <span className="text-[17px] font-bold">{c.nome}</span>
+        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[13px] font-bold text-brand">{TIPO[c.tipo]}</span>
         <a
           href={linkWhatsapp(c.whatsapp, `Oi, ${c.nome.split(" ")[0]}! Recebi seu cadastro no P-Bell.`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto text-[14px] font-semibold text-brand"
+          className="ml-auto text-[15px] font-semibold text-brand"
         >
           WhatsApp ›
         </a>
       </div>
-      {c.estudio && <p className="text-[14.5px] font-semibold text-ink-2">{c.estudio}</p>}
+      {c.estudio && <p className="text-[15px] font-semibold text-ink-2">{c.estudio}</p>}
       <p className="text-[13px] break-words text-ink-3">
         {c.email} · {c.criadoEm}
         {c.cref && ` · CREF ${c.cref}`}

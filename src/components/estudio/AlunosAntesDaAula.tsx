@@ -9,7 +9,7 @@ import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 
-const BOTAO = "shrink-0 rounded-[10px] border px-2.5 py-1 text-[13.5px] font-semibold";
+const BOTAO = "shrink-0 rounded-[12px] border px-2.5 py-1 text-[13px] font-semibold";
 
 /**
  * Antes da chamada: a lista da aula. O professor avisa a falta de um aluno por ele ou, decisão 100,
@@ -60,7 +60,7 @@ export function AlunosAntesDaAula({
                   <NomeQueAbreFicha nome={a.nome} aberta={aberto === a.id} alternar={() => setAberto(aberto === a.id ? null : a.id)} />
                   {r && <span className={`block text-[13px] font-semibold ${r.cor}`}>{r.texto}</span>}
                   {/* Decisão 106: o treino do aluno neste dia. */}
-                  {a.treino && <span className="mt-0.5 block text-[14px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
+                  {a.treino && <span className="mt-0.5 block text-[15px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
                 </span>
                 {daTurma && a.situacao !== "falta_avisada" && (
                   <button
@@ -147,8 +147,8 @@ function TrocarHorario({
   const [ocupado, iniciar] = useTransition();
 
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] bg-info-soft/60 p-3">
-      <p className="text-[13.5px] text-ink-2">
+    <div className="flex flex-col gap-2 rounded-[12px] bg-info-soft/60 p-3">
+      <p className="text-[13px] text-ink-2">
         Só neste dia: nas outras semanas, {aluno.nome.split(" ")[0]} continua no horário dele. O professor da outra aula é avisado.
       </p>
       {/* Decisão 137: a aula é escolhida na grade da semana, como na agenda. */}

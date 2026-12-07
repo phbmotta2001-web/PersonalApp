@@ -56,8 +56,8 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
     <section className="flex flex-col gap-4 rounded-[28px] bg-deep p-5 text-on-deep sm:p-6" aria-label="Aula em andamento">
       <div className="flex items-center gap-2">
         <span className="size-2.5 animate-pulse rounded-full bg-lime" aria-hidden="true" />
-        <span className="text-[14px] font-extrabold tracking-[0.06em] uppercase">Aula em andamento</span>
-        <span className="ml-auto text-[14px] text-on-deep-2 tabular-nums">
+        <span className="text-[15px] font-extrabold tracking-[0.06em] uppercase">Aula em andamento</span>
+        <span className="ml-auto text-[15px] text-on-deep-2 tabular-nums">
           {emBrasilia(d.inicio).hora} às {emBrasilia(d.fim).hora}
         </span>
       </div>
@@ -74,7 +74,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
           {perfil.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {perfil.map((p) => (
-                <span key={p} className="rounded-full bg-on-deep/12 px-3 py-1 text-[14px] font-semibold">
+                <span key={p} className="rounded-full bg-on-deep/12 px-3 py-1 text-[15px] font-semibold">
                   {p}
                 </span>
               ))}
@@ -90,7 +90,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       )}
 
       {d.quem === "personal" && d.restricoes && (
-        <div className="flex items-start gap-2.5 rounded-[18px] bg-gold-soft p-3.5 text-gold">
+        <div className="flex items-start gap-2.5 rounded-[20px] bg-gold-soft p-3.5 text-gold">
           <Icone nome="escudo" className="mt-0.5 size-5 shrink-0" />
           <div className="text-[15px]">
             <p className="font-bold">Restrições e limitações</p>
@@ -100,11 +100,11 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       )}
 
       <div className="flex flex-col gap-1.5 rounded-[20px] bg-surface p-4 text-ink">
-        <p className="flex items-center gap-2 text-[14px] font-extrabold tracking-[0.04em] text-brand uppercase">
+        <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-[0.04em] text-brand uppercase">
           <Icone nome="estrela" className="size-4" /> Treino de hoje
         </p>
-        {d.foco && <p className="font-display text-[22px] leading-tight font-extrabold">{d.foco}</p>}
-        {d.nomeDoTreino && <p className="text-[14px] font-bold text-ink-3">{d.nomeDoTreino}</p>}
+        {d.foco && <p className="font-display text-[24px] leading-tight font-extrabold">{d.foco}</p>}
+        {d.nomeDoTreino && <p className="text-[15px] font-bold text-ink-3">{d.nomeDoTreino}</p>}
         {d.quem === "personal" && d.aulaId && d.diasComTreino && d.diasComTreino.length > 0 && (
           <TrocarTreino aulaId={d.aulaId} dias={d.diasComTreino} escolhido={d.dia ?? null} padrao={d.diaPadrao ?? null} />
         )}
@@ -134,7 +134,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       {d.link && (
         <Link
           href={d.link}
-          className="flex min-h-12 items-center justify-center rounded-[14px] bg-on-deep text-[15px] font-bold text-deep"
+          className="flex min-h-12 items-center justify-center rounded-[12px] bg-on-deep text-[15px] font-bold text-deep"
         >
           {d.quem === "personal" ? "Abrir a ficha" : "Ver o treino da semana"}
         </Link>

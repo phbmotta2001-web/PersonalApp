@@ -71,13 +71,13 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
 
       <header className="hidden print:block">
         <h1 className="text-[20px] font-extrabold">Recebimentos de {nomeDoMes(mes)}</h1>
-        <p className="text-[14px]">{personal.nomeCompleto}</p>
+        <p className="text-[15px]">{personal.nomeCompleto}</p>
       </header>
 
       <section className="flex flex-col gap-1 rounded-[20px] bg-brand p-4 text-brand-ink print:bg-transparent print:p-0 print:text-ink">
         <span className="text-[13px] opacity-85">Recebido dos alunos no mês</span>
         <span className="font-display text-[30px] leading-tight font-extrabold">{centavosParaReais(total)}</span>
-        <span className="text-[13.5px] opacity-85">
+        <span className="text-[13px] opacity-85">
           {recebimentos.length} {recebimentos.length === 1 ? "pagamento" : "pagamentos"} · pela data em que você marcou como pago
         </span>
       </section>
@@ -86,7 +86,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
 
       {porPagador.length > 0 && (
         <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Total por quem pagou">
-          <h2 className="pb-1 text-[16px] font-semibold">Total por quem pagou</h2>
+          <h2 className="pb-1 text-[17px] font-semibold">Total por quem pagou</h2>
           <ul className="flex flex-col divide-y divide-line">
             {porPagador.map(([nome, centavos]) => (
               <li key={nome} className="flex gap-3 py-2 text-[15px]">
@@ -99,13 +99,13 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
       )}
 
       <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Pagamentos">
-        <h2 className="pb-1 text-[16px] font-semibold">Pagamentos</h2>
+        <h2 className="pb-1 text-[17px] font-semibold">Pagamentos</h2>
         {recebimentos.length === 0 ? (
-          <p className="py-2 text-[14.5px] text-ink-3">Nenhum pagamento marcado como pago neste mês.</p>
+          <p className="py-2 text-[15px] text-ink-3">Nenhum pagamento marcado como pago neste mês.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line">
             {recebimentos.map((r) => (
-              <li key={r.id} className="flex gap-3 py-2 text-[14.5px]">
+              <li key={r.id} className="flex gap-3 py-2 text-[15px]">
                 <span className="w-12 shrink-0 font-semibold tabular-nums">{dataCurta(r.pagoEm)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{r.aluno}</span>
@@ -121,7 +121,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
       </section>
 
       <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3 print:hidden" aria-label={`Ano de ${mes.slice(0, 4)}`}>
-        <h2 className="flex pb-1 text-[16px] font-semibold">
+        <h2 className="flex pb-1 text-[17px] font-semibold">
           <span className="flex-1">Ano de {mes.slice(0, 4)}</span>
           <span className="tabular-nums">{centavosParaReais(totalAno)}</span>
         </h2>
@@ -130,7 +130,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
             .filter((m) => m.mes <= atual)
             .map((m) => (
               <li key={m.mes}>
-                <Link href={link(m.mes)} scroll={false} className={`flex gap-2 py-1.5 text-[14px] ${m.mes === mes ? "font-bold text-brand" : ""}`}>
+                <Link href={link(m.mes)} scroll={false} className={`flex gap-2 py-1.5 text-[15px] ${m.mes === mes ? "font-bold text-brand" : ""}`}>
                   <span className="flex-1 first-letter:uppercase">{MESES[Number(m.mes.slice(5)) - 1]}</span>
                   <span className="tabular-nums">{centavosParaReais(m.centavos)}</span>
                 </Link>

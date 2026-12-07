@@ -24,7 +24,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
   ].filter(Boolean) as string[];
 
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] border-2 border-brand bg-surface p-4" aria-label={regras.regras ? `Regras de ${primeiro}` : `Contrato de ${primeiro}`}>
+    <section className="flex flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4" aria-label={regras.regras ? `Regras de ${primeiro}` : `Contrato de ${primeiro}`}>
       <div className="flex items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
           <Icone nome="escudo" className="size-5" />
@@ -33,7 +33,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
           <h2 className="text-[17px] font-extrabold">
             {regras.regras ? (regras.contrato ? `Regras e contrato de ${primeiro}` : `Regras de ${primeiro}`) : `${primeiro} atualizou o contrato`}
           </h2>
-          <p className="text-[13.5px] text-ink-3">{regras.regras ? "Leia antes de começar a usar o app" : "Leia e assine para continuar"}</p>
+          <p className="text-[13px] text-ink-3">{regras.regras ? "Leia antes de começar a usar o app" : "Leia e assine para continuar"}</p>
         </div>
       </div>
       {regras.regras && (
@@ -57,7 +57,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
           <h3 className="text-[15px] font-bold">Contrato</h3>
           <div
             tabIndex={0}
-            className="max-h-72 overflow-y-auto rounded-[14px] border border-line bg-surface-2 p-3 text-[14.5px] leading-relaxed whitespace-pre-wrap"
+            className="max-h-72 overflow-y-auto rounded-[12px] border border-line bg-surface-2 p-3 text-[15px] leading-relaxed whitespace-pre-wrap"
           >
             {regras.contrato}
           </div>
@@ -81,7 +81,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
       >
         {pendente ? "Confirmando…" : regras.contrato ? "Assinar e continuar" : "Confirmar"}
       </button>
-      {erro && <p className="text-[14px] font-semibold text-bad">{erro}</p>}
+      {erro && <p className="text-[15px] font-semibold text-bad">{erro}</p>}
     </section>
   );
 }

@@ -213,6 +213,12 @@ h3 {
     inset 0 1px 0 rgb(255 255 255 / 0.5),
     0 8px 22px -14px rgb(var(--sombra) / 0.35);
 }
+/* Decisão 140: no tema claro, a borda dos cartões fica bem suave (o cartão se destaca pela sombra). */
+@media (prefers-color-scheme: light) {
+  :where(section, div, li, form, dl).bg-surface.border {
+    border-color: color-mix(in srgb, var(--line) 45%, transparent);
+  }
+}
 
 /* Chips: leve sombra; ao tocar, encolhem com mola. */
 .chip-macio {

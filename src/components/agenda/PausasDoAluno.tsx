@@ -54,16 +54,16 @@ export function PausasDoAluno({
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Pausas">
       <div className="flex items-center gap-2">
-        <h3 className="flex-1 text-[16px] font-bold">Pausas</h3>
+        <h3 className="flex-1 text-[17px] font-bold">Pausas</h3>
         {!abrindo && (
-          <button type="button" onClick={() => setAbrindo(true)} className="text-[14px] font-semibold text-brand">
+          <button type="button" onClick={() => setAbrindo(true)} className="text-[15px] font-semibold text-brand">
             Registrar pausa
           </button>
         )}
       </div>
 
       {pausas.length === 0 && !abrindo && (
-        <p className="text-[14px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           Viagem, doença ou ausência: as aulas do período saem da agenda e o horário fica livre para reposição.
         </p>
       )}
@@ -120,8 +120,8 @@ export function PausasDoAluno({
             </Chip>
           </div>
           {comDesconto && valorMensalCentavos != null ? (
-            <div className="flex flex-col gap-2 rounded-[14px] bg-surface-2 p-3">
-              <label htmlFor="pausa-desconto" className="text-[14px] font-bold text-ink-2">
+            <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
+              <label htmlFor="pausa-desconto" className="text-[15px] font-bold text-ink-2">
                 Desconto na próxima mensalidade
               </label>
               <div className="relative">
@@ -168,7 +168,7 @@ export function PausasDoAluno({
           <button type="submit" disabled={ocupado} className={ESTILO_BOTAO_PRINCIPAL}>
             {ocupado ? "Registrando…" : "Registrar pausa"}
           </button>
-          <button type="button" onClick={() => setAbrindo(false)} className="text-[14px] font-semibold text-ink-3">
+          <button type="button" onClick={() => setAbrindo(false)} className="text-[15px] font-semibold text-ink-3">
             Cancelar
           </button>
         </form>
@@ -184,7 +184,7 @@ function LinhaDaPausa({ pausa: p }: { pausa: Pausa }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <div className="flex flex-col gap-1.5 rounded-[14px] border border-dashed border-info bg-info-soft/50 px-3 py-2.5 text-[14px]">
+    <div className="flex flex-col gap-1.5 rounded-[12px] border border-dashed border-info bg-info-soft/50 px-3 py-2.5 text-[15px]">
       <p>
         <strong>
           {dataBr(p.inicio)} a {dataBr(p.fim)}
@@ -197,7 +197,7 @@ function LinhaDaPausa({ pausa: p }: { pausa: Pausa }) {
           : "Sem desconto"}
       </p>
       {confirmando ? (
-        <span className="flex gap-4 text-[14px] font-bold">
+        <span className="flex gap-4 text-[15px] font-bold">
           <button type="button" onClick={() => setConfirmando(false)} className="text-ink-3">
             Manter
           </button>

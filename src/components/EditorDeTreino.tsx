@@ -35,9 +35,9 @@ export function EditorDeTreino({
 
   return (
     <div className="flex flex-col gap-2">
-      {visiveis.length === 0 && !outrosDias && <p className="text-[14px] text-ink-3">{semDias}</p>}
+      {visiveis.length === 0 && !outrosDias && <p className="text-[15px] text-ink-3">{semDias}</p>}
       {visiveis.map((d) => (
-        <label key={d.valor} className="flex flex-col gap-1 text-[14px] font-bold text-ink-2">
+        <label key={d.valor} className="flex flex-col gap-1 text-[15px] font-bold text-ink-2">
           {d.nome}
           <textarea
             rows={2}
@@ -82,7 +82,7 @@ export function EditorDeTreino({
               setAviso({ tipo: "ok", texto: "Treino salvo." });
             })
           }
-          className="min-h-[44px] self-start rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
+          className="min-h-11 self-start rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
         >
           {ocupado ? "Salvando…" : "Salvar treino"}
         </button>

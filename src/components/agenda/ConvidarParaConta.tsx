@@ -59,7 +59,7 @@ export function ConvidarParaConta({
             }
           })
         }
-        className={ESTILO_BOTAO_SECUNDARIO + " min-h-11 text-[14px]"}
+        className={ESTILO_BOTAO_SECUNDARIO + " min-h-11 text-[15px]"}
       >
         {ocupado ? "Criando…" : "Convidar para ter conta no P-Bell"}
       </button>

@@ -65,7 +65,7 @@ export function FormulariosDoEstudio({
     };
     return (
       <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface pt-3">
-        <button type="button" onClick={() => setEditando(null)} className="flex items-center gap-1 self-start px-[18px] text-[14px] font-bold text-brand">
+        <button type="button" onClick={() => setEditando(null)} className="flex items-center gap-1 self-start px-[18px] text-[15px] font-bold text-brand">
           <Icone nome="voltar" className="size-4" /> Formulários
         </button>
         <EditorQuestionario
@@ -85,7 +85,7 @@ export function FormulariosDoEstudio({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         {personal
           ? "O aluno responde no app e as respostas ficam na ficha dele. Aluno sem o app não recebe."
           : "Só a coordenação cria e edita. O aluno responde no app; você e os professores dele veem as respostas na ficha do aluno."}
@@ -97,7 +97,7 @@ export function FormulariosDoEstudio({
       <button
         type="button"
         onClick={() => setEditando("novo")}
-        className="flex min-h-12 items-center justify-center gap-1.5 rounded-[16px] border border-dashed border-brand text-[15px] font-bold text-brand"
+        className="flex min-h-12 items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
       >
         <Icone nome="mais" className="size-4" /> Novo formulário (pesquisa)
       </button>
@@ -150,12 +150,12 @@ function CartaoDoFormulario({
           {f.tipo !== "pesquisa" && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-bold text-ink-3">Padrão</span>}
         </div>
         {(personal ? AJUDA_PERSONAL : AJUDA)[f.tipo] && <p className="text-[13px] text-ink-3">{(personal ? AJUDA_PERSONAL : AJUDA)[f.tipo]}</p>}
-        <p className="mt-1 text-[14px] text-ink-2">
+        <p className="mt-1 text-[15px] text-ink-2">
           {f.perguntas.length} pergunta{f.perguntas.length === 1 ? "" : "s"} · {f.respondidos} resposta{f.respondidos === 1 ? "" : "s"}
           {f.pendentes > 0 && ` · ${f.pendentes} aguardando`}
         </p>
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14.5px] font-bold">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-bold">
         <button type="button" onClick={editar} className="text-brand">
           Editar
         </button>
@@ -171,7 +171,7 @@ function CartaoDoFormulario({
 
       {painel === "enviar" &&
         (enviados ? (
-          <div className="flex flex-col gap-2 rounded-[14px] bg-surface-2 p-3 text-[14px]">
+          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
             {enviados.length === 0 ? (
               <p>Ninguém novo para receber: todos já têm este formulário para responder.</p>
             ) : (
@@ -202,9 +202,9 @@ function CartaoDoFormulario({
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-2 rounded-[14px] bg-surface-2 p-3">
+          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-[14px] font-bold text-ink-2">Para quem</legend>
+              <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Para quem</legend>
               <div className="flex flex-wrap gap-2">
                 <Chip ativo={todos} onClick={() => setTodos(true)}>
                   {personal ? "Todos com o app" : "Todos os alunos"}
@@ -261,9 +261,9 @@ function CartaoDoFormulario({
 
       {painel === "respostas" &&
         (!respostas ? (
-          <p className="text-[14px] text-ink-3">Abrindo as respostas…</p>
+          <p className="text-[15px] text-ink-3">Abrindo as respostas…</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-[14px] bg-surface-2 px-3">
+          <ul className="flex flex-col divide-y divide-line rounded-[12px] bg-surface-2 px-3">
             {respostas.map((r) => (
               <li key={r.id} className="py-2">
                 <button type="button" onClick={() => setAberta(aberta === r.id ? null : r.id)} className="flex w-full items-center gap-2 text-left">

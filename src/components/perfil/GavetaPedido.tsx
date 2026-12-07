@@ -122,7 +122,7 @@ export function GavetaPedido({
       }
     >
       <GrupoDaGaveta titulo="Quantas vezes por semana">
-        <div className="grid w-full grid-cols-3 gap-1.5 rounded-[14px] bg-surface-2 p-1">
+        <div className="grid w-full grid-cols-3 gap-1.5 rounded-[12px] bg-surface-2 p-1">
           {personal.perfil.planos.map((pl) => {
             const ativo = pedido.vezesPorSemana === pl.vezesPorSemana;
             const cabe = pl.vezesPorSemana <= maximo;
@@ -133,7 +133,7 @@ export function GavetaPedido({
                 aria-pressed={ativo}
                 disabled={!cabe}
                 onClick={() => trocarPlano(pl.vezesPorSemana)}
-                className={`flex min-h-11 flex-col items-center justify-center rounded-[11px] py-1 text-[15px] leading-tight font-bold disabled:opacity-50 ${
+                className={`flex min-h-11 flex-col items-center justify-center rounded-[12px] py-1 text-[15px] leading-tight font-bold disabled:opacity-50 ${
                   ativo ? "bg-surface text-ink shadow-sm" : "text-ink-2"
                 }`}
               >
@@ -153,7 +153,7 @@ export function GavetaPedido({
       </GrupoDaGaveta>
 
       <fieldset className="flex flex-col gap-[7px]">
-        <legend className="mb-[7px] flex w-full justify-between gap-2 text-[14px] font-bold text-ink-2">
+        <legend className="mb-[7px] flex w-full justify-between gap-2 text-[15px] font-bold text-ink-2">
           <span>
             Escolha {pedido.vezesPorSemana} {pedido.vezesPorSemana === 1 ? "horário" : "horários"} (um por dia)
           </span>
@@ -195,7 +195,7 @@ export function GavetaPedido({
       </GrupoDaGaveta>
 
       <div className="flex flex-col gap-[7px]">
-        <label htmlFor="pedido-mensagem" className="text-[14px] font-bold text-ink-2">
+        <label htmlFor="pedido-mensagem" className="text-[15px] font-bold text-ink-2">
           Conte algo para {t.artigo} {t.nome} <span className="font-normal text-ink-3">(opcional)</span>
         </label>
         <textarea
@@ -206,7 +206,7 @@ export function GavetaPedido({
           onChange={(e) => mudar({ mensagem: e.target.value })}
           aria-describedby="pedido-mensagem-ajuda"
           placeholder="Ex.: Quero voltar a treinar com alguém que me acompanhe de perto."
-          className="min-h-[84px] w-full resize-none rounded-[13px] border border-line bg-surface px-3.5 py-3 placeholder:text-ink-3"
+          className="min-h-[84px] w-full resize-none rounded-[12px] border border-line bg-surface px-3.5 py-3 placeholder:text-ink-3"
         />
         <p id="pedido-mensagem-ajuda" className="flex justify-between gap-3 text-[13px] text-ink-3">
           <span>
@@ -218,7 +218,7 @@ export function GavetaPedido({
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5 text-[14px] text-ink-2">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5 text-[15px] text-ink-2">
         <div>
           <p className="font-bold text-ink">Suas restrições e limitações</p>
           <p className="mt-1 whitespace-pre-line">
@@ -242,7 +242,7 @@ export function GavetaPedido({
           <span className="font-semibold text-ink">{TEXTO_CONFIRMACAO_RESTRICOES}</span>
         </label>
       </div>
-      <div className="flex items-start gap-2.5 rounded-[14px] bg-surface-2 px-3.5 py-3 text-[14px] text-ink-2">
+      <div className="flex items-start gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
         <span className="mt-px text-brand">
           <Icone nome="cadeado" />
         </span>

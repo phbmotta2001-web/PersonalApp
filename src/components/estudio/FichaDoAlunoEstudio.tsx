@@ -9,8 +9,8 @@ import { HorariosDoAluno, PausaDoAluno } from "./HorariosEPausaDoAluno";
 import { Aviso } from "../Formulario";
 
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" } as const;
-const CAIXA = "flex flex-col gap-1.5 rounded-[14px] border border-line bg-surface p-3";
-const TITULO = "text-[12.5px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
+const CAIXA = "flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3";
+const TITULO = "text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
 
 /**
  * Ficha do aluno do estúdio (decisões 73 e 74): limitações e objetivos (os do perfil do aluno no
@@ -35,7 +35,7 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
   const recarregar = () => setVersao((v) => v + 1);
 
   if (erro) return <Aviso>{erro}</Aviso>;
-  if (!ficha) return <p className="text-[14px] text-ink-3">Abrindo a ficha…</p>;
+  if (!ficha) return <p className="text-[15px] text-ink-3">Abrindo a ficha…</p>;
 
   return (
     <div className="grid gap-2.5 sm:grid-cols-2">
@@ -50,7 +50,7 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
             <p className="text-[15px] font-bold">
               {ficha.reposicoes.length} {ficha.reposicoes.length === 1 ? "reposição" : "reposições"} para usar
             </p>
-            <ul className="text-[14px] text-ink-2">
+            <ul className="text-[15px] text-ink-2">
               {ficha.reposicoes.map((r, i) => (
                 <li key={i}>
                   {r.modalidade} · vale até {dataCurta(r.validoAte)}
@@ -117,14 +117,14 @@ function Caixa({
     <section className={CAIXA} aria-label={titulo}>
       <h3 className={TITULO}>{titulo}</h3>
       {doAluno ? (
-        <p className="text-[14.5px] whitespace-pre-line">
-          <span className="block text-[12.5px] font-semibold text-ink-3">Do perfil do aluno</span>
+        <p className="text-[15px] whitespace-pre-line">
+          <span className="block text-[13px] font-semibold text-ink-3">Do perfil do aluno</span>
           {doAluno}
         </p>
       ) : (
         <p className="text-[13px] text-ink-3">{comApp ? "O aluno ainda não preencheu no perfil." : "Sem app: anote aqui o que o aluno contar."}</p>
       )}
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-3">
+      <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-3">
         Anotações do estúdio
         <textarea
           rows={2}
@@ -152,7 +152,7 @@ function Caixa({
               setAviso({ tipo: "ok", texto: "Salvo. O perfil do aluno não muda." });
             })
           }
-          className="min-h-[40px] self-start rounded-[12px] bg-brand px-4 text-[14.5px] font-bold text-brand-ink"
+          className="min-h-[40px] self-start rounded-[12px] bg-brand px-4 text-[15px] font-bold text-brand-ink"
         >
           {ocupado ? "Salvando…" : "Salvar"}
         </button>

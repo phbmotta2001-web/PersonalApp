@@ -47,14 +47,14 @@ export function GavetaFiltros({
           <button
             type="button"
             onClick={() => mudarFiltros(FILTROS_VAZIOS)}
-            className="min-h-[50px] rounded-[15px] border border-line bg-surface px-[18px] font-bold"
+            className="min-h-12 rounded-[12px] border border-line bg-surface px-[18px] font-bold"
           >
             Limpar
           </button>
           <button
             type="button"
             onClick={aoFechar}
-            className="min-h-[50px] flex-1 rounded-[15px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
+            className="min-h-12 flex-1 rounded-[12px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
           >
             {totalResultados === 0
               ? "Nenhum resultado"
@@ -64,7 +64,7 @@ export function GavetaFiltros({
       }
     >
       <GrupoDaGaveta titulo="Quem vai te treinar">
-        <div className="grid w-full grid-cols-3 gap-1.5 rounded-[14px] bg-surface-2 p-1">
+        <div className="grid w-full grid-cols-3 gap-1.5 rounded-[12px] bg-surface-2 p-1">
           {GENEROS.map((g) => {
             const ativo = filtros.genero === g.valor;
             return (
@@ -73,7 +73,7 @@ export function GavetaFiltros({
                 type="button"
                 aria-pressed={ativo}
                 onClick={() => mudar({ genero: g.valor })}
-                className={`min-h-11 rounded-[11px] text-[15px] font-bold ${
+                className={`min-h-11 rounded-[12px] text-[15px] font-bold ${
                   ativo ? "bg-surface text-ink shadow-sm" : "text-ink-2"
                 }`}
               >
@@ -127,7 +127,7 @@ export function GavetaFiltros({
               const de = Number(e.target.value);
               mudar({ quando: { ...filtros.quando, de, ate: Math.max(filtros.quando.ate, de + 1) } });
             }}
-            className="min-h-10 rounded-[11px] border border-line bg-surface px-2"
+            className="min-h-10 rounded-[12px] border border-line bg-surface px-2"
           >
             {horas(HORA_MIN, HORA_MAX).map((h) => (
               <option key={h} value={h}>
@@ -143,7 +143,7 @@ export function GavetaFiltros({
               const ate = Number(e.target.value);
               mudar({ quando: { ...filtros.quando, ate, de: Math.min(filtros.quando.de, ate - 1) } });
             }}
-            className="min-h-10 rounded-[11px] border border-line bg-surface px-2"
+            className="min-h-10 rounded-[12px] border border-line bg-surface px-2"
           >
             {horas(HORA_MIN + 1, HORA_MAX + 1).map((h) => (
               <option key={h} value={h}>

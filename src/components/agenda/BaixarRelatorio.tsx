@@ -33,10 +33,10 @@ export function BaixarRelatorio({ mes, recebimentos }: { mes: string; recebiment
   };
   return (
     <div className="flex gap-2 print:hidden">
-      <button type="button" onClick={baixar} className="min-h-[46px] flex-1 rounded-[14px] border border-line bg-surface px-3 font-bold text-brand">
+      <button type="button" onClick={baixar} className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-3 font-bold text-brand">
         Baixar planilha
       </button>
-      <button type="button" onClick={() => window.print()} className="min-h-[46px] flex-1 rounded-[14px] border border-line bg-surface px-3 font-bold text-brand">
+      <button type="button" onClick={() => window.print()} className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-3 font-bold text-brand">
         Salvar em PDF
       </button>
     </div>

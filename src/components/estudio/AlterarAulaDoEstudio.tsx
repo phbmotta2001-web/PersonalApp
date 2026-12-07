@@ -94,11 +94,11 @@ export function AlterarAulaDoEstudio({
   return (
     <section className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-brand bg-surface p-4" aria-label="Alterar esta aula">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[14px] font-bold text-ink-2">Aplicar a</legend>
+        <legend className="mb-1 text-[15px] font-bold text-ink-2">Aplicar a</legend>
         {ALCANCES.map((a) => (
           <label
             key={a.valor}
-            className={`flex cursor-pointer items-start gap-3 rounded-[14px] border px-3 py-2.5 ${alcance === a.valor ? "border-brand bg-brand-soft" : "border-line"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 ${alcance === a.valor ? "border-brand bg-brand-soft" : "border-line"}`}
           >
             <input type="radio" name="alcance" checked={alcance === a.valor} onChange={() => setAlcance(a.valor)} className="mt-1 size-4" />
             <span>
@@ -109,7 +109,7 @@ export function AlterarAulaDoEstudio({
         ))}
       </fieldset>
 
-      <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+      <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
         Professor
         <select value={professor} onChange={(e) => setProfessor(e.target.value)} className={ESTILO_CAIXA}>
           <option value="">Sem professor</option>
@@ -122,12 +122,12 @@ export function AlterarAulaDoEstudio({
       </label>
       {!soDia && (
         <div className="grid grid-cols-[1fr_auto] gap-2.5">
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             {aula.turno ? "Função" : "Modalidade"}
             <input value={modalidade} maxLength={60} onChange={(e) => setModalidade(e.target.value)} className={ESTILO_CAIXA} />
           </label>
           {!aula.turno && (
-            <label className="flex w-24 flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            <label className="flex w-24 flex-col gap-1.5 text-[15px] font-bold text-ink-2">
               Vagas
               <input
                 type="number"

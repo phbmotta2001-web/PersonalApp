@@ -23,11 +23,11 @@ export function IniciarTreino({ aulaId }: { aulaId: string }) {
             router.refresh();
           })
         }
-        className="flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-lime text-[15px] font-extrabold text-lime-ink disabled:opacity-60"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-[12px] bg-lime text-[15px] font-extrabold text-lime-ink disabled:opacity-60"
       >
         ▶ {pendente ? "Começando…" : "Iniciar treino agora"}
       </button>
-      {erro && <p className="text-[14px] font-semibold text-on-deep">{erro}</p>}
+      {erro && <p className="text-[15px] font-semibold text-on-deep">{erro}</p>}
     </div>
   );
 }
@@ -49,11 +49,11 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
             router.refresh();
           });
         }}
-        className="flex min-h-12 items-center justify-center rounded-[14px] border border-on-deep/30 text-[15px] font-bold disabled:opacity-60"
+        className="flex min-h-12 items-center justify-center rounded-[12px] border border-on-deep/30 text-[15px] font-bold disabled:opacity-60"
       >
         {pendente ? "Finalizando…" : "Finalizar aula"}
       </button>
-      {erro && <p className="text-[14px] font-semibold">{erro}</p>}
+      {erro && <p className="text-[15px] font-semibold">{erro}</p>}
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function NaoEnviarRelatorio({ vinculoId, mes }: { vinculoId: string; mes:
             router.refresh();
           })
         }
-        className="min-h-9 self-start rounded-full border border-line px-3 text-[13.5px] font-semibold text-ink-2 disabled:opacity-60"
+        className="min-h-9 self-start rounded-full border border-line px-3 text-[13px] font-semibold text-ink-2 disabled:opacity-60"
       >
         {pendente ? "Tirando…" : "Não enviar"}
       </button>
@@ -101,7 +101,7 @@ export function TrocarTreino({
   const [erro, setErro] = useState<string | null>(null);
   if (dias.length < 2 && dias.some((d) => d.dia === escolhido)) return null;
   return (
-    <label className="flex flex-col gap-1 text-[13.5px] font-semibold text-ink-3">
+    <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-3">
       {escolhido == null ? "Escolher o treino" : "Trocar o treino"}
       <select
         value={escolhido ?? ""}

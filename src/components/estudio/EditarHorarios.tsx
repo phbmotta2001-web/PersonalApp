@@ -11,7 +11,7 @@ import { NovosHorarios } from "./NovosHorarios";
 
 type Modo = "adicionar" | "remover" | "professor";
 const BOTAO_VERMELHO =
-  "flex min-h-[54px] w-full items-center justify-center rounded-[15px] bg-bad px-[18px] font-bold text-white hover:brightness-110 disabled:opacity-60 sm:w-auto";
+  "flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white hover:brightness-110 disabled:opacity-60 sm:w-auto";
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /**
@@ -89,7 +89,7 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
               <li key={x.id} className="flex items-center gap-3 py-2.5">
                 <span className="flex-1">
                   <span className="block font-bold">{x.modalidade}</span>
-                  <span className="block text-[14px] text-ink-2">
+                  <span className="block text-[15px] text-ink-2">
                     {DIAS.find((d) => d.valor === new Date(x.data + "T12:00:00").getDay())?.curto}, {x.data.slice(8, 10)}/{x.data.slice(5, 7)} ·{" "}
                     {minParaHora(x.inicioMin)} às {minParaHora(x.inicioMin + x.duracaoMin)}
                   </span>
@@ -109,7 +109,7 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
       ) : (
         <>
           <FiltroDeHorarios turmas={estudio.turmas} valor={filtro} mudar={setFiltro} />
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             {alvo.length === 0
               ? "Nenhum horário encontrado com essas escolhas."
               : `Vai remover ${plural(alvo.length, "horário", "horários")} que se repetem toda semana${comAlunos ? ` (${comAlunos} com alunos, que saem da turma)` : ""}.`}
@@ -140,7 +140,7 @@ function Professor({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; a
 
   return (
     <div className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-brand bg-surface p-4">
-      <label className="flex flex-col gap-1 text-[14px] font-bold text-ink-2 sm:max-w-xs">
+      <label className="flex flex-col gap-1 text-[15px] font-bold text-ink-2 sm:max-w-xs">
         Professor
         <select value={professor} onChange={(e) => setProfessor(e.target.value)} className={ESTILO_CAIXA}>
           {estudio.equipe.map((p) => (
@@ -151,7 +151,7 @@ function Professor({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; a
           <option value="">Sem professor</option>
         </select>
       </label>
-      <p className="text-[14px] font-bold text-ink-2">Em quais horários</p>
+      <p className="text-[15px] font-bold text-ink-2">Em quais horários</p>
       <FiltroDeHorarios turmas={estudio.turmas} valor={filtro} mudar={setFiltro} />
       {professor && (
         <label className="flex items-center gap-2 text-[15px]">
@@ -159,7 +159,7 @@ function Professor({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; a
           Só os que estão sem professor
         </label>
       )}
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         {alvo.length === 0
           ? "Nenhum horário encontrado com essas escolhas."
           : professor

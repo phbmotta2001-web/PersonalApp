@@ -29,7 +29,7 @@ export function AtencaoAosAlunos({ estudio, alunos }: { estudio: string; alunos:
               </span>
             </span>
             {a.whatsapp ? (
-              <a href={linkWhatsapp(a.whatsapp, mensagem(a))} target="_blank" rel="noreferrer" className="shrink-0 text-[14px] font-bold text-brand">
+              <a href={linkWhatsapp(a.whatsapp, mensagem(a))} target="_blank" rel="noreferrer" className="shrink-0 text-[15px] font-bold text-brand">
                 Entrar em contato
               </a>
             ) : (

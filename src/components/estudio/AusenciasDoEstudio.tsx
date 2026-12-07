@@ -76,7 +76,7 @@ export function AusenciasDoEstudio({
       {lista.length > 0 && (
         <ul className="flex flex-col divide-y divide-line">
           {lista.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 py-2 text-[14px]">
+            <li key={a.id} className="flex items-center gap-3 py-2 text-[15px]">
               <span className="min-w-0 flex-1">
                 {!fixo && <b>{nomeDe(a.personalId).split(" ")[0]} · </b>}
                 {periodo(a)}
@@ -93,7 +93,7 @@ export function AusenciasDoEstudio({
                     setPedindo(r.resumo);
                   })
                 }
-                className="shrink-0 text-[14px] font-semibold text-brand"
+                className="shrink-0 text-[15px] font-semibold text-brand"
               >
                 Pedir reposição
               </button>
@@ -108,7 +108,7 @@ export function AusenciasDoEstudio({
                     router.refresh();
                   })
                 }
-                className="shrink-0 text-[14px] font-semibold text-bad"
+                className="shrink-0 text-[15px] font-semibold text-bad"
               >
                 Desmarcar
               </button>
@@ -163,7 +163,7 @@ function Janela({ fechar, children }: { fechar: () => void; children: React.Reac
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={fechar}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[24px]"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[20px]"
       >
         {children}
       </div>
@@ -210,7 +210,7 @@ function MarcarAusencia({
     >
       <h2 className="text-[20px] font-extrabold">Férias ou falta</h2>
       {!fixo && (
-        <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+        <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
           Professor
           <select value={quem} onChange={(e) => setQuem(e.target.value)} className={ESTILO_CAIXA}>
             <option value="">Escolha…</option>
@@ -231,7 +231,7 @@ function MarcarAusencia({
         </Chip>
       </div>
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+        <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
           {tipo === "falta" ? "Dia" : "De"}
           <CampoDeData rotulo={tipo === "falta" ? "Dia" : "De"} valor={de} min={hoje} mudar={(v) => {
               setDe(v);
@@ -239,7 +239,7 @@ function MarcarAusencia({
             }} />
         </div>
         {tipo === "ferias" && (
-          <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Até
             <CampoDeData rotulo="Até" valor={ate} min={de} depoisDe={de} mudar={(v) => setAte(v)} />
           </div>
@@ -306,7 +306,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
         <p className="text-ink-2">Nenhuma aula neste período. Nada para repor.</p>
       ) : (
         <>
-          <ul className="flex flex-col gap-1.5 rounded-[16px] border border-line bg-surface p-3 text-[14px]">
+          <ul className="flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3 text-[15px]">
             {aulas.map((a) => (
               <li key={a.id} className="flex gap-2">
                 <span className="min-w-0 flex-1 truncate">
@@ -351,7 +351,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
           )}
 
           {modo === "feito" && (
-            <div className="flex flex-col gap-2 rounded-[16px] bg-ok-soft p-3.5 text-[14px]">
+            <div className="flex flex-col gap-2 rounded-[12px] bg-ok-soft p-3.5 text-[15px]">
               <p className="font-bold text-ok">
                 {avisados.length > 0 ? `Aviso enviado pelo app para ${avisados.map((p) => p.nome.split(" ")[0]).join(", ")}.` : "Ninguém para avisar na equipe."}
               </p>

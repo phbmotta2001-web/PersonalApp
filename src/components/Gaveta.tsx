@@ -38,7 +38,7 @@ export function Gaveta({
     >
       <div className="mx-auto mt-2.5 mb-1 h-[5px] w-[42px] shrink-0 rounded bg-line" />
       <div className="flex shrink-0 items-center gap-2 py-1.5 pr-2.5 pl-5">
-        <h3 id={idTitulo} className="flex-1 text-[19px] font-semibold">
+        <h3 id={idTitulo} className="flex-1 text-[20px] font-semibold">
           {titulo}
         </h3>
         <button
@@ -62,7 +62,7 @@ export function Gaveta({
 export function GrupoDaGaveta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-[7px]">
-      <legend className="mb-[7px] text-[14px] font-bold text-ink-2">{titulo}</legend>
+      <legend className="mb-[7px] text-[15px] font-bold text-ink-2">{titulo}</legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   );

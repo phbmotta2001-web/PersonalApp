@@ -43,12 +43,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
         <div className="flex items-center gap-2">
-          <Link href={`?mes=${mesAnterior(mes)}`} aria-label="Mês anterior" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[18px]">
+          <Link href={`?mes=${mesAnterior(mes)}`} aria-label="Mês anterior" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[17px]">
             ‹
           </Link>
-          <p className="flex-1 text-center text-[18px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
+          <p className="flex-1 text-center text-[17px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
           {mes < atual ? (
-            <Link href={`?mes=${mesSeguinte(mes)}`} aria-label="Mês seguinte" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[18px]">
+            <Link href={`?mes=${mesSeguinte(mes)}`} aria-label="Mês seguinte" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[17px]">
               ›
             </Link>
           ) : (
@@ -57,7 +57,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
         </div>
 
         {comTreino.length === 0 ? (
-          <p className="rounded-[18px] border border-line bg-surface p-4 text-[15px] text-ink-3">
+          <p className="rounded-[20px] border border-line bg-surface p-4 text-[15px] text-ink-3">
             Nenhum aluno com treino registrado em {nomeDoMes(mes, true)}. O relatório sai dos exercícios marcados no treino em andamento.
           </p>
         ) : (
@@ -66,19 +66,19 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
               <li key={r.vinculoId}>
                 <Link href={`/agenda/alunos/${r.vinculoId}/relatorio?mes=${mes}`} className="flex items-center gap-3 py-3">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-bold">{nome(r.vinculoId)}</span>
-                    <span className="block text-[13.5px] text-ink-3">
+                    <span className="block truncate text-[17px] font-bold">{nome(r.vinculoId)}</span>
+                    <span className="block text-[13px] text-ink-3">
                       {r.aulas} {r.aulas === 1 ? "aula" : "aulas"} com treino
                     </span>
                   </span>
                   {r.enviadoEm ? (
-                    <span className="flex items-center gap-1 text-[13.5px] font-semibold text-ok">
+                    <span className="flex items-center gap-1 text-[13px] font-semibold text-ok">
                       <Icone nome="certo" className="size-4" /> Enviado
                     </span>
                   ) : r.naoEnviar ? (
-                    <span className="text-[13.5px] font-semibold text-ink-3">Não enviado</span>
+                    <span className="text-[13px] font-semibold text-ink-3">Não enviado</span>
                   ) : (
-                    <span className="text-[13.5px] font-semibold text-brand">Ver e enviar</span>
+                    <span className="text-[13px] font-semibold text-brand">Ver e enviar</span>
                   )}
                   <span className="text-ink-3" aria-hidden="true">
                     ›
@@ -95,7 +95,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
           </ul>
         )}
         {semTreino.length > 0 && (
-          <p className="text-[13.5px] text-ink-3">
+          <p className="text-[13px] text-ink-3">
             Sem treino registrado no mês: {semTreino.map((r) => nome(r.vinculoId).split(" ")[0]).join(", ")}.
           </p>
         )}

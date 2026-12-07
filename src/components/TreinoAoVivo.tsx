@@ -136,7 +136,7 @@ export function TreinoAoVivo({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13.5px] font-semibold text-ink-3">
+      <p className="text-[13px] font-semibold text-ink-3">
         {feitos} de {lista.length} feitos
       </p>
       <ol className="flex flex-col gap-2">
@@ -151,10 +151,10 @@ export function TreinoAoVivo({
 
           if (!aberto)
             return (
-              <li key={id} className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3 py-2">
+              <li key={id} className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2">
                 <BotaoFeito feito={s.feito} nome={e.nome} pequeno onClick={() => alternarFeito(id)} />
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[15.5px] font-bold ${s.feito ? "text-ink-3 line-through" : ""}`}>
+                  <span className={`block truncate text-[15px] font-bold ${s.feito ? "text-ink-3 line-through" : ""}`}>
                     {i + 1}. {e.nome}
                   </span>
                   {s.feito && <span className="block text-[13px] text-ink-3">{resumoFeito(s, e)}</span>}
@@ -164,7 +164,7 @@ export function TreinoAoVivo({
                   onClick={() => (id === atual ? alternarAberto(`fechar:${id}`) : alternarAberto(id))}
                   aria-label={`Abrir ${e.nome}`}
                   aria-expanded={false}
-                  className="grid size-10 shrink-0 place-items-center rounded-full text-[18px] text-ink-2"
+                  className="grid size-10 shrink-0 place-items-center rounded-full text-[17px] text-ink-2"
                 >
                   ▾
                 </button>
@@ -172,15 +172,15 @@ export function TreinoAoVivo({
             );
 
           return (
-            <li key={id} className={`flex flex-col gap-3 rounded-[18px] border-2 p-3.5 ${id === atual ? "border-brand" : "border-line"} bg-surface`}>
+            <li key={id} className={`flex flex-col gap-3 rounded-[20px] border-2 p-3.5 ${id === atual ? "border-brand" : "border-line"} bg-surface`}>
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  {id === atual && <p className="text-[12.5px] font-extrabold tracking-[0.05em] text-brand uppercase">Agora</p>}
-                  <p className={`font-display text-[22px] leading-tight font-extrabold ${s.feito ? "text-ink-3 line-through" : ""}`}>
+                  {id === atual && <p className="text-[13px] font-extrabold tracking-[0.05em] text-brand uppercase">Agora</p>}
+                  <p className={`font-display text-[24px] leading-tight font-extrabold ${s.feito ? "text-ink-3 line-through" : ""}`}>
                     {i + 1}. {e.nome}
                   </p>
-                  {resumoDoExercicio(e) && <p className="mt-0.5 text-[14px] text-ink-3">{resumoDoExercicio(e)}</p>}
-                  {e.obs && <p className="mt-1 rounded-[10px] bg-surface-2 px-2.5 py-1.5 text-[14px] text-ink-2">{e.obs}</p>}
+                  {resumoDoExercicio(e) && <p className="mt-0.5 text-[15px] text-ink-3">{resumoDoExercicio(e)}</p>}
+                  {e.obs && <p className="mt-1 rounded-[12px] bg-surface-2 px-2.5 py-1.5 text-[15px] text-ink-2">{e.obs}</p>}
                   {e.video && <VideoDoExercicio link={e.video} className="mt-1.5" />}
                 </div>
                 <button
@@ -188,7 +188,7 @@ export function TreinoAoVivo({
                   onClick={() => (id === atual ? alternarAberto(`fechar:${id}`) : alternarAberto(id))}
                   aria-label={`Recolher ${e.nome}`}
                   aria-expanded
-                  className="grid size-10 shrink-0 place-items-center rounded-full text-[18px] text-ink-2"
+                  className="grid size-10 shrink-0 place-items-center rounded-full text-[17px] text-ink-2"
                 >
                   ▴
                 </button>
@@ -197,7 +197,7 @@ export function TreinoAoVivo({
               <ol className="flex flex-col gap-1.5">
                 {s.series.map((l, k) => (
                   <li key={k} className="grid grid-cols-[2.5rem_1fr_1fr] items-center gap-2">
-                    <span className="text-[14px] font-bold text-ink-3">{k + 1}ª</span>
+                    <span className="text-[15px] font-bold text-ink-3">{k + 1}ª</span>
                     <Campo
                       rotulo={`Carga da ${k + 1}ª série (${unidadeCurta})`}
                       sufixo={unidadeCurta}
@@ -226,7 +226,7 @@ export function TreinoAoVivo({
                   </li>
                 ))}
               </ol>
-              <div className="flex gap-4 text-[14px] font-semibold text-brand">
+              <div className="flex gap-4 text-[15px] font-semibold text-brand">
                 {s.series.length < 20 && (
                   <button type="button" onClick={() => mudar(id, { ...s, series: [...s.series, { ...(s.series.at(-1) ?? { carga: "", reps: "" }) }] }, true)}>
                     + Série
@@ -243,7 +243,7 @@ export function TreinoAoVivo({
                 type="button"
                 onClick={() => alternarFeito(id)}
                 aria-pressed={s.feito}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-[14px] text-[16px] font-bold ${
+                className={`flex min-h-12 items-center justify-center gap-2 rounded-[12px] text-[17px] font-bold ${
                   s.feito ? "border border-line text-ink-2" : "bg-ok text-surface"
                 }`}
               >
@@ -254,7 +254,7 @@ export function TreinoAoVivo({
         })}
       </ol>
       {lista.length > 0 && feitos === lista.length && <p className="text-[15px] font-bold text-ok">Treino completo!</p>}
-      {erro && <p className="text-[14px] font-semibold text-bad">{erro}</p>}
+      {erro && <p className="text-[15px] font-semibold text-bad">{erro}</p>}
     </div>
   );
 }
@@ -274,7 +274,7 @@ function BotaoFeito({ feito, nome, pequeno, onClick }: { feito: boolean; nome: s
       aria-checked={feito}
       aria-label={`${nome}: ${feito ? "feito" : "a fazer"}`}
       onClick={onClick}
-      className={`grid shrink-0 place-items-center rounded-[10px] border-2 font-extrabold ${pequeno ? "size-8 text-[15px]" : "size-9 text-[18px]"} ${
+      className={`grid shrink-0 place-items-center rounded-[12px] border-2 font-extrabold ${pequeno ? "size-8 text-[15px]" : "size-9 text-[17px]"} ${
         feito ? "border-ok bg-ok text-surface" : "border-line bg-surface text-transparent"
       }`}
     >
@@ -312,7 +312,7 @@ function Campo({
         onFocus={aoFocar}
         onChange={(ev) => aoMudar(ev.target.value)}
         onBlur={aoSair}
-        className={`min-h-12 w-full rounded-[12px] border pr-12 pl-3 text-[18px] font-bold text-ink tabular-nums outline-none transition-colors focus:border-brand ${
+        className={`min-h-12 w-full rounded-[12px] border pr-12 pl-3 text-[17px] font-bold text-ink tabular-nums outline-none transition-colors focus:border-brand ${
           alterado ? "border-gold/50 bg-gold-soft" : "border-line bg-surface"
         }`}
       />

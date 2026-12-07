@@ -29,7 +29,7 @@ export function ComunicadosDoAluno({ lista }: { lista: ComunicadoDoAluno[] }) {
                 router.refresh();
               });
             }}
-            className="self-start text-[14px] font-bold text-estudio"
+            className="self-start text-[15px] font-bold text-estudio"
           >
             Ok, entendi
           </button>

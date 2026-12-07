@@ -43,8 +43,8 @@ export function RespostasDoAluno({ alunoId }: { alunoId: string }) {
 
   if (!lista || lista.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1.5 rounded-[14px] border border-line bg-surface p-3 sm:col-span-2">
-      <p className="text-[12.5px] font-extrabold tracking-[0.05em] text-ink-3 uppercase">Formulários</p>
+    <div className="flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3 sm:col-span-2">
+      <p className="text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase">Formulários</p>
       <ul className="flex flex-col divide-y divide-line">
         {lista.map((f) => {
           const simNoParq =

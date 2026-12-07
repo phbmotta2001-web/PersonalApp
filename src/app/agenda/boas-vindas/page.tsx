@@ -66,14 +66,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/boa
       <header className="flex flex-col gap-3 px-[18px] pt-6 pb-2">
         {n === 1 && (
           <div className="flex flex-col gap-1 rounded-[20px] bg-deep p-4 text-on-deep">
-            <p className="font-display text-[22px] font-extrabold">Bem-vindo ao P-Bell, {primeiroNome}!</p>
-            <p className="text-[14.5px] text-on-deep-2">
+            <p className="font-display text-[24px] font-extrabold">Bem-vindo ao P-Bell, {primeiroNome}!</p>
+            <p className="text-[15px] text-on-deep-2">
               Vamos deixar tudo pronto de uma vez: leva uns 3 minutos. Tudo pode ser mudado depois, em Conta.
             </p>
           </div>
         )}
         {opcional && !fim && (
-          <Link href="/agenda" className="self-start text-[14px] font-semibold text-brand">
+          <Link href="/agenda" className="self-start text-[15px] font-semibold text-brand">
             ← Agora não, voltar ao estúdio
           </Link>
         )}
@@ -96,8 +96,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/boa
                 </Link>
               )}
               <div>
-                <h1 className="text-[22px] font-extrabold">{etapa.titulo}</h1>
-                <p className="text-[14.5px] text-ink-2">{etapa.texto}</p>
+                <h1 className="text-[24px] font-extrabold">{etapa.titulo}</h1>
+                <p className="text-[15px] text-ink-2">{etapa.texto}</p>
               </div>
             </div>
           </>
@@ -120,7 +120,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/boa
       {fim && (
         <section className="flex flex-col gap-4 px-[18px] pt-6 pb-10">
           <h1 className="font-display text-[28px] leading-tight font-extrabold">Tudo pronto, {primeiroNome}!</h1>
-          <p className="text-[15.5px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             Agora é só trazer seus alunos: em <strong>Alunos</strong>, convide pelo link no WhatsApp ou cadastre quem não usa o
             app. Quando quiser mudar algo, está tudo em <strong>Conta</strong>.
           </p>

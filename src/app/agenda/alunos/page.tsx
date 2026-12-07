@@ -16,7 +16,7 @@ export default function PaginaAlunos() {
           <Icone nome="pessoas" className="size-8" />
         </span>
         <p className="text-[17px] font-semibold text-ink-2">Escolha um aluno na lista para ver a ficha.</p>
-        <p className="text-[14px]">Ou use &quot;Novo aluno&quot; para convidar ou cadastrar.</p>
+        <p className="text-[15px]">Ou use &quot;Novo aluno&quot; para convidar ou cadastrar.</p>
       </div>
       <div className="pb-32 lg:hidden" />
       <BarraDoPersonal />

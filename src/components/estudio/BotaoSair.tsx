@@ -4,7 +4,7 @@ import { sair } from "@/data/conta";
 export function BotaoSair({ className = "" }: { className?: string }) {
   return (
     <form action={sair} className={className}>
-      <button type="submit" className="rounded-[12px] border border-line px-3 py-2 text-[14px] font-semibold text-ink-2 hover:bg-surface-2">
+      <button type="submit" className="rounded-[12px] border border-line px-3 py-2 text-[15px] font-semibold text-ink-2 hover:bg-surface-2">
         Sair
       </button>
     </form>

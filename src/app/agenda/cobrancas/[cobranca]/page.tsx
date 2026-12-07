@@ -76,22 +76,22 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/cobrancas/[cobr
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
       <section className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-surface p-4">
         <div className="flex items-start gap-2">
-          <Link href={`/agenda/alunos/${c.vinculoId}`} className={`flex-1 text-[19px] font-extrabold ${s === "atrasada" ? "text-bad" : ""}`}>
+          <Link href={`/agenda/alunos/${c.vinculoId}`} className={`flex-1 text-[20px] font-extrabold ${s === "atrasada" ? "text-bad" : ""}`}>
             {c.nome}
           </Link>
           <span className={`rounded-full px-2.5 py-1 text-[13px] font-bold ${COR_COBRANCA[s]}`}>{ROTULO_COBRANCA[s]}</span>
         </div>
         <p className="text-[15px] text-ink-2">{descricaoDaCobranca(c)}</p>
-        <p className="text-[26px] font-extrabold tabular-nums">{centavosParaReais(c.valorCentavos)}</p>
+        <p className="text-[24px] font-extrabold tabular-nums">{centavosParaReais(c.valorCentavos)}</p>
         {c.descontoCentavos > 0 && (
           <p className="text-[13px] text-info">Já com desconto de {centavosParaReais(c.descontoCentavos)} (pausa da matrícula)</p>
         )}
-        <p className={`text-[14px] ${s === "atrasada" ? "font-semibold text-bad" : "text-ink-3"}`}>
+        <p className={`text-[15px] ${s === "atrasada" ? "font-semibold text-bad" : "text-ink-3"}`}>
           {textoDoVencimento(c.vencimento, hoje)}
         </p>
       </section>
       {c.situacao === "aberta" && !pixDados && (
-        <Link href="/agenda/pix" className="text-[14px] font-semibold text-brand">
+        <Link href="/agenda/pix" className="text-[15px] font-semibold text-brand">
           Cadastre sua chave Pix para mandar o Pix copia e cola junto ›
         </Link>
       )}

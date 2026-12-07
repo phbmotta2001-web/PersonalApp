@@ -69,7 +69,7 @@ async function Conteudo() {
 
       <Link
         href="/agenda/cobrancas/nova"
-        className="inline-flex items-center gap-1.5 self-start rounded-full bg-brand px-3.5 py-2 text-[14px] font-bold text-brand-ink"
+        className="inline-flex items-center gap-1.5 self-start rounded-full bg-brand px-3.5 py-2 text-[15px] font-bold text-brand-ink"
       >
         <Icone nome="mais" className="size-4" /> Cobrança avulsa
       </Link>
@@ -87,7 +87,7 @@ async function Conteudo() {
       )}
 
       {pix && (
-        <Link href="/agenda/pix" className="self-center text-[14px] font-semibold text-brand">
+        <Link href="/agenda/pix" className="self-center text-[15px] font-semibold text-brand">
           Chave Pix: {pix.chave} · alterar
         </Link>
       )}
@@ -97,9 +97,9 @@ async function Conteudo() {
 
 function Numero({ titulo, valor, cor }: { titulo: string; valor: number; cor: string }) {
   return (
-    <div className="rounded-[16px] border border-line bg-surface px-2.5 py-2.5">
-      <p className={`text-[16px] font-extrabold tabular-nums ${cor}`}>{centavosParaReais(valor)}</p>
-      <p className="text-[12.5px] text-ink-3">{titulo}</p>
+    <div className="rounded-[12px] border border-line bg-surface px-2.5 py-2.5">
+      <p className={`text-[17px] font-extrabold tabular-nums ${cor}`}>{centavosParaReais(valor)}</p>
+      <p className="text-[13px] text-ink-3">{titulo}</p>
     </div>
   );
 }
@@ -118,7 +118,7 @@ function Lista({
   if (cobrancas.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h2 className={`text-[16px] font-semibold ${destaque === "bad" ? "text-bad" : destaque === "gold" ? "text-gold" : ""}`}>
+      <h2 className={`text-[17px] font-semibold ${destaque === "bad" ? "text-bad" : destaque === "gold" ? "text-gold" : ""}`}>
         {titulo} ({cobrancas.length})
       </h2>
       <ul className="flex flex-col gap-1.5">
@@ -126,7 +126,7 @@ function Lista({
           <li key={c.id}>
             <Link
               href={`/agenda/cobrancas/${c.id}`}
-              className={`flex items-center gap-3 rounded-[16px] border bg-surface px-3.5 py-3 ${
+              className={`flex items-center gap-3 rounded-[12px] border bg-surface px-3.5 py-3 ${
                 c.s === "atrasada" ? "border-bad/50" : "border-line"
               }`}
             >
@@ -143,7 +143,7 @@ function Lista({
                 <span className="text-[15px] font-extrabold tabular-nums">
                   {centavosParaReais(c.s === "paga" ? (c.valorPagoCentavos ?? c.valorCentavos) : c.valorCentavos)}
                 </span>
-                <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-bold ${COR_COBRANCA[c.s]}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[c.s]}`}>
                   {c.alunoAvisouEm && c.situacao === "aberta" ? "Avisou que pagou" : ROTULO_COBRANCA[c.s]}
                 </span>
               </span>

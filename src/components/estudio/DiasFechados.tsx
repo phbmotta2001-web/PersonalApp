@@ -47,7 +47,7 @@ export function DiasFechados({ estudioId, hoje, dias }: { estudioId: string; hoj
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Fechar o estúdio num dia">
       <h2 className="font-bold">Fechar o estúdio num dia</h2>
-      <p className="text-[14px] text-ink-3">Para enforcar um feriado ou num imprevisto. Todas as aulas do dia são canceladas e alunos e professores recebem um aviso.</p>
+      <p className="text-[15px] text-ink-3">Para enforcar um feriado ou num imprevisto. Todas as aulas do dia são canceladas e alunos e professores recebem um aviso.</p>
       <div className="flex flex-col gap-2">
         <CampoDeData rotulo="Dia" valor={data} min={hoje} mudar={(v) => setData(v)} />
         <input
@@ -67,14 +67,14 @@ export function DiasFechados({ estudioId, hoje, dias }: { estudioId: string; hoj
       {dias.length > 0 && (
         <ul className="flex flex-col gap-2">
           {dias.map((d) => (
-            <li key={d.data} className="flex items-center justify-between gap-3 rounded-[14px] bg-bad/10 px-3 py-2.5">
+            <li key={d.data} className="flex items-center justify-between gap-3 rounded-[12px] bg-bad/10 px-3 py-2.5">
               <div className="min-w-0">
                 <p className="font-semibold">
                   Fechado em {curtoDoDia(diaDaSemana(d.data))}, {dataCurta(d.data)}
                 </p>
                 {d.motivo && <p className="truncate text-[13px] text-ink-3">{d.motivo}</p>}
               </div>
-              <button type="button" onClick={() => reabrir(d.data)} disabled={ocupado} className="shrink-0 text-[14px] font-bold text-estudio">
+              <button type="button" onClick={() => reabrir(d.data)} disabled={ocupado} className="shrink-0 text-[15px] font-bold text-estudio">
                 Reabrir
               </button>
             </li>

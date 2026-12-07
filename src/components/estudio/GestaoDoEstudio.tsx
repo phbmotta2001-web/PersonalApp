@@ -118,19 +118,19 @@ function NumerosDoProfessor({ estudio, personalId, resumo }: { estudio: EstudioC
   // Alunos diferentes nas turmas do professor (decisão 112): quem faz duas turmas com ele conta uma vez.
   const alunos = new Set(turmas.flatMap((t) => t.alunos)).size;
   return (
-    <span className="grid basis-full grid-cols-2 gap-1.5 text-[12.5px] sm:grid-cols-4">
-      <span className="flex flex-col rounded-[10px] bg-surface-2 px-2 py-1.5">
+    <span className="grid basis-full grid-cols-2 gap-1.5 text-[13px] sm:grid-cols-4">
+      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Alunos</span>
         <b className="text-[15px]">{alunos}</b>
         <span className="text-ink-3">
           em {turmas.length} {turmas.length === 1 ? "turma" : "turmas"}
         </span>
       </span>
-      <span className="flex flex-col rounded-[10px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Faltas no mês</span>
         <b className={`text-[15px] ${faltas > 0 ? "text-bad" : ""}`}>{faltas}</b>
       </span>
-      <span className="flex flex-col rounded-[10px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Ocupação</span>
         {vagas ? (
           <>
@@ -143,7 +143,7 @@ function NumerosDoProfessor({ estudio, personalId, resumo }: { estudio: EstudioC
           <b className="text-[15px]">—</b>
         )}
       </span>
-      <span className="flex flex-col rounded-[10px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">A receber</span>
         <b className="text-[15px]">{resumo?.previsto != null ? centavosParaReais(resumo.previsto) : "—"}</b>
         <span className="text-ink-3">previsto no mês</span>
@@ -216,7 +216,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
 
   return (
     <section className="flex flex-col gap-3" aria-label="Professores">
-      <h2 className="text-[18px] font-bold">Professores ({estudio.equipe.length})</h2>
+      <h2 className="text-[17px] font-bold">Professores ({estudio.equipe.length})</h2>
       <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
         {estudio.equipe.map((m) => (
           <li key={m.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
@@ -225,7 +225,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
               <span className="font-semibold">{m.nome}</span>
               <ValorDoProfessor estudio={estudio} membro={m} />
             </span>
-            <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12.5px] font-bold text-ink-2">
+            <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-2">
               {m.papel === "coordenacao" ? "coordenação" : "professor"}
             </span>
             {m.papel === "professor" && (
@@ -239,7 +239,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
                     atualizar();
                   })
                 }
-                className="text-[14px] font-semibold text-ink-3"
+                className="text-[15px] font-semibold text-ink-3"
               >
                 Remover
               </button>
@@ -250,7 +250,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
       </ul>
       <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
         <h3 className="font-bold">Convidar professor</h3>
-        <p className="text-[14px] text-ink-3">O professor entra com a conta de personal dele no P-Bell (ou cria uma). Cada link serve para uma pessoa e vale 14 dias.</p>
+        <p className="text-[15px] text-ink-3">O professor entra com a conta de personal dele no P-Bell (ou cria uma). Cada link serve para uma pessoa e vale 14 dias.</p>
         {link ? (
           <div className="grid gap-2 sm:grid-cols-2">
             <a href={linkWhatsapp("", mensagem(link))} target="_blank" rel="noopener noreferrer" className={ESTILO_BOTAO_PRINCIPAL}>
@@ -383,9 +383,9 @@ function Alunos({
               type="button"
               aria-pressed={filtro === s}
               onClick={() => setFiltro(filtro === s ? null : s)}
-              className={`flex flex-col rounded-[18px] border-[1.5px] bg-surface p-3 text-left ${filtro === s ? borda : "border-line"}`}
+              className={`flex flex-col rounded-[20px] border-[1.5px] bg-surface p-3 text-left ${filtro === s ? borda : "border-line"}`}
             >
-              <span className={`text-[26px] leading-none font-extrabold ${cor}`}>{contar(s)}</span>
+              <span className={`text-[24px] leading-none font-extrabold ${cor}`}>{contar(s)}</span>
               <span className="mt-1 text-[13px] font-semibold text-ink-2">{rotulo}</span>
             </button>
           ))}
@@ -403,11 +403,11 @@ function Alunos({
       />
 
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[18px] font-bold">
+        <h2 className="flex-1 text-[17px] font-bold">
           {filtro ? `${SITUACAO_PAGAMENTO[filtro].rotulo} (${lista.length})` : `Alunos (${estudio.alunos.length})`}
         </h2>
         {filtro && (
-          <button type="button" onClick={() => setFiltro(null)} className="text-[14px] font-bold text-brand">
+          <button type="button" onClick={() => setFiltro(null)} className="text-[15px] font-bold text-brand">
             Ver todos
           </button>
         )}
@@ -423,7 +423,7 @@ function Alunos({
             const cobrar = p && (p.situacao === "devendo" || p.situacao === "vencendo") && p.cobrancaId;
             const fimPlano = estudio.config.tipo === "estudio" ? fimDoPlano(a.planoMeses, a.planoInicio, hoje) : null;
             return (
-              <li key={a.id} className={`flex flex-col gap-2 rounded-[18px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
+              <li key={a.id} className={`flex flex-col gap-2 rounded-[20px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
                 <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setAberto(aberto === a.id ? null : a.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <span className="min-w-0 flex-1">
@@ -466,11 +466,11 @@ function Alunos({
                           href={linkWhatsapp(a.whatsapp, mensagemDeCobrancaDoEstudio(estudio, a, p, hoje))}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-[10px] bg-brand px-3 py-1.5 text-[14px] font-bold text-brand-ink"
+                          className="rounded-[12px] bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
                         >
                           Cobrar no WhatsApp
                         </a>
-                        <button type="button" disabled={ocupado} onClick={() => recebido(p.cobrancaId!)} className="text-[14px] font-bold text-brand">
+                        <button type="button" disabled={ocupado} onClick={() => recebido(p.cobrancaId!)} className="text-[15px] font-bold text-brand">
                           Recebido
                         </button>
                       </span>
@@ -478,7 +478,7 @@ function Alunos({
                   </div>
                 )}
                 {aberto === a.id && (
-                  <div className="flex flex-col gap-2.5 rounded-[14px] bg-surface-2 p-3">
+                  <div className="flex flex-col gap-2.5 rounded-[12px] bg-surface-2 p-3">
                     <FichaDoAlunoEstudio alunoId={a.id} />
                     {!a.comApp && <ConviteDoAlunoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} />}
                     {estudio.config.tipo === "estudio" && <MensalidadeDoAluno estudio={estudio} aluno={a} />}
@@ -496,7 +496,7 @@ function Alunos({
       <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
         <h2 className="font-bold">Cadastrar alunos</h2>
         <LinkDeAlunos estudioId={estudio.id} estudio={estudio.nome} />
-        <p className="mt-2 text-[14px] text-ink-3">
+        <p className="mt-2 text-[15px] text-ink-3">
           Ou cole da planilha: um aluno por linha, com o nome e, se quiser, o WhatsApp separado por vírgula. Ex.: <b>Ana Souza, (21) 98888-1111</b>
         </p>
         <textarea
@@ -506,7 +506,7 @@ function Alunos({
             setTexto(e.target.value);
           }}
           rows={6}
-          className="rounded-[14px] border border-line bg-surface p-3 text-[15px] outline-none focus:border-brand"
+          className="rounded-[12px] border border-line bg-surface p-3 text-[15px] outline-none focus:border-brand"
           placeholder={"Ana Souza, (21) 98888-1111\nBruno Lima"}
         />
         <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
@@ -585,11 +585,11 @@ function TurmasDoAluno({
     .filter((t): t is TurmaDoEstudio => !!t)
     .sort((a, b) => a.diaSemana - b.diaSemana || a.inicioMin - b.inicioMin);
 
-  if (turmas.length === 0) return <p className="text-[14px] text-ink-3">Crie as aulas na Agenda primeiro.</p>;
+  if (turmas.length === 0) return <p className="text-[15px] text-ink-3">Crie as aulas na Agenda primeiro.</p>;
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14px] font-bold text-ink-2">Colocar em turmas · escolha os dias</p>
+      <p className="text-[15px] font-bold text-ink-2">Colocar em turmas · escolha os dias</p>
       <div className="flex flex-wrap gap-1.5">
         {diasComTurma.map((d) => {
           const marcado = dias.includes(d.valor);
@@ -599,7 +599,7 @@ function TurmasDoAluno({
               type="button"
               aria-pressed={marcado}
               onClick={() => setDias(marcado ? dias.filter((x) => x !== d.valor) : [...dias, d.valor])}
-              className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[14.5px] font-semibold ${
+              className={`min-h-[40px] min-w-[48px] rounded-full border px-3 text-[15px] font-semibold ${
                 marcado ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink-2"
               }`}
             >
@@ -611,7 +611,7 @@ function TurmasDoAluno({
       {dias.length > 0 && (
         <>
           {horarios.length > 0 && (
-            <div className="flex flex-col gap-1 text-[14px] font-bold text-ink-2 sm:max-w-[220px]">
+            <div className="flex flex-col gap-1 text-[15px] font-bold text-ink-2 sm:max-w-[220px]">
               Horário
               <CampoDeHora
                 rotulo="Horário"
@@ -629,7 +629,7 @@ function TurmasDoAluno({
               <li key={l.dia} className="flex items-center gap-2">
                 <span className="w-10 shrink-0 font-bold">{DIAS.find((d) => d.valor === l.dia)?.curto}</span>
                 {l.opcoes.length === 0 ? (
-                  <span className="flex-1 text-[14px] text-ink-3">Já está em todas deste dia.</span>
+                  <span className="flex-1 text-[15px] text-ink-3">Já está em todas deste dia.</span>
                 ) : (
                   <div className="min-w-0 flex-1">
                     <CampoDeOpcao
@@ -649,12 +649,12 @@ function TurmasDoAluno({
               </li>
             ))}
           </ul>
-          {linhas.some((l) => l.cheia) && <p className="text-[13.5px] text-bad">Turma cheia (em vermelho): escolha outro horário nesse dia ou ela fica de fora.</p>}
+          {linhas.some((l) => l.cheia) && <p className="text-[13px] text-bad">Turma cheia (em vermelho): escolha outro horário nesse dia ou ela fica de fora.</p>}
           <button
             type="button"
             disabled={ocupado || confirmaveis.length === 0}
             onClick={() => salvar([...escolhidas, ...confirmaveis])}
-            className="min-h-[52px] rounded-[13px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50 sm:self-start"
+            className="min-h-12 rounded-[12px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50 sm:self-start"
           >
             {ocupado ? "Salvando…" : confirmaveis.length === 0 ? "Sem vaga" : `Confirmar em ${confirmaveis.length} ${confirmaveis.length === 1 ? "dia" : "dias"}`}
           </button>
@@ -663,10 +663,10 @@ function TurmasDoAluno({
       {minhas.length > 0 && (
         <ul className="flex flex-col divide-y divide-line rounded-[12px] bg-surface px-3">
           {minhas.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 py-2 text-[14.5px]">
+            <li key={t.id} className="flex items-center gap-2 py-2 text-[15px]">
               <span className="flex-1">
                 <b>{DIAS.find((d) => d.valor === t.diaSemana)?.curto} {minParaHora(t.inicioMin)}</b> · {t.modalidade}{" "}
-                <span className="text-[12.5px] text-ink-3">
+                <span className="text-[13px] text-ink-3">
                   ({t.alunos.length}/{t.vagas})
                 </span>
               </span>
@@ -694,16 +694,16 @@ function RemoverAluno({ alunoId, nome, comApp, atualizar }: { alunoId: string; n
       <button
         type="button"
         onClick={() => setConfirmar(true)}
-        className="mt-1 min-h-12 rounded-[13px] bg-bad px-4 text-[15px] font-bold text-white sm:self-start"
+        className="mt-1 min-h-12 rounded-[12px] bg-bad px-4 text-[15px] font-bold text-white sm:self-start"
       >
         Remover aluno
       </button>
     );
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[14px] border border-bad/40 bg-surface p-3">
+    <div className="flex flex-col gap-2.5 rounded-[12px] border border-bad/40 bg-surface p-3">
       <p className="text-[15px] font-bold">Remover {primeiro} do estúdio?</p>
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         {comApp
           ? `${primeiro} usa o app: sai das turmas, da fila e das reposições marcadas e deixa de ver o estúdio no app. O histórico de aulas e pagamentos continua guardado.`
           : `${primeiro} não usa o app: o cadastro é apagado, com a frequência e as mensalidades. Não dá para desfazer.`}

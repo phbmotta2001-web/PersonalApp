@@ -32,10 +32,10 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
     return (
       <div className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
         <p className="font-bold">Confira seu e-mail</p>
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Enviamos um link de confirmação para <b>{enviadoPara}</b>. Abra o link <b>neste mesmo navegador</b> e toque em Entrar na equipe.
         </p>
-        <p className="text-[13.5px] text-ink-3">Não chegou? Procure no spam (no Hotmail e no Outlook, na pasta Lixo Eletrônico). A mensagem pode levar alguns minutos.</p>
+        <p className="text-[13px] text-ink-3">Não chegou? Procure no spam (no Hotmail e no Outlook, na pasta Lixo Eletrônico). A mensagem pode levar alguns minutos.</p>
         <ReenviarEmail email={enviadoPara} voltar={`/estudio/convite/${codigo}`} />
       </div>
     );
@@ -89,7 +89,7 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
           onChange={(e) => mudar({ aceitouTermo: e.target.checked })}
           className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
         />
-        <span className="text-[14px] text-ink-2">
+        <span className="text-[15px] text-ink-2">
           <b className="block text-ink">Termo de confidencialidade</b>
           {TEXTO_TERMO_CONFIDENCIALIDADE}
         </span>

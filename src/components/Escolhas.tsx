@@ -8,7 +8,7 @@ import { DIAS, agoraEmBrasilia, dataCurta, diaDaSemana, minParaHora, somarDias }
 // Data: atalhos (Hoje, Amanhã…) e um calendário do próprio app.
 
 const CAMPO =
-  "flex min-h-[48px] items-center justify-between gap-2 rounded-[14px] border border-line bg-surface px-3.5 text-left text-[16px] tabular-nums text-ink";
+  "flex min-h-12 items-center justify-between gap-2 rounded-[12px] border border-line bg-surface px-3.5 text-left text-[17px] tabular-nums text-ink";
 const CHIP = "min-h-10 rounded-full border px-3.5 text-[15px] font-semibold tabular-nums";
 const chipTom = (ativo: boolean) => (ativo ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink-2");
 
@@ -26,10 +26,10 @@ export function Folha({ titulo, fechar, children }: { titulo: string; fechar: ()
         aria-modal="true"
         aria-label={titulo}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85dvh] w-full max-w-md flex-col gap-3 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[24px]"
+        className="flex max-h-[85dvh] w-full max-w-md flex-col gap-3 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px]"
       >
         <div className="flex items-center gap-2">
-          <h2 className="flex-1 text-[18px] font-extrabold">{titulo}</h2>
+          <h2 className="flex-1 text-[17px] font-extrabold">{titulo}</h2>
           <button type="button" onClick={fechar} className="text-[15px] font-semibold text-ink-3">
             Fechar
           </button>
@@ -121,7 +121,7 @@ export function CampoDeOpcao<T extends string | number>({
                     setAberto(false);
                   }}
                 >
-                  <span className="block text-[16px] font-bold tabular-nums">{o.texto}</span>
+                  <span className="block text-[17px] font-bold tabular-nums">{o.texto}</span>
                   {o.detalhe && <span className="block truncate text-[13px] font-semibold opacity-80">{o.detalhe}</span>}
                 </BotaoDaFolha>
               ))}
@@ -256,7 +256,7 @@ export function CampoDeData({
   const outra = !!valor && !deAtalho;
   const nomeDaData = (d: string) => `${DIAS[diaDaSemana(d)].curto} ${dataCurta(d)}`;
 
-  if (desligado) return <p className="flex min-h-[48px] items-center text-[16px] text-ink-2">{valida(valor) ? `${nomeDaData(valor)}/${valor.slice(0, 4)}` : "—"}</p>;
+  if (desligado) return <p className="flex min-h-12 items-center text-[17px] text-ink-2">{valida(valor) ? `${nomeDaData(valor)}/${valor.slice(0, 4)}` : "—"}</p>;
   return (
     <>
       <div role="group" aria-label={rotulo} className="flex flex-wrap gap-1.5">
@@ -302,7 +302,7 @@ function Calendario({ valor, hoje, min, max, mudar }: { valor: string; hoje: str
         <button type="button" disabled={!podeVoltar} onClick={() => setMes(mesAnterior(mes))} className="grid size-10 place-items-center rounded-full border border-line font-bold disabled:opacity-30" aria-label="Mês anterior">
           ‹
         </button>
-        <span className="flex-1 text-center text-[16px] font-bold">
+        <span className="flex-1 text-center text-[17px] font-bold">
           {MESES[Number(mes.slice(5, 7)) - 1]} de {mes.slice(0, 4)}
         </span>
         <button type="button" disabled={!podeAvancar} onClick={() => setMes(proximoMes(mes))} className="grid size-10 place-items-center rounded-full border border-line font-bold disabled:opacity-30" aria-label="Próximo mês">
@@ -311,7 +311,7 @@ function Calendario({ valor, hoje, min, max, mudar }: { valor: string; hoje: str
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {DIAS.map((d) => (
-          <span key={d.valor} className="text-[12.5px] font-bold text-ink-3">
+          <span key={d.valor} className="text-[13px] font-bold text-ink-3">
             {d.curto.slice(0, 1)}
           </span>
         ))}
@@ -329,7 +329,7 @@ function Calendario({ valor, hoje, min, max, mudar }: { valor: string; hoje: str
               aria-pressed={marcado}
               aria-label={`${DIAS[diaDaSemana(d)].nome}, ${dataCurta(d)}`}
               onClick={() => mudar(d)}
-              className={`grid aspect-square place-items-center rounded-full text-[15.5px] font-semibold tabular-nums disabled:opacity-25 ${
+              className={`grid aspect-square place-items-center rounded-full text-[15px] font-semibold tabular-nums disabled:opacity-25 ${
                 marcado ? "bg-brand text-brand-ink" : d === hoje ? "border border-brand text-brand" : "text-ink"
               }`}
             >

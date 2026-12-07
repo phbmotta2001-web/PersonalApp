@@ -99,14 +99,14 @@ export function FormHorarios({
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-5 px-[18px] pt-2 pb-6">
         {nuncaConfigurou && (
-          <p className="rounded-[14px] bg-brand-soft px-3.5 py-3 text-[14px] text-brand">
+          <p className="rounded-[12px] bg-brand-soft px-3.5 py-3 text-[15px] text-brand">
             Todos os dias começam ligados, das 06:00 às 21:00. Desligue os dias em que você não trabalha,
             ajuste os horários e salve.
           </p>
         )}
 
         <fieldset className="flex flex-col gap-[7px]">
-          <legend className="mb-[7px] text-[14px] font-bold text-ink-2">Duração padrão da aula</legend>
+          <legend className="mb-[7px] text-[15px] font-bold text-ink-2">Duração padrão da aula</legend>
           <div className="flex flex-wrap gap-2">
             {DURACOES.map((d) => (
               <Chip
@@ -165,7 +165,7 @@ export function FormHorarios({
                         </button>
                       </div>
                     ))}
-                    <div className="flex flex-wrap gap-3 text-[14px] font-semibold text-brand">
+                    <div className="flex flex-wrap gap-3 text-[15px] font-semibold text-brand">
                       {lista.length < MAX_FAIXAS_POR_DIA && (
                         <button type="button" onClick={() => adicionarFaixa(d.valor)} className="inline-flex items-center gap-1">
                           <Icone nome="mais" className="size-4" /> Adicionar faixa
@@ -201,7 +201,7 @@ export function FormHorarios({
                           type="button"
                           disabled={destinos.length === 0}
                           onClick={aplicarCopia}
-                          className="self-start rounded-[11px] bg-brand px-3 py-2 text-[14px] font-bold text-brand-ink disabled:opacity-50"
+                          className="self-start rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-50"
                         >
                           Copiar
                         </button>
@@ -210,7 +210,7 @@ export function FormHorarios({
                     )}
                   </div>
                 ) : (
-                  <p className="mt-1 text-[14px] text-ink-3">Não trabalho neste dia</p>
+                  <p className="mt-1 text-[15px] text-ink-3">Não trabalho neste dia</p>
                 )}
               </li>
             );

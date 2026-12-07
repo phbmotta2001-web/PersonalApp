@@ -63,7 +63,7 @@ export function ResponderQuestionario({
           return (
             <li
               key={q.id}
-              className={`flex flex-col gap-2.5 rounded-[18px] border bg-surface p-3.5 ${semResposta ? "border-bad" : "border-line"}`}
+              className={`flex flex-col gap-2.5 rounded-[20px] border bg-surface p-3.5 ${semResposta ? "border-bad" : "border-line"}`}
             >
               <p className="text-[15px] font-bold">
                 {i + 1}. {q.texto}

@@ -65,7 +65,7 @@ export function BotaoInteresse({ personal }: { personal: Personal }) {
         type="button"
         onClick={clicar}
         disabled={verificando}
-        className="min-h-[50px] rounded-[15px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110 disabled:opacity-60"
+        className="min-h-12 rounded-[12px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110 disabled:opacity-60"
       >
         {verificando ? "Um instante…" : "Tenho interesse"}
       </button>

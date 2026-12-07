@@ -29,11 +29,11 @@ export function TreinoDaFicha({
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label={titulo ?? "Treinos"}>
       <div className="flex items-center gap-2">
         <Icone nome="estrela" className="size-[18px] text-brand" />
-        <h3 className="flex-1 text-[16px] font-bold">{titulo ?? (quem === "aluno" ? "Seus treinos" : "Treinos")}</h3>
+        <h3 className="flex-1 text-[17px] font-bold">{titulo ?? (quem === "aluno" ? "Seus treinos" : "Treinos")}</h3>
         {quem === "personal" && <span className="text-[13px] text-ink-3">o aluno vê no app</span>}
       </div>
       {lista.length === 0 ? (
-        <p className="text-[14px] text-ink-3">Nenhum treino ainda. Crie o primeiro e escolha os dias da semana em que ele vale.</p>
+        <p className="text-[15px] text-ink-3">Nenhum treino ainda. Crie o primeiro e escolha os dias da semana em que ele vale.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {lista.map((t) => {
@@ -42,10 +42,10 @@ export function TreinoDaFicha({
               <li key={t.n}>
                 <Link href={`${base}/${t.n}`} className="flex items-center gap-3 py-2.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] font-bold">{t.nome}</span>
+                    <span className="block truncate text-[15px] font-bold">{t.nome}</span>
                     <span className="block text-[13px] font-semibold text-ink-3">{diasDoTreinoEmTexto(t.dias)}</span>
                     {(t.foco || n > 0) && (
-                      <span className="block truncate text-[13.5px] text-ink-2">
+                      <span className="block truncate text-[13px] text-ink-2">
                         {[t.foco, n > 0 && `${n} ${n === 1 ? "exercício" : "exercícios"}`].filter(Boolean).join(" · ")}
                       </span>
                     )}

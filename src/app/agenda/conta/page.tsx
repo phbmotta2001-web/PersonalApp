@@ -52,7 +52,7 @@ async function Conteudo() {
 
       <section className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
         <Avatar nome={personal.nomeCompleto} cor="av1" />
-        <div className="min-w-0 text-[14px] text-ink-2">
+        <div className="min-w-0 text-[15px] text-ink-2">
           <p className="truncate text-[17px] font-bold text-ink">{personal.nomeCompleto}</p>
           <p className="truncate">{personal.email}</p>
           <p>
@@ -135,7 +135,7 @@ async function Conteudo() {
           Sair da conta
         </button>
       </form>
-      <Link href="/conta/excluir" className="self-center text-[14px] font-semibold text-bad">
+      <Link href="/conta/excluir" className="self-center text-[15px] font-semibold text-bad">
         Excluir minha conta
       </Link>
     </div>

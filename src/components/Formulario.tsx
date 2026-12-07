@@ -2,13 +2,13 @@ import { AvisoFlutuante } from "./AvisoFlutuante";
 // Peças comuns dos formulários (cadastro, entrar, perfil, pedido).
 
 export const ESTILO_CAIXA =
-  "min-h-[52px] w-full rounded-[13px] border border-line bg-surface px-3.5 text-[16px] placeholder:text-ink-3 disabled:bg-surface-2 disabled:text-ink-3";
+  "min-h-12 w-full rounded-[12px] border border-line bg-surface px-3.5 text-[17px] placeholder:text-ink-3 disabled:bg-surface-2 disabled:text-ink-3";
 
 export const ESTILO_BOTAO_PRINCIPAL =
-  "botao-macio flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[15px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110 disabled:opacity-60 disabled:hover:brightness-100";
+  "botao-macio flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110 disabled:opacity-60 disabled:hover:brightness-100";
 
 export const ESTILO_BOTAO_SECUNDARIO =
-  "botao-macio-claro flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[15px] border border-line bg-surface px-[18px] font-bold hover:border-brand";
+  "botao-macio-claro flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-line bg-surface px-[18px] font-bold hover:border-brand";
 
 export function Campo({
   id,
@@ -25,7 +25,7 @@ export function Campo({
 }) {
   return (
     <div className="flex flex-col gap-[7px]">
-      <label htmlFor={id} className="text-[14px] font-bold text-ink-2">
+      <label htmlFor={id} className="text-[15px] font-bold text-ink-2">
         {rotulo} {opcional && <span className="font-normal text-ink-3">(opcional)</span>}
       </label>
       {children}
@@ -42,7 +42,7 @@ export function Aviso({ tipo = "erro", fixo = false, children }: { tipo?: "erro"
   return (
     <p
       role={tipo === "erro" ? "alert" : "status"}
-      className={`rounded-[13px] px-3.5 py-2.5 text-[14px] ${
+      className={`rounded-[12px] px-3.5 py-2.5 text-[15px] ${
         tipo === "erro" ? "bg-bad/10 text-bad" : "bg-ok-soft text-ok"
       }`}
     >
@@ -59,7 +59,7 @@ export function Cabecalho({ titulo, children }: { titulo: string; children?: Rea
   return (
     <header className="flex items-center gap-2.5 pt-3.5 pr-3.5 pb-2 pl-2">
       {children}
-      <h1 className="text-[21px] font-semibold">{titulo}</h1>
+      <h1 className="text-[20px] font-semibold">{titulo}</h1>
     </header>
   );
 }

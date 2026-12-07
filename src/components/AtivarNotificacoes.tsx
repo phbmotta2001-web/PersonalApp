@@ -101,7 +101,7 @@ export function AtivarNotificacoes({ texto }: { texto: string }) {
         <p className="text-[15px] font-bold text-brand">
           {modo === "pedir" ? "Ligue as notificações" : "As notificações estão bloqueadas"}
         </p>
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           {modo === "pedir"
             ? texto
             : "Para receber os avisos, libere as notificações do P-Bell nos ajustes do celular."}
@@ -113,12 +113,12 @@ export function AtivarNotificacoes({ texto }: { texto: string }) {
               type="button"
               onClick={ligar}
               disabled={ocupado}
-              className="rounded-[11px] bg-brand px-3 py-2 text-[14px] font-bold text-brand-ink disabled:opacity-60"
+              className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-60"
             >
               {ocupado ? "Ligando…" : "Ligar notificações"}
             </button>
           )}
-          <button type="button" onClick={dispensar} className="rounded-[11px] px-3 py-2 text-[14px] font-semibold text-ink-2">
+          <button type="button" onClick={dispensar} className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-ink-2">
             {modo === "pedir" ? "Agora não" : "Entendi"}
           </button>
         </div>

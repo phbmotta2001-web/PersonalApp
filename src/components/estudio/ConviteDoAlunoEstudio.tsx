@@ -27,7 +27,7 @@ export function ConviteDoAlunoEstudio({ alunoId, nome, whatsapp, estudio }: { al
               setLink(r.link);
             })
           }
-          className="self-start text-[14px] font-bold text-brand"
+          className="self-start text-[15px] font-bold text-brand"
         >
           {ocupado ? "Gerando…" : "Gerar link do app para o aluno"}
         </button>
@@ -36,7 +36,7 @@ export function ConviteDoAlunoEstudio({ alunoId, nome, whatsapp, estudio }: { al
     );
 
   return (
-    <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3 text-[14px]">
+    <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3 text-[15px]">
       <p className="text-ink-3">Link do app (vale 14 dias, só para {nome.split(" ")[0]}):</p>
       <p className="truncate font-mono text-[13px]">{link}</p>
       <div className="flex flex-wrap gap-3 font-bold">

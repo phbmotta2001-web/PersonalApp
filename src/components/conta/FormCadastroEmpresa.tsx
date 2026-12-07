@@ -64,11 +64,11 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
   if (enviadoPara) {
     return (
       <div className="flex flex-col gap-4 px-[18px] pt-4 pb-6">
-        <h2 className="text-[22px] font-extrabold">Confira seu e-mail</h2>
+        <h2 className="text-[24px] font-extrabold">Confira seu e-mail</h2>
         <p className="text-ink-2">
           Enviamos um link de confirmação para <b>{enviadoPara}</b>. Clique nele para ativar a conta.
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-[14px] text-ink-3">
+        <ul className="list-disc space-y-1 pl-5 text-[15px] text-ink-3">
           <li>
             Abra o link <b>neste mesmo navegador</b>.
           </li>
@@ -85,7 +85,7 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-      <p className="text-[14px] text-ink-3">
+      <p className="text-[15px] text-ink-3">
         Para quem coordena: turmas, professores, chamada, mensalidades e o pagamento da equipe. É personal? Use a{" "}
         <Link href="/cadastro" className="font-semibold text-brand">
           conta de personal
@@ -94,7 +94,7 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
       </p>
 
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-[14px] font-bold text-ink-2">É um</legend>
+        <legend className="mb-1.5 text-[15px] font-bold text-ink-2">É um</legend>
         <div className="flex flex-wrap gap-2">
           <Chip ativo={!academia} onClick={() => mudar({ tipo: "estudio" })}>
             Estúdio
@@ -117,7 +117,7 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
       </Campo>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-bold text-ink-2">Dias e horários de funcionamento</span>
+        <span className="text-[15px] font-bold text-ink-2">Dias e horários de funcionamento</span>
         <HorarioDeFuncionamento valor={dados.funcionamento} mudar={(f) => mudar({ funcionamento: f })} />
         <span className="text-[13px] text-ink-3">A agenda de turmas e turnos fica dentro deste horário. Dá para mudar depois.</span>
       </div>
@@ -177,7 +177,7 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
           onChange={(e) => mudar({ aceitouTermo: e.target.checked })}
           className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
         />
-        <span className="text-[14px] text-ink-2">
+        <span className="text-[15px] text-ink-2">
           <b className="block text-ink">Termo de confidencialidade</b>
           {TEXTO_TERMO_CONFIDENCIALIDADE}
         </span>
@@ -190,7 +190,7 @@ export function FormCadastroEmpresa({ termos = false }: { termos?: boolean }) {
         {enviando ? "Criando conta…" : "Criar conta empresarial"}
       </button>
 
-      <p className="text-center text-[14px] text-ink-3">
+      <p className="text-center text-[15px] text-ink-3">
         Já tem conta?{" "}
         <Link href="/entrar" className="font-semibold text-brand">
           Entrar

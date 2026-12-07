@@ -18,9 +18,9 @@ export function corPorId(id: string): CorAvatar {
 }
 
 const TAMANHOS = {
-  pequeno: "size-9 text-[14px]",
-  normal: "size-11 text-[16px]",
-  grande: "size-[76px] text-[26px] font-display",
+  pequeno: "size-9 text-[15px]",
+  normal: "size-11 text-[17px]",
+  grande: "size-[76px] text-[24px] font-display",
 };
 
 export function Avatar({

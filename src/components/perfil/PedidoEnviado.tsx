@@ -59,7 +59,7 @@ export function PedidoEnviado({
             <div className="mx-auto mt-[18px] mb-1 grid size-[72px] place-items-center rounded-full bg-brand-soft text-brand">
               <Icone nome="certo" className="size-9 [stroke-width:2.4]" />
             </div>
-            <h1 ref={titulo} tabIndex={-1} className="text-[26px] font-extrabold outline-none">
+            <h1 ref={titulo} tabIndex={-1} className="text-[24px] font-extrabold outline-none">
               Pedido enviado
             </h1>
             <p className="max-w-[30ch] text-ink-3">
@@ -82,17 +82,17 @@ export function PedidoEnviado({
                   {p.feito && <Icone nome="certo" className="size-3.5 [stroke-width:3]" />}
                 </span>
                 <div>
-                  <p className="text-[15.5px] font-bold">
+                  <p className="text-[15px] font-bold">
                     {p.titulo}
                     <span className="sr-only">{p.feito ? " (feito)" : " (próximo passo)"}</span>
                   </p>
-                  <p className="text-[14px] text-ink-3 tabular-nums">{p.detalhe}</p>
+                  <p className="text-[15px] text-ink-3 tabular-nums">{p.detalhe}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <div className="flex items-start gap-2.5 rounded-[14px] bg-surface-2 px-3.5 py-3 text-[14px] text-ink-2">
+          <div className="flex items-start gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
             <span className="mt-px text-brand">
               <Icone nome="cadeado" />
             </span>
@@ -110,13 +110,13 @@ export function PedidoEnviado({
           <div className="flex flex-col gap-2.5">
             <Link
               href="/"
-              className="flex min-h-[50px] items-center justify-center rounded-[15px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
+              className="flex min-h-12 items-center justify-center rounded-[12px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
             >
               Voltar ao início
             </Link>
             <Link
               href="/buscar"
-              className="flex min-h-[50px] items-center justify-center rounded-[15px] border border-line bg-surface px-[18px] font-bold"
+              className="flex min-h-12 items-center justify-center rounded-[12px] border border-line bg-surface px-[18px] font-bold"
             >
               Ver outros personais
             </Link>

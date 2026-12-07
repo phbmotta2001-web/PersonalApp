@@ -39,7 +39,7 @@ export function FormEntrar() {
       {linkVencido && (
         // O link pode já ter sido usado (o Hotmail e o Outlook abrem os links sozinhos para conferir) e o
         // e-mail já estar confirmado: o aviso não fala em erro, só pede para entrar.
-        <p role="status" className="rounded-[13px] bg-info-soft px-3.5 py-2.5 text-[14px] text-info">
+        <p role="status" className="rounded-[12px] bg-info-soft px-3.5 py-2.5 text-[15px] text-info">
           Entre com seu e-mail e senha. Se o e-mail ainda não estiver confirmado, avisamos aqui e você pode pedir um novo link.
         </p>
       )}
@@ -74,7 +74,7 @@ export function FormEntrar() {
         />
       </Campo>
 
-      <Link href="/esqueci-senha" className="-mt-2 self-start text-[14px] font-semibold text-brand">
+      <Link href="/esqueci-senha" className="-mt-2 self-start text-[15px] font-semibold text-brand">
         Esqueci minha senha
       </Link>
 
@@ -86,7 +86,7 @@ export function FormEntrar() {
         {entrando ? "Entrando…" : "Entrar"}
       </button>
 
-      <p className="text-center text-[14px] text-ink-3">
+      <p className="text-center text-[15px] text-ink-3">
         É personal e ainda não tem conta?{" "}
         <Link href="/cadastro" className="font-semibold text-brand">
           Criar conta de personal

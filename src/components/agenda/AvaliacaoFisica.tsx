@@ -10,7 +10,7 @@ import { dataCurta } from "@/lib/expediente";
 import { Chip } from "../Chip";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 
-const ROTULO = "flex flex-col gap-1 text-[14px] font-bold text-ink-2";
+const ROTULO = "flex flex-col gap-1 text-[15px] font-bold text-ink-2";
 
 type Indicador = "peso" | "gordura" | Medida;
 const NOME: Record<Indicador, string> = {
@@ -58,18 +58,18 @@ export function AvaliacaoFisica({
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Avaliação física">
       <div className="flex items-center gap-2">
-        <h3 className="flex-1 text-[16px] font-bold">{doAluno ? "Sua evolução" : "Avaliação física"}</h3>
+        <h3 className="flex-1 text-[17px] font-bold">{doAluno ? "Sua evolução" : "Avaliação física"}</h3>
         {!editando && (
-          <button type="button" onClick={() => setEditando("nova")} className="text-[14.5px] font-bold text-brand">
+          <button type="button" onClick={() => setEditando("nova")} className="text-[15px] font-bold text-brand">
             + Nova avaliação
           </button>
         )}
       </div>
 
       {doAluno && pedido?.pedidaEm && !editando && (
-        <div className="flex flex-col gap-2 rounded-[16px] border-2 border-brand bg-surface-2 p-3">
+        <div className="flex flex-col gap-2 rounded-[12px] border-2 border-brand bg-surface-2 p-3">
           <p className="font-bold">Seu personal pediu uma avaliação</p>
-          <p className="-mt-1 text-[14px] text-ink-2">Registre seu peso e, se puder, o % de gordura e as medidas.</p>
+          <p className="-mt-1 text-[15px] text-ink-2">Registre seu peso e, se puder, o % de gordura e as medidas.</p>
           <button type="button" onClick={() => setEditando("nova")} className={ESTILO_BOTAO_PRINCIPAL + " sm:self-start"}>
             Registrar agora
           </button>
@@ -89,7 +89,7 @@ export function AvaliacaoFisica({
       )}
 
       {lista.length === 0 && !editando && (
-        <p className="text-[14px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           {doAluno
             ? "Registre seu peso, % de gordura e medidas quando quiser e acompanhe a evolução."
             : "Registre peso, % de gordura e medidas. O aluno acompanha a evolução no app."}
@@ -118,7 +118,7 @@ export function AvaliacaoFisica({
               .reverse()
               .slice(0, todas ? undefined : 3)
               .map((a) => (
-                <li key={a.id} className="flex items-start gap-2 py-2 text-[14px]">
+                <li key={a.id} className="flex items-start gap-2 py-2 text-[15px]">
                   <span className="w-[72px] shrink-0 font-bold">{dataBr(a.data)}</span>
                   <span className="min-w-0 flex-1 text-ink-2">
                     {[
@@ -141,7 +141,7 @@ export function AvaliacaoFisica({
               ))}
           </ul>
           {lista.length > 3 && (
-            <button type="button" onClick={() => setTodas(!todas)} className="self-start text-[14px] font-bold text-brand">
+            <button type="button" onClick={() => setTodas(!todas)} className="self-start text-[15px] font-bold text-brand">
               {todas ? "Mostrar só as últimas" : `Ver todas (${lista.length})`}
             </button>
           )}
@@ -173,7 +173,7 @@ function PedidoAoAluno({ vinculoId, pedido, nome }: { vinculoId: string; pedido:
       router.refresh();
     });
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] bg-surface-2 p-3 text-[14px]">
+    <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 text-ink-2">
           {pedido.pedidaEm ? `Pedido em ${diaMes(pedido.pedidaEm)}: aguardando ${nome} registrar.` : `${nome} também pode registrar pelo app.`}
@@ -209,13 +209,13 @@ function Resumo({ lista, indicadores }: { lista: Avaliacao[]; indicadores: Indic
         const v = valorDe(ultimo, i)!;
         const dif = anterior ? Math.round((v - valorDe(anterior, i)!) * 10) / 10 : null;
         return (
-          <div key={i} className="flex flex-col rounded-[14px] bg-surface-2 px-3 py-2">
-            <span className="text-[12.5px] font-bold text-ink-3">{NOME[i]}</span>
-            <span className="text-[18px] font-extrabold tabular-nums">
+          <div key={i} className="flex flex-col rounded-[12px] bg-surface-2 px-3 py-2">
+            <span className="text-[13px] font-bold text-ink-3">{NOME[i]}</span>
+            <span className="text-[17px] font-extrabold tabular-nums">
               {numeroBr(v)}
               <span className="text-[13px] font-bold">{UNIDADE(i)}</span>
             </span>
-            <span className="text-[12.5px] text-ink-3 tabular-nums">
+            <span className="text-[13px] text-ink-3 tabular-nums">
               {dif == null
                 ? `em ${dataCurta(ultimo.data)}`
                 : dif === 0
@@ -312,7 +312,7 @@ function FormAvaliacao({
     });
 
   return (
-    <div className="flex flex-col gap-3 rounded-[16px] border-2 border-brand bg-surface-2 p-3">
+    <div className="flex flex-col gap-3 rounded-[12px] border-2 border-brand bg-surface-2 p-3">
       <p className="font-bold">{inicial ? `Avaliação de ${dataBr(inicial.data)}` : "Nova avaliação"}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className={ROTULO + " col-span-2 sm:col-span-1"}>
@@ -330,7 +330,7 @@ function FormAvaliacao({
       </div>
       {comMedidas ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-[14px] font-bold text-ink-2">Medidas (cm)</legend>
+          <legend className="mb-1 text-[15px] font-bold text-ink-2">Medidas (cm)</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {MEDIDAS.map((m) => (
               <label key={m.chave} className={ROTULO}>
@@ -349,7 +349,7 @@ function FormAvaliacao({
           </div>
         </fieldset>
       ) : (
-        <button type="button" onClick={() => setComMedidas(true)} className="self-start text-[14.5px] font-bold text-brand">
+        <button type="button" onClick={() => setComMedidas(true)} className="self-start text-[15px] font-bold text-brand">
           + Medidas (cintura, quadril, braço…)
         </button>
       )}

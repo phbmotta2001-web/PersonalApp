@@ -16,7 +16,7 @@ export function InterruptorTransito({ ligado, mudar, ocupado = false }: { ligado
   return (
     <button type="button" role="switch" aria-checked={ligado} disabled={ocupado} onClick={() => mudar(!ligado)} className="flex items-center gap-3 text-left">
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-bold text-ink-2">{TEXTO_TRANSITO.titulo}</span>
+        <span className="block text-[15px] font-bold text-ink-2">{TEXTO_TRANSITO.titulo}</span>
         <span className="block text-[13px] text-ink-3">{ligado ? TEXTO_TRANSITO.ligado : TEXTO_TRANSITO.desligado}</span>
       </span>
       <span aria-hidden="true" className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors ${ligado ? "bg-brand" : "bg-line"}`}>

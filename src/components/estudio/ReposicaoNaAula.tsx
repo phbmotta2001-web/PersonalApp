@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { alunosParaReposicao, marcarReposicaoPelaEquipe, type AlunoParaReposicao } from "@/data/estudio";
 import { Aviso } from "../Formulario";
 
-const CHIP = "min-h-9 rounded-full border px-3 text-[13.5px] font-semibold";
+const CHIP = "min-h-9 rounded-full border px-3 text-[13px] font-semibold";
 
 /**
  * Decisão 127: na aula do estúdio (tocada na agenda), a equipe marca a reposição de um aluno aqui.
@@ -33,13 +33,13 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
   if (!lista)
     return (
       <div className="flex flex-col gap-1">
-        {feito && <p className="text-[14.5px] font-semibold text-ok">{feito}</p>}
+        {feito && <p className="text-[15px] font-semibold text-ok">{feito}</p>}
         {livres > 0 && (
           <button
             type="button"
             disabled={ocupado}
             onClick={abrir}
-            className="flex min-h-12 items-center justify-center rounded-[14px] border-2 border-estudio bg-surface text-[15px] font-bold text-estudio"
+            className="flex min-h-12 items-center justify-center rounded-[12px] border-2 border-estudio bg-surface text-[15px] font-bold text-estudio"
           >
             {ocupado ? "Carregando…" : `Marcar reposição aqui (${livres} ${livres === 1 ? "vaga" : "vagas"}) ›`}
           </button>
@@ -51,10 +51,10 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
   const mostrar = soMeus && temMeus ? lista.filter((a) => a.meu) : lista;
 
   return (
-    <section className="flex flex-col gap-2 rounded-[16px] border-2 border-estudio bg-surface p-3" aria-label="Marcar reposição">
+    <section className="flex flex-col gap-2 rounded-[12px] border-2 border-estudio bg-surface p-3" aria-label="Marcar reposição">
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[15.5px] font-extrabold">Quem vai repor aqui?</h2>
-        <button type="button" onClick={() => setLista(null)} className="text-[14px] font-semibold text-ink-3">
+        <h2 className="flex-1 text-[15px] font-extrabold">Quem vai repor aqui?</h2>
+        <button type="button" onClick={() => setLista(null)} className="text-[15px] font-semibold text-ink-3">
           Fechar
         </button>
       </div>
@@ -77,7 +77,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
         </div>
       )}
       {mostrar.length === 0 ? (
-        <p className="text-[14.5px] text-ink-2">Nenhum aluno com reposição desta modalidade para usar.</p>
+        <p className="text-[15px] text-ink-2">Nenhum aluno com reposição desta modalidade para usar.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {mostrar.map((a) => (
@@ -101,7 +101,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
                     router.refresh();
                   })
                 }
-                className="shrink-0 rounded-[10px] bg-estudio px-3 py-1.5 text-[14px] font-bold text-white dark:bg-estudio-fundo"
+                className="shrink-0 rounded-[12px] bg-estudio px-3 py-1.5 text-[15px] font-bold text-white dark:bg-estudio-fundo"
               >
                 Marcar
               </button>

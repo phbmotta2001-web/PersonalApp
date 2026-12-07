@@ -108,11 +108,11 @@ export function Alunos({
       {novo && (
         <section className="larga-estreito flex flex-col gap-3 rounded-[20px] border-[1.5px] border-brand bg-surface p-4">
           <p className="font-bold">Convite criado para {novo.nome}</p>
-          <p className="text-[14px] text-ink-3">
+          <p className="text-[15px] text-ink-3">
             Envie o link para o aluno. Ele vale por 14 dias e serve só para essa pessoa.
           </p>
           <BotoesDoLink nome={novo.nome} whatsapp={novo.whatsapp} link={linkDoConvite(origem, novo.codigo)} />
-          <button type="button" onClick={() => setNovo(null)} className="self-start text-[14px] font-semibold text-ink-3">
+          <button type="button" onClick={() => setNovo(null)} className="self-start text-[15px] font-semibold text-ink-3">
             Fechar
           </button>
         </section>
@@ -164,7 +164,7 @@ export function Alunos({
           </Link>
           <p className="-mt-2 text-[13px] text-ink-3">Para quem não vai usar o app (ex.: aluno menor de idade): você cuida da agenda e das cobranças.</p>
           {alunos.length > 0 && (
-            <button type="button" onClick={() => setAbrindo(false)} className="text-[14px] font-semibold text-ink-3">
+            <button type="button" onClick={() => setAbrindo(false)} className="text-[15px] font-semibold text-ink-3">
               Cancelar
             </button>
           )}
@@ -188,7 +188,7 @@ export function Alunos({
               Cadastrar quem não usa o app
             </Link>
             <p className="-mt-1 text-[13px] text-ink-3">Você cuida da agenda e das cobranças dele (ex.: aluno menor de idade).</p>
-            <button type="button" onClick={() => setEscolhendo(false)} className="text-[14px] font-semibold text-ink-3">
+            <button type="button" onClick={() => setEscolhendo(false)} className="text-[15px] font-semibold text-ink-3">
               Cancelar
             </button>
           </section>
@@ -198,14 +198,14 @@ export function Alunos({
       <section className="flex flex-col gap-2.5" aria-label="Alunos ativos">
         {(ativos.length > 0 || estudios.length > 0) && (
           <>
-            <label className="flex min-h-11 items-center gap-2 rounded-[13px] border border-line bg-surface px-3.5 text-ink-3">
+            <label className="flex min-h-11 items-center gap-2 rounded-[12px] border border-line bg-surface px-3.5 text-ink-3">
               <Icone nome="busca" className="size-[18px]" />
               <span className="sr-only">Buscar aluno</span>
               <input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar aluno"
-                className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3"
+                className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
               />
             </label>
             <div className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] pb-1" role="group" aria-label="Filtrar alunos">
@@ -270,15 +270,15 @@ export function Alunos({
                   <Link
                     href={`/agenda/alunos/${a.vinculoId}`}
                     aria-current={aberto === a.vinculoId ? "page" : undefined}
-                    className={`-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-[14px] px-2 py-2.5 lg:hover:bg-surface-2 ${aberto === a.vinculoId ? "lg:bg-brand-soft lg:hover:bg-brand-soft" : ""}`}
+                    className={`-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-[12px] px-2 py-2.5 lg:hover:bg-surface-2 ${aberto === a.vinculoId ? "lg:bg-brand-soft lg:hover:bg-brand-soft" : ""}`}
                   >
                     <Avatar nome={a.nome} cor={corPorId(a.vinculoId)} tamanho="pequeno" />
                     <span className="min-w-0 flex-1">
-                      <span className={`block text-[16px] leading-snug font-bold break-words ${d?.atrasado ? "text-bad" : ""}`}>{a.nome}</span>
-                      <span className="block truncate text-[14px] text-ink-3 lg:whitespace-normal">{d?.subtitulo}</span>
+                      <span className={`block text-[17px] leading-snug font-bold break-words ${d?.atrasado ? "text-bad" : ""}`}>{a.nome}</span>
+                      <span className="block truncate text-[15px] text-ink-3 lg:whitespace-normal">{d?.subtitulo}</span>
                     </span>
                     {d && !convidar && (
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${COR_ETIQUETA[d.etiqueta.tom]}`}>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_ETIQUETA[d.etiqueta.tom]}`}>
                         {d.etiqueta.texto}
                       </span>
                     )}
@@ -356,7 +356,7 @@ export function Alunos({
                     type="button"
                     disabled={ocupado}
                     onClick={() => convidar({ nome: a.nome, whatsapp: a.whatsapp ?? "" })}
-                    className="shrink-0 text-[14px] font-semibold text-brand"
+                    className="shrink-0 text-[15px] font-semibold text-brand"
                   >
                     Novo convite
                   </button>
@@ -379,7 +379,7 @@ export function BotoesDoLink({ nome, whatsapp, link }: { nome: string; whatsapp:
         href={linkWhatsapp(whatsapp, mensagemDoConvite(nome, link))}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] bg-brand px-3 text-[14px] font-bold text-brand-ink"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
       >
         <Icone nome="conversa" className="size-4" /> Enviar pelo WhatsApp
       </a>
@@ -394,7 +394,7 @@ export function BotoesDoLink({ nome, whatsapp, link }: { nome: string; whatsapp:
             window.prompt("Copie o link:", link);
           }
         }}
-        className={ESTILO_BOTAO_SECUNDARIO + " min-h-11 text-[14px] lg:w-auto"}
+        className={ESTILO_BOTAO_SECUNDARIO + " min-h-11 text-[15px] lg:w-auto"}
       >
         {copiado ? "Link copiado!" : "Copiar link"}
       </button>
@@ -405,7 +405,7 @@ export function BotoesDoLink({ nome, whatsapp, link }: { nome: string; whatsapp:
 function CancelarConvite({ aoCancelar }: { aoCancelar: () => void }) {
   const [confirmando, setConfirmando] = useState(false);
   return confirmando ? (
-    <span className="flex gap-4 text-[14px] font-bold">
+    <span className="flex gap-4 text-[15px] font-bold">
       <button type="button" onClick={() => setConfirmando(false)} className="text-ink-3">
         Manter convite
       </button>
@@ -414,7 +414,7 @@ function CancelarConvite({ aoCancelar }: { aoCancelar: () => void }) {
       </button>
     </span>
   ) : (
-    <button type="button" onClick={() => setConfirmando(true)} className="self-start text-[14px] font-semibold text-ink-3">
+    <button type="button" onClick={() => setConfirmando(true)} className="self-start text-[15px] font-semibold text-ink-3">
       Cancelar convite
     </button>
   );

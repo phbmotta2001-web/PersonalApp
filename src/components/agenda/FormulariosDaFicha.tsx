@@ -37,8 +37,8 @@ export function FormulariosDaFicha({
 
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="ParQ e anamnese">
-      <h3 className="text-[16px] font-bold">ParQ e anamnese</h3>
-      {lista.length === 0 && <p className="text-[14px] text-ink-3">Ainda não enviados para este aluno.</p>}
+      <h3 className="text-[17px] font-bold">ParQ e anamnese</h3>
+      {lista.length === 0 && <p className="text-[15px] text-ink-3">Ainda não enviados para este aluno.</p>}
       {lista.length > 0 && (
         <ul className="flex flex-col divide-y divide-line">
           {lista.map((f) => (
@@ -70,7 +70,7 @@ export function FormulariosDaFicha({
       )}
       <Aviso>{erro}</Aviso>
       {enviado ? (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ok">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ok">
           Enviado. {nome.split(" ")[0]} foi avisado no app.
           {whatsapp && (
             <a href={linkWhatsapp(whatsapp, mensagem())} target="_blank" rel="noreferrer" className="font-bold text-brand">
@@ -92,7 +92,7 @@ export function FormulariosDaFicha({
                 router.refresh();
               })
             }
-            className="self-start text-[14.5px] font-bold text-brand"
+            className="self-start text-[15px] font-bold text-brand"
           >
             {ocupado ? "Enviando…" : lista.length ? "Pedir para preencher de novo" : "Enviar ParQ e anamnese"}
           </button>

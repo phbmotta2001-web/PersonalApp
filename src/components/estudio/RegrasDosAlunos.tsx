@@ -29,19 +29,19 @@ export function RegrasDosAlunos({ estudioId, faltaH, marcarH, validadeDias }: { 
         <p className="text-[13px] text-ink-3">Valem para o app do aluno e para quando o professor avisa a falta por ele.</p>
       </div>
       {marcarH === null ? (
-        <p className="text-[14px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 38).</p>
+        <p className="text-[15px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 38).</p>
       ) : (
         <>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
               Avisar a falta para ganhar reposição
               <EscolhaEmBotoes rotulo="Avisar a falta" valor={falta} opcoes={opcoes(HORAS_FALTA, falta).map((h) => ({ valor: h, texto: horas(h) }))} mudar={setFalta} />
             </div>
-            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
               Marcar reposição
               <EscolhaEmBotoes rotulo="Marcar reposição" valor={marcar} opcoes={opcoes(HORAS_MARCAR, marcar).map((h) => ({ valor: h, texto: horas(h) }))} mudar={setMarcar} />
             </div>
-            <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+            <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
               A reposição vale
               <EscolhaEmBotoes
                 rotulo="A reposição vale"

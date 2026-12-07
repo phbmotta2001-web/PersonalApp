@@ -37,7 +37,7 @@ export function LinkDeAlunos({ estudioId, estudio }: { estudioId: string; estudi
     );
 
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface-2 p-3 text-[14px]">
+    <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface-2 p-3 text-[15px]">
       <p className="text-ink-2">
         Link de cadastro do estúdio: quem entrar por ele vira aluno e você é avisado para escolher as turmas.
       </p>

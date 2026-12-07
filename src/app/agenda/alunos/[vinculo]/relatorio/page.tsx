@@ -66,22 +66,22 @@ async function Conteudo({
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
         <div className="flex items-center gap-2">
-          <Link href={`?mes=${mesAnterior(mes)}`} aria-label="Mês anterior" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[18px]">
+          <Link href={`?mes=${mesAnterior(mes)}`} aria-label="Mês anterior" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[17px]">
             ‹
           </Link>
           <div className="min-w-0 flex-1 text-center">
-            <p className="text-[18px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
-            <p className="truncate text-[14px] text-ink-3">{aluno.nomeCompleto}</p>
+            <p className="text-[17px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
+            <p className="truncate text-[15px] text-ink-3">{aluno.nomeCompleto}</p>
           </div>
           {mes < atual ? (
-            <Link href={`?mes=${mesSeguinte(mes)}`} aria-label="Mês seguinte" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[18px]">
+            <Link href={`?mes=${mesSeguinte(mes)}`} aria-label="Mês seguinte" className="grid size-11 place-items-center rounded-full border border-line bg-surface text-[17px]">
               ›
             </Link>
           ) : (
             <span className="size-11" />
           )}
         </div>
-        {mes === atual && <p className="-mt-2 text-center text-[13.5px] text-ink-3">O mês ainda não acabou: o relatório vai crescendo até o fim do mês.</p>}
+        {mes === atual && <p className="-mt-2 text-center text-[13px] text-ink-3">O mês ainda não acabou: o relatório vai crescendo até o fim do mês.</p>}
 
         <RelatorioDoMesNaTela r={r} />
 

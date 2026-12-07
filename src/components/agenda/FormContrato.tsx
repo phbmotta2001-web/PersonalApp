@@ -14,7 +14,7 @@ export function FormContrato({ inicial }: { inicial: string }) {
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-      <p className="text-[14.5px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         Escreva ou cole o seu contrato. O aluno lê no app junto das regras e assina marcando &quot;Li e aceito o contrato&quot;. Se você
         mudar o texto, os alunos assinam de novo. Deixe em branco para não ter contrato.
       </p>

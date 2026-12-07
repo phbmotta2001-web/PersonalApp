@@ -59,8 +59,8 @@ async function Conteudo() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-[14px] text-ink-3">Só a equipe vê esta página</p>
-        <h1 className="text-[26px] font-extrabold">Painel da beta</h1>
+        <p className="text-[15px] text-ink-3">Só a equipe vê esta página</p>
+        <h1 className="text-[24px] font-extrabold">Painel da beta</h1>
       </header>
 
       {cadastros ? (
@@ -73,16 +73,16 @@ async function Conteudo() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Números da beta">
         {numeros.map(([titulo, valor, detalhe]) => (
-          <div key={titulo} className="flex flex-col gap-1 rounded-[18px] border border-line bg-surface p-4">
+          <div key={titulo} className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface p-4">
             <span className="text-[13px] text-ink-3">{titulo}</span>
             <span className="font-display text-[28px] leading-none font-extrabold tabular-nums">{valor}</span>
-            {detalhe && <span className="text-[12.5px] text-ink-3">{detalhe}</span>}
+            {detalhe && <span className="text-[13px] text-ink-3">{detalhe}</span>}
           </div>
         ))}
       </section>
 
       <section className="flex flex-col gap-3" aria-label="Personais">
-        <h2 className="text-[18px] font-bold">Personais ({painel.personais.length})</h2>
+        <h2 className="text-[17px] font-bold">Personais ({painel.personais.length})</h2>
         {painel.personais.length === 0 ? (
           <p className="text-ink-3">Nenhum personal ainda. Mande o kit de convite!</p>
         ) : (
@@ -90,15 +90,15 @@ async function Conteudo() {
             {painel.personais.map((p) => {
               const s = situacao(p);
               return (
-                <li key={p.email} className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
+                <li key={p.email} className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[16px] font-bold">{p.nome}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[12.5px] font-bold ${s.tom}`}>{s.texto}</span>
+                    <span className="text-[17px] font-bold">{p.nome}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${s.tom}`}>{s.texto}</span>
                     <a
                       href={linkWhatsapp(p.whatsapp, `Oi, ${p.nome.split(" ")[0]}! Tudo bem com o P-Bell?`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ml-auto text-[14px] font-semibold text-brand"
+                      className="ml-auto text-[15px] font-semibold text-brand"
                     >
                       WhatsApp ›
                     </a>
@@ -106,7 +106,7 @@ async function Conteudo() {
                   <p className="text-[13px] text-ink-3">
                     {p.email} · cadastro {haQuanto(p.criadoEm)} · usou o app {haQuanto(p.ultimoAcesso)}
                   </p>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px] sm:grid-cols-5">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[15px] sm:grid-cols-5">
                     {[
                       ["Alunos ativos", `${p.alunosAtivos} (${p.alunosComApp} com app)`],
                       ["Convites esperando", p.convitesPendentes],
@@ -115,7 +115,7 @@ async function Conteudo() {
                       ["Pagas (30 dias)", p.cobrancasPagas30Dias],
                     ].map(([rotulo, valor]) => (
                       <div key={rotulo} className="flex flex-col">
-                        <dt className="text-[12.5px] text-ink-3">{rotulo}</dt>
+                        <dt className="text-[13px] text-ink-3">{rotulo}</dt>
                         <dd className="font-semibold tabular-nums">{valor}</dd>
                       </div>
                     ))}

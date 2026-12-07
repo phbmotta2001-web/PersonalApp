@@ -81,12 +81,12 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
   if (enviadoPara) {
     return (
       <div className="flex flex-col gap-4 px-[18px] pt-4 pb-6">
-        <h2 className="text-[22px] font-extrabold">Confira seu e-mail</h2>
+        <h2 className="text-[24px] font-extrabold">Confira seu e-mail</h2>
         <p className="text-ink-2">
           Enviamos um link de confirmação para <b>{enviadoPara}</b>. Clique nele para ativar sua
           conta.
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-[14px] text-ink-3">
+        <ul className="list-disc space-y-1 pl-5 text-[15px] text-ink-3">
           <li>Abra o link <b>neste mesmo navegador</b>.</li>
           <li>Não chegou? Procure no spam (no Hotmail e no Outlook, na pasta Lixo Eletrônico). A mensagem pode levar alguns minutos.</li>
           <li>Se este e-mail já tinha conta, use a opção Entrar.</li>
@@ -154,7 +154,7 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
           onChange={(e) => mudar({ avisosWhatsapp: e.target.checked })}
           className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
         />
-        <span className="text-[14px] text-ink-2">
+        <span className="text-[15px] text-ink-2">
           <b className="block text-ink">{TEXTO_CONSENTIMENTO_WHATSAPP}</b>
           {AJUDA_CONSENTIMENTO_WHATSAPP}
         </span>
@@ -176,7 +176,7 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
       </Campo>
 
       <fieldset className="flex flex-col gap-[7px]">
-        <legend className="mb-[7px] text-[14px] font-bold text-ink-2">
+        <legend className="mb-[7px] text-[15px] font-bold text-ink-2">
           Gênero <span className="font-normal text-ink-3">(opcional)</span>
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -203,7 +203,7 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
           onChange={(e) => mudar({ consentimentoSaude: e.target.checked })}
           className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
         />
-        <span className="text-[14px] text-ink-2">
+        <span className="text-[15px] text-ink-2">
           <b className="block text-ink">Dados de saúde</b>
           {TEXTO_CONSENTIMENTO_SAUDE}
           <span className="mt-1 block text-ink-3">{AVISO_CONSENTIMENTO_OBRIGATORIO_PEDIDO}</span>
@@ -217,7 +217,7 @@ export function FormCadastro({ voltar: voltarPadrao, termos = false }: { voltar?
         {enviando ? "Criando conta…" : "Criar conta"}
       </button>
 
-      <p className="text-center text-[14px] text-ink-3">
+      <p className="text-center text-[15px] text-ink-3">
         Já tem conta?{" "}
         <Link href={`/entrar?voltar=${encodeURIComponent(voltar)}`} className="font-semibold text-brand">
           Entrar

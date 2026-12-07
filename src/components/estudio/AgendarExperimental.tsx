@@ -60,7 +60,7 @@ export function AgendarExperimental({
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info">
+      <button type="button" onClick={() => setAberto(true)} className="rounded-[12px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info">
         + Agendar aula experimental
       </button>
     );
@@ -76,14 +76,14 @@ export function AgendarExperimental({
             setFeito(null);
             setErro(null);
           }}
-          className="text-[14px] font-bold text-ink-3"
+          className="text-[15px] font-bold text-ink-3"
         >
           Fechar
         </button>
       </div>
 
       {feito ? (
-        <div className="flex flex-col gap-2 text-[14.5px]">
+        <div className="flex flex-col gap-2 text-[15px]">
           <p>
             <b>{feito.nome}</b> está agendado para {feito.quando}.
           </p>
@@ -124,7 +124,7 @@ export function AgendarExperimental({
               setFeito(null);
               setCopiado(false);
             }}
-            className="self-start text-[14px] font-bold text-info"
+            className="self-start text-[15px] font-bold text-info"
           >
             Agendar outra
           </button>

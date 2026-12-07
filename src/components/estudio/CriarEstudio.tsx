@@ -49,7 +49,7 @@ export function CriarEstudio({
         continua com a agenda particular dele: o estúdio só vê as próprias turmas.
       </p>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-[14px] font-bold text-ink-2">É um</legend>
+        <legend className="mb-1.5 text-[15px] font-bold text-ink-2">É um</legend>
         <div className="flex flex-wrap gap-2">
           <Chip ativo={tipo === "estudio"} onClick={() => setTipo("estudio")}>
             Estúdio
@@ -72,12 +72,12 @@ export function CriarEstudio({
         />
       </Campo>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-bold text-ink-2">Dias e horários de funcionamento</span>
+        <span className="text-[15px] font-bold text-ink-2">Dias e horários de funcionamento</span>
         <HorarioDeFuncionamento valor={funcionamento} mudar={setFuncionamento} />
       </div>
       <InterruptorTransito ligado={transitoLivre} mudar={setTransitoLivre} />
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2 sm:col-span-2">
+        <div className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2 sm:col-span-2">
           Aulas em todo o horário
           <EscolhaEmBotoes
             rotulo="Aulas"
@@ -87,13 +87,13 @@ export function CriarEstudio({
           />
         </div>
         {duracao > 0 && (
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Modalidade
             <input value={modalidade} maxLength={60} placeholder="Ex.: Pilates" onChange={(e) => setModalidade(e.target.value)} className={ESTILO_CAIXA} />
           </label>
         )}
         {duracao > 0 && (
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Máximo de alunos por aula
             <input
               type="number"

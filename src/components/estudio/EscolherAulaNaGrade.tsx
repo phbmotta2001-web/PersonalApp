@@ -77,7 +77,7 @@ export function EscolherAulaNaGrade({
         ) : (
           <span className="size-9" />
         )}
-        <span className="flex-1 text-center text-[14.5px] font-bold">
+        <span className="flex-1 text-center text-[15px] font-bold">
           {dataCurta(semana)} a {dataCurta(somarDias(semana, 6))}
         </span>
         <button type="button" onClick={() => irPara(somarDias(semana, 7))} className="grid size-9 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Próxima semana">
@@ -86,11 +86,11 @@ export function EscolherAulaNaGrade({
       </nav>
 
       {carregando || !aulas ? (
-        <p className="text-[14px] text-ink-3">Buscando as aulas…</p>
+        <p className="text-[15px] text-ink-3">Buscando as aulas…</p>
       ) : !temValida ? (
-        <p className="text-[14px] text-ink-3">{vazio}</p>
+        <p className="text-[15px] text-ink-3">{vazio}</p>
       ) : (
-        <div className="max-h-[60dvh] overflow-auto rounded-[16px] border border-line bg-surface">
+        <div className="max-h-[60dvh] overflow-auto rounded-[12px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `40px repeat(${colunas.length}, minmax(84px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {colunas.map((c) => (
@@ -164,7 +164,7 @@ export function EscolherAulaNaGrade({
       )}
 
       {sel ? (
-        <p className="text-[14.5px]">
+        <p className="text-[15px]">
           <b>
             {DIAS[diaDaSemana(emBrasilia(sel.inicio).data)].curto}, {dataCurta(emBrasilia(sel.inicio).data)} às {emBrasilia(sel.inicio).hora}
           </b>{" "}

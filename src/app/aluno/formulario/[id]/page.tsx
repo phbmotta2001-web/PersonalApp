@@ -50,7 +50,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/formulario/[id]"
   if (f.respondidoEm)
     return (
       <div className="flex flex-col gap-3 px-[18px] pt-4 text-[15px] text-ink-2">
-        <p className="rounded-[14px] bg-ok-soft p-3 text-ok">Você já respondeu este formulário. Obrigado!</p>
+        <p className="rounded-[12px] bg-ok-soft p-3 text-ok">Você já respondeu este formulário. Obrigado!</p>
         <Link href={voltar} className="font-semibold text-brand">
           Voltar
         </Link>

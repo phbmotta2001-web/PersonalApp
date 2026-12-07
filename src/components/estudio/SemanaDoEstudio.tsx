@@ -67,18 +67,18 @@ export function SemanaDoEstudio({
         const c = cores.get(m.personalId)!;
         const n = turmas.filter((a) => a.professorId === m.personalId).length;
         return (
-          <li key={m.personalId} className="flex items-center gap-2 text-[14px]">
+          <li key={m.personalId} className="flex items-center gap-2 text-[15px]">
             <span className="size-4 shrink-0 rounded-[5px] border-[1.5px]" style={{ background: c.aula, borderColor: c.forte }} />
             <span className="min-w-0 flex-1 truncate font-semibold">{m.nome.split(" ").slice(0, 2).join(" ")}</span>
-            <span className="text-[12.5px] text-ink-3">{n} aula{n === 1 ? "" : "s"}</span>
+            <span className="text-[13px] text-ink-3">{n} aula{n === 1 ? "" : "s"}</span>
           </li>
         );
       })}
-      <li className="flex items-center gap-2 text-[14px]">
+      <li className="flex items-center gap-2 text-[15px]">
         <span className="size-4 shrink-0 rounded-[5px] border-[1.5px] border-bad bg-bad/15" />
         <span className="font-semibold text-bad">Sem professor</span>
       </li>
-      <li className="flex items-center gap-2 text-[14px]">
+      <li className="flex items-center gap-2 text-[15px]">
         <span className="grid size-4 shrink-0 place-items-center">
           <span className="size-2 rounded-full bg-info" />
         </span>
@@ -105,7 +105,7 @@ export function SemanaDoEstudio({
         <Link
           href={`${base}${consulta(segunda, !todos)}`}
           scroll={false}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] border border-line bg-surface text-[14.5px] font-bold text-estudio"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-[15px] font-bold text-estudio"
         >
           {todos ? "Ver só os meus horários" : "Ver todos os horários do estúdio"}
         </Link>
@@ -118,10 +118,10 @@ export function SemanaDoEstudio({
       </div>
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_200px] lg:items-start">
-        <div className="rounded-[16px] border border-line bg-surface p-3 lg:order-2 lg:sticky lg:top-4">
-          <p className="mb-2 text-[12.5px] font-bold tracking-[0.05em] text-ink-3 uppercase">Professores</p>
+        <div className="rounded-[12px] border border-line bg-surface p-3 lg:order-2 lg:sticky lg:top-4">
+          <p className="mb-2 text-[13px] font-bold tracking-[0.05em] text-ink-3 uppercase">Professores</p>
           {legenda}
-          <p className="mt-3 text-[12.5px] text-ink-3">
+          <p className="mt-3 text-[13px] text-ink-3">
             {base
               ? "Toque numa aula para ver os alunos, fazer a chamada ou marcar uma reposição."
               : "Toque numa aula para marcar uma reposição; num dia, para ver por professor. Para criar ou mudar aulas, use “Editar” embaixo da agenda."}
@@ -260,7 +260,7 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
 
 function Numero({ rotulo, valor, alerta = false }: { rotulo: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="rounded-[18px] border border-line bg-surface p-3">
+    <div className="rounded-[20px] border border-line bg-surface p-3">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`text-[20px] font-extrabold ${alerta ? "text-bad" : ""}`}>{valor}</p>
     </div>

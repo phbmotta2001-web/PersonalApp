@@ -21,15 +21,15 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
     const quando = ms <= 0 ? "Acontecendo agora" : `Começa em ${Math.max(1, Math.round(ms / 60_000))} min`;
     const seguintes = doDia.filter((a) => Date.parse(a.inicio) > Date.parse(atual.inicio));
     return (
-      <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Estúdio agora">
+      <section className="flex flex-col gap-3 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Estúdio agora">
         <div>
-          <p className="text-[14px] opacity-85">
+          <p className="text-[15px] opacity-85">
             {atual.estudioNome} · {quando}
           </p>
           <p className="font-display text-[28px] leading-tight font-extrabold">
             {emBrasilia(atual.inicio).hora} · {atual.modalidade}
           </p>
-          <p className="text-[14px] opacity-85">
+          <p className="text-[15px] opacity-85">
             {atual.turno ? `Turno até ${emBrasilia(atual.fim).hora}` : `${atual.alunos} de ${atual.vagas} vagas`}
             {seguintes.length > 0 && ` · depois: ${seguintes.map((a) => emBrasilia(a.inicio).hora).join(", ")}`}
           </p>
@@ -37,13 +37,13 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/agenda/turma/${atual.id}`}
-            className="flex min-h-12 items-center justify-center rounded-[14px] bg-surface text-[14.5px] font-bold text-estudio"
+            className="flex min-h-12 items-center justify-center rounded-[12px] bg-surface text-[15px] font-bold text-estudio"
           >
             {atual.turno ? "Ver turno" : atual.chamadaEm ? "Ver chamada" : "Fazer chamada"}
           </Link>
           <Link
             href={`/agenda/estudio/${atual.estudioId}`}
-            className="flex min-h-12 items-center justify-center rounded-[14px] border border-white/40 text-[14.5px] font-bold"
+            className="flex min-h-12 items-center justify-center rounded-[12px] border border-white/40 text-[15px] font-bold"
           >
             Estúdio
           </Link>
@@ -58,7 +58,7 @@ export function EstudioNoInicio({ estudios, aulasHoje, agora }: { estudios: MeuE
         <Link
           key={e.id}
           href={`/agenda/estudio/${e.id}`}
-          className="flex items-center gap-2 rounded-full border border-estudio/30 bg-estudio-soft py-1.5 pr-3.5 pl-1.5 text-[14px] font-bold text-estudio"
+          className="flex items-center gap-2 rounded-full border border-estudio/30 bg-estudio-soft py-1.5 pr-3.5 pl-1.5 text-[15px] font-bold text-estudio"
         >
           <span className="grid size-8 place-items-center rounded-full bg-estudio dark:bg-estudio-fundo text-white">
             <Icone nome="pessoas" className="size-4" />

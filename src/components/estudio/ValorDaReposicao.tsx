@@ -22,7 +22,7 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
         <p className="text-[13px] text-ink-3">Quanto recebe o professor que vem repor a aula de quem está de férias ou faltou.</p>
       </div>
       {!config ? (
-        <p className="text-[14px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 37).</p>
+        <p className="text-[15px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 37).</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
@@ -33,7 +33,7 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
               Por aluno presente
             </Chip>
           </div>
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             {modelo === "hora" ? "Valor por hora (R$)" : "Valor por aluno presente (R$)"}
             <input inputMode="decimal" placeholder="40,00" value={valor} onChange={(e) => setValor(e.target.value)} className={ESTILO_CAIXA} />
           </label>
@@ -41,7 +41,7 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
 
           <label className="flex items-start gap-3 rounded-2xl border border-line p-3 opacity-60">
             <input type="checkbox" disabled checked={false} readOnly className="mt-0.5 size-5 shrink-0" />
-            <span className="text-[14px]">
+            <span className="text-[15px]">
               <b className="block">Permitir professores de fora da equipe</b>
               <span className="text-ink-3">Em breve. Por enquanto, só a equipe do estúdio é avisada.</span>
             </span>

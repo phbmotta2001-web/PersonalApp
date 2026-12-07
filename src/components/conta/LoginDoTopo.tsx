@@ -75,7 +75,7 @@ export function LoginDoTopo() {
           {entrando ? "Entrando…" : "Entrar"}
         </button>
         {erro && (
-          <p role="alert" className="absolute top-full right-0 mt-2 max-w-[400px] rounded-[12px] bg-bad px-3.5 py-2 text-[14px] font-semibold text-white">
+          <p role="alert" className="absolute top-full right-0 mt-2 max-w-[400px] rounded-[12px] bg-bad px-3.5 py-2 text-[15px] font-semibold text-white">
             {erro}{" "}
             <Link href="/esqueci-senha" className="underline">
               Esqueci minha senha

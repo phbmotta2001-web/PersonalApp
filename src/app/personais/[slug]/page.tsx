@@ -66,8 +66,8 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
         <div className="flex items-center gap-3">
           <Avatar nome={personal.nome} cor={personal.cor} tamanho="grande" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-[26px] font-extrabold">{personal.nome}</h1>
-            <p className="text-[14.5px] text-on-deep-2">
+            <h1 className="text-[24px] font-extrabold">{personal.nome}</h1>
+            <p className="text-[15px] text-on-deep-2">
               Personal trainer · {personal.bairro} · {perfil.cref}
             </p>
           </div>
@@ -158,7 +158,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
                   <Icone nome={ICONE_DO_LOCAL[o.local]} />
                 </span>
                 <span className="flex-1">{o.rotulo}</span>
-                <span className="text-[14px] text-ink-3">{o.regioes}</span>
+                <span className="text-[15px] text-ink-3">{o.regioes}</span>
               </li>
             ))}
           </ul>
@@ -170,7 +170,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
             {perfil.planos.map((pl) => (
               <li key={pl.vezesPorSemana} className="flex items-center gap-3 py-3">
                 <div className="flex-1">
-                  <p className="text-[16px] font-bold">
+                  <p className="text-[17px] font-bold">
                     {pl.vezesPorSemana}x por semana
                     {pl.maisEscolhido && (
                       <span className="ml-1.5 rounded-full bg-ok-soft px-2 py-0.5 text-[13px] text-ok">
@@ -178,18 +178,18 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
                       </span>
                     )}
                   </p>
-                  <p className="text-[14px] text-ink-3 tabular-nums">
+                  <p className="text-[15px] text-ink-3 tabular-nums">
                     {formatarReais(pl.precoAula)} por aula
                   </p>
                 </div>
                 <p className="text-right text-base font-extrabold tabular-nums">
                   {formatarReais(pl.mensalidade)}
-                  <span className="text-[14px] font-normal text-ink-3">/mês</span>
+                  <span className="text-[15px] font-normal text-ink-3">/mês</span>
                 </p>
               </li>
             ))}
           </ul>
-          <p className="text-[14px] text-ink-3">
+          <p className="text-[15px] text-ink-3">
             Mensalidade cobrada automaticamente no cartão ou Pix. A primeira aula é experimental e
             sem custo.
           </p>
@@ -207,14 +207,14 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
             >
               <figcaption className="flex justify-between gap-2">
                 <b>{d.autora}</b>
-                <span className="text-[14px] text-ink-3">{d.tempo}</span>
+                <span className="text-[15px] text-ink-3">{d.tempo}</span>
               </figcaption>
               <blockquote className="text-[15px] text-ink-2">{d.texto}</blockquote>
             </figure>
           ))}
         </section>
 
-        <p className="flex items-start gap-2.5 rounded-[14px] bg-surface-2 px-3.5 py-3 text-[14px] text-ink-2">
+        <p className="flex items-start gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
           <span className="mt-px text-brand">
             <Icone nome="relogio" />
           </span>
@@ -235,8 +235,8 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
 
 function Numero({ valor, legenda }: { valor: string; legenda: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-[14px] border border-line bg-surface px-1.5 py-2.5 text-center">
-      <dt className="text-[12.5px] leading-tight text-ink-3">{legenda}</dt>
+    <div className="flex flex-col-reverse rounded-[12px] border border-line bg-surface px-1.5 py-2.5 text-center">
+      <dt className="text-[13px] leading-tight text-ink-3">{legenda}</dt>
       <dd className="font-display text-lg font-extrabold tabular-nums">{valor}</dd>
     </div>
   );

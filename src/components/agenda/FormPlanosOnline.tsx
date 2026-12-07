@@ -30,7 +30,7 @@ export function FormPlanosOnline({ inicial, continuar }: { inicial: TabelaOnline
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-        <p className="text-[14px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Para alunos <strong>online e híbridos</strong>. Digite o valor <strong>total</strong> de cada plano (ex.: trimestral
           R$ 900 = uma cobrança de R$ 900 a cada 3 meses). Deixe em branco o que você não oferece.
         </p>
@@ -56,7 +56,7 @@ export function FormPlanosOnline({ inicial, continuar }: { inicial: TabelaOnline
                     className={`${ESTILO_CAIXA} min-h-11 pl-9 tabular-nums`}
                   />
                 </div>
-                <span className="w-[84px] shrink-0 text-right text-[12.5px] leading-tight text-ink-3 tabular-nums">
+                <span className="w-[84px] shrink-0 text-right text-[13px] leading-tight text-ink-3 tabular-nums">
                   {valor != null && !Number.isNaN(valor) && p.meses > 1 ? (
                     <>
                       {centavosParaReais(Math.round(valor / p.meses))}

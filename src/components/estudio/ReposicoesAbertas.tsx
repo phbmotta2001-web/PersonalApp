@@ -58,13 +58,13 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
         {aulas.map((a) => (
           <li key={a.aulaId}>
             {podeAssumir ? (
-              <label className="flex cursor-pointer items-center gap-3 py-2 text-[14.5px]">
+              <label className="flex cursor-pointer items-center gap-3 py-2 text-[15px]">
                 <input type="checkbox" checked={marcadas.has(a.aulaId)} onChange={() => alternar(a.aulaId)} className="size-5 shrink-0 accent-[var(--brand)]" />
                 <span className="min-w-0 flex-1 truncate font-semibold">{horario(a)}</span>
                 <span className="shrink-0">{centavosParaReais(a.valor)}</span>
               </label>
             ) : (
-              <p className="flex items-center gap-3 py-2 text-[14.5px]">
+              <p className="flex items-center gap-3 py-2 text-[15px]">
                 <span className="min-w-0 flex-1 truncate font-semibold">{horario(a)}</span>
                 <span className="shrink-0">{centavosParaReais(a.valor)}</span>
               </p>
@@ -98,7 +98,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
                   router.refresh();
                 })
               }
-              className="min-h-[46px] flex-1 rounded-[14px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50"
+              className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50"
             >
               {ocupado ? "Confirmando…" : todas ? "Confirmar todos" : `Confirmar ${escolhidas.length}`}
             </button>
@@ -113,7 +113,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
                   router.refresh();
                 })
               }
-              className="min-h-[46px] rounded-[14px] border border-line bg-surface px-4 font-bold text-ink-2"
+              className="min-h-12 rounded-[12px] border border-line bg-surface px-4 font-bold text-ink-2"
             >
               Recusar
             </button>

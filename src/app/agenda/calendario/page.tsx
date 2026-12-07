@@ -200,7 +200,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                 ‹
               </Link>
               {semanaN !== 0 && (
-                <Link href="/agenda/calendario?ver=semana" scroll={false} className="rounded-full border border-line bg-surface px-3 py-1.5 text-[14px] font-semibold">
+                <Link href="/agenda/calendario?ver=semana" scroll={false} className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold">
                   Hoje
                 </Link>
               )}
@@ -219,7 +219,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
           <Link
             href={expandida ? `/agenda/calendario?ver=semana&dia=${dia}` : `/agenda/calendario?dia=${dia}`}
             scroll={false}
-            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[14px] font-semibold"
+            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold"
           >
             {expandida ? "Recolher" : "Expandir"}
           </Link>
@@ -276,12 +276,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                 href={`/agenda/calendario?ver=semana&dia=${d.data}`}
                 scroll={false}
                 aria-current={ativo ? "date" : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-[14px] py-2 text-[13px] ${
+                className={`flex flex-col items-center gap-0.5 rounded-[12px] py-2 text-[13px] ${
                   ativo ? "bg-ink text-app" : p > 0 ? "border border-dashed border-info bg-info-soft/60 text-ink-2" : "border border-line bg-surface text-ink-2"
                 }`}
               >
                 <span>{curtoDoDia(d.diaSemana)}</span>
-                <span className="text-[16px] font-bold tabular-nums">{d.data.slice(8, 10)}</span>
+                <span className="text-[17px] font-bold tabular-nums">{d.data.slice(8, 10)}</span>
                 <span className={`text-[12px] ${ativo ? "" : "text-ink-3"}`}>
                   {n > 0 ? `${n} aula${n > 1 ? "s" : ""}` : p > 0 ? "" : feriadoDoDia(d.data) ? "feriado" : d.trabalha ? "livre" : "folga"}
                 </span>
@@ -302,7 +302,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
             <Link
               key={a.vinculoId}
               href={`/agenda/alunos/${a.vinculoId}`}
-              className="flex items-center gap-2 rounded-[12px] bg-gold-soft px-3 py-2 text-[14px] text-gold"
+              className="flex items-center gap-2 rounded-[12px] bg-gold-soft px-3 py-2 text-[15px] text-gold"
             >
               <Icone nome="estrela" className="size-4 shrink-0" />
               <span>
@@ -313,7 +313,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
           {feriado && (
             <Link
               href="/agenda/feriados"
-              className={`flex flex-col rounded-[12px] px-3 py-2 text-[14px] ${trabalhaNoFeriado(regraFeriados, dia) ? "bg-surface-2 text-ink-2" : "bg-gold-soft text-gold"}`}
+              className={`flex flex-col rounded-[12px] px-3 py-2 text-[15px] ${trabalhaNoFeriado(regraFeriados, dia) ? "bg-surface-2 text-ink-2" : "bg-gold-soft text-gold"}`}
             >
               <strong>Feriado: {feriado.nome}</strong>
               <span className="text-[13px]">
@@ -330,7 +330,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
             </Link>
           )}
           {faixas.length === 0 && !soEstudio && (
-            <p className="text-[14px] text-ink-3">
+            <p className="text-[15px] text-ink-3">
               Você ainda não configurou seus horários de trabalho.{" "}
               <Link href="/agenda/horarios" className="font-semibold text-brand">
                 Configurar agora
@@ -338,7 +338,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
             </p>
           )}
           {linhas.length === 0 ? (
-            <p className="text-[14px] text-ink-3">{doDia.trabalha ? "Nenhuma aula neste dia." : "Folga."}</p>
+            <p className="text-[15px] text-ink-3">{doDia.trabalha ? "Nenhuma aula neste dia." : "Folga."}</p>
           ) : (
             <ol className="flex flex-col">
               {linhas.map((l) => {
@@ -350,7 +350,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                     key={a ? a.id : l.turma ? l.turma.id : `livre-${l.min}`}
                     className="grid grid-cols-[46px_1fr] items-start gap-2 border-t border-dashed border-line py-1.5 first:border-t-0"
                   >
-                    <span className={`pt-2 text-[14px] font-bold tabular-nums ${l.tipo === "livre" ? "text-ink-3" : ""}`}>
+                    <span className={`pt-2 text-[15px] font-bold tabular-nums ${l.tipo === "livre" ? "text-ink-3" : ""}`}>
                       {minParaHora(l.min)}
                     </span>
                     {l.tipo === "turma" && l.turma ? (
@@ -368,12 +368,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                           </span>
                         </span>
                         {!l.turma.turno && !l.turma.chamadaEm && Date.parse(l.turma.inicio) - 30 * 60_000 <= agora.getTime() && (
-                          <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-[12.5px] font-bold text-gold">chamada</span>
+                          <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-[13px] font-bold text-gold">chamada</span>
                         )}
                       </Link>
                     ) : l.tipo === "livre" ? (
                       <span className="flex items-center gap-1">
-                        <Link href={novaAula(l.min)} className="flex min-h-9 flex-1 items-center gap-1.5 text-[14px] text-ink-3">
+                        <Link href={novaAula(l.min)} className="flex min-h-9 flex-1 items-center gap-1.5 text-[15px] text-ink-3">
                           livre <span className="font-semibold text-brand">· marcar aula</span>
                         </Link>
                         <BloquearHorario dia={dia} min={l.min} duracao={duracao} />
@@ -410,7 +410,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                           )}
                         </span>
                         {s !== "agendada" && s !== "confirmada" && (
-                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${COR_SITUACAO[s]}`}>
+                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_SITUACAO[s]}`}>
                             {s === "pendente"
                               ? a.propostaPor === "personal"
                                 ? "Aguardando aluno"
@@ -508,7 +508,7 @@ function GradeDaSemana({
             }`}
           >
             {curtoDoDia(d.diaSemana)}
-            <span className={`text-[19px] font-extrabold tabular-nums ${d.data === hoje && d.data !== dia ? "text-brand" : ""}`}>
+            <span className={`text-[20px] font-extrabold tabular-nums ${d.data === hoje && d.data !== dia ? "text-brand" : ""}`}>
               {d.data.slice(8, 10)}
             </span>
             {feriadoDoDia(d.data) && (

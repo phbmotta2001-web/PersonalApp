@@ -39,7 +39,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         <BotaoVoltar reserva={voltar} className="hover:bg-surface-2" />
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
-        {este && <p className="-mt-2 text-[14px] font-semibold text-ink-3">{diasDoTreinoEmTexto(este.dias)}</p>}
+        {este && <p className="-mt-2 text-[15px] font-semibold text-ink-3">{diasDoTreinoEmTexto(este.dias)}</p>}
         {!foco && exercicios.length === 0 ? (
           <p className="text-[15px] text-ink-2">
             {este ? "Seu personal ainda não montou este treino." : "Este treino não existe mais."}{" "}
@@ -49,7 +49,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           </p>
         ) : (
           <>
-            {foco && <p className="font-display text-[26px] leading-tight font-extrabold">{foco}</p>}
+            {foco && <p className="font-display text-[24px] leading-tight font-extrabold">{foco}</p>}
             {exercicios.length > 0 && <TabelaDoTreino exercicios={exercicios} />}
           </>
         )}

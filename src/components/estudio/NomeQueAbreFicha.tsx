@@ -19,7 +19,7 @@ export function NomeQueAbreFicha({ nome, aberta, alternar, className = "" }: { n
 
 export function FichaNaAula({ alunoId }: { alunoId: string }) {
   return (
-    <div className="w-full rounded-[14px] border-2 border-estudio bg-surface-2 p-3">
+    <div className="w-full rounded-[12px] border-2 border-estudio bg-surface-2 p-3">
       <FichaDoAlunoEstudio alunoId={alunoId} />
     </div>
   );

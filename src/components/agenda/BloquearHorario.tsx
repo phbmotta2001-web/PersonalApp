@@ -23,7 +23,7 @@ export function BloquearHorario({ dia, min, duracao }: { dia: string; min: numbe
           router.refresh();
         });
       }}
-      className="min-h-9 shrink-0 rounded-full px-2.5 text-[13.5px] font-semibold text-ink-3 disabled:opacity-50"
+      className="min-h-9 shrink-0 rounded-full px-2.5 text-[13px] font-semibold text-ink-3 disabled:opacity-50"
     >
       {pendente ? "…" : "bloquear"}
     </button>

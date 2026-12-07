@@ -118,7 +118,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
                   href={link(data)}
                   scroll={false}
                   aria-current={ativo ? "date" : undefined}
-                  className={`flex flex-col items-center rounded-[14px] px-1 py-1.5 text-[13px] font-bold ${
+                  className={`flex flex-col items-center rounded-[12px] px-1 py-1.5 text-[13px] font-bold ${
                     ativo ? "bg-brand text-brand-ink" : data === hoje ? "bg-brand-soft text-brand" : fechado ? "text-ink-3/60" : "text-ink-2 hover:bg-surface-2"
                   }`}
                 >
@@ -135,14 +135,14 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       </nav>
 
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[19px] font-extrabold">
+        <h2 className="text-[20px] font-extrabold">
           {DIAS[semana].nome}, {dataCurta(dia)}
           {dia === hoje && <span className="text-brand"> · hoje</span>}
         </h2>
-        <span className="text-[14px] text-ink-3">
+        <span className="text-[15px] text-ink-3">
           {aberto ? `Aberto das ${minParaHora(aberto.inicio)} às ${minParaHora(aberto.fim)}` : definido ? "Fechado neste dia" : "Horário de funcionamento não definido"}
         </span>
-        <Link href={`/estudio/${estudio.id}?aba=agenda&semana=${segunda}`} scroll={false} className="text-[14px] font-semibold text-brand">
+        <Link href={`/estudio/${estudio.id}?aba=agenda&semana=${segunda}`} scroll={false} className="text-[15px] font-semibold text-brand">
           Ver a semana
         </Link>
       </div>
@@ -155,7 +155,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       </div>
 
       {!definido && (
-        <p className="rounded-[16px] bg-gold-soft px-3.5 py-2.5 text-[14px] text-ink-2">
+        <p className="rounded-[12px] bg-gold-soft px-3.5 py-2.5 text-[15px] text-ink-2">
           Defina os dias e horários de funcionamento em{" "}
           <Link href={`/estudio/${estudio.id}?aba=ajustes`} className="font-semibold text-brand">
             Ajustes
@@ -180,7 +180,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
             {colunas.map((c) => (
               <div
                 key={c.id}
-                className={`sticky top-0 z-20 truncate border-b border-l border-line bg-surface px-2 py-2.5 text-center text-[14px] font-bold ${c.id === SEM_PROFESSOR ? "text-bad" : "text-ink"}`}
+                className={`sticky top-0 z-20 truncate border-b border-l border-line bg-surface px-2 py-2.5 text-center text-[15px] font-bold ${c.id === SEM_PROFESSOR ? "text-bad" : "text-ink"}`}
               >
                 <span className="inline-flex max-w-full items-center gap-1.5">
                   {c.professorId && cores.get(c.professorId) && (
@@ -234,7 +234,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
                         key={a.id}
                         href={`/estudio/aula/${a.id}`}
                         title={`${emBrasilia(a.inicio).hora}–${emBrasilia(a.fim).hora} · ${a.tipo === "turno" ? "Turno" : "Turma"} ${a.modalidade}`}
-                        className={`absolute z-[5] overflow-hidden rounded-[10px] border-l-[3px] px-2 py-1 text-[13px] leading-tight font-bold shadow-sm hover:brightness-95 ${tom(a)}`}
+                        className={`absolute z-[5] overflow-hidden rounded-[12px] border-l-[3px] px-2 py-1 text-[13px] leading-tight font-bold shadow-sm hover:brightness-95 ${tom(a)}`}
                         style={{
                           top: (ini - de) * PX_POR_MIN + 1,
                           height: (fim - ini) * PX_POR_MIN - 2,
@@ -339,7 +339,7 @@ function NovoHorario({
             router.refresh();
           });
         }}
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[24px]"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[20px]"
         aria-label="Novo horário"
       >
         <div>
@@ -349,7 +349,7 @@ function NovoHorario({
           <h2 className="text-[20px] font-extrabold">Novo horário</h2>
         </div>
         <EscolhaDeDias valor={dias} mudar={setDias} abertos={Object.keys(estudio.config.funcionamento).map(Number)} />
-        <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+        <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
           Modalidade
           <input
             autoFocus
@@ -361,16 +361,16 @@ function NovoHorario({
           />
         </label>
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="col-span-2 flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="col-span-2 flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Início
             <CampoDeHora rotulo="Início" valor={inicio} opcoes={opcoesDeHora(aberto?.inicio ?? 0, fecha - 30)} mudar={setInicio} />
           </div>
-          <div className="col-span-2 flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <div className="col-span-2 flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Duração <span className="font-semibold text-ink-3">· até {minParaHora(inicio + duracaoValida)}</span>
             <EscolhaEmBotoes rotulo="Duração" valor={duracaoValida} opcoes={duracoes.map((m) => ({ valor: m, texto: textoDuracao(m) }))} mudar={setDuracao} />
           </div>
         </div>
-          <label className="flex flex-col gap-1.5 text-[14px] font-bold text-ink-2">
+          <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             Vagas
             <input
               type="number"
@@ -398,7 +398,7 @@ function NovoHorario({
 
 function Numero({ rotulo, valor, alerta = false }: { rotulo: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="rounded-[18px] border border-line bg-surface p-3">
+    <div className="rounded-[20px] border border-line bg-surface p-3">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`text-[20px] font-extrabold ${alerta ? "text-bad" : ""}`}>{valor}</p>
     </div>

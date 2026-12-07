@@ -85,7 +85,7 @@ export function FormNovaAula({
   return (
     <form onSubmit={salvar} className="flex flex-col gap-5 px-[18px] pt-2 pb-6">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-bold text-ink-2">Tipo de aula</legend>
+        <legend className="mb-2 text-[15px] font-bold text-ink-2">Tipo de aula</legend>
         <div className="grid grid-cols-3 gap-2">
           {TIPOS.map((t) => (
             <button
@@ -97,7 +97,7 @@ export function FormNovaAula({
                 const manter = lista.some((a) => a.vinculoId === nova.vinculoId) || (t.valor === "experimental" && semAluno);
                 mudar({ origem: t.valor, vinculoId: manter ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
               }}
-              className={`min-h-11 rounded-[13px] border text-[15px] font-bold ${
+              className={`min-h-11 rounded-[12px] border text-[15px] font-bold ${
                 nova.origem === t.valor ? "border-ink bg-ink text-app" : "border-line bg-surface"
               }`}
             >
@@ -109,7 +109,7 @@ export function FormNovaAula({
       </fieldset>
 
       {nova.origem === "reposicao" && opcoes.length === 0 ? (
-        <p className="rounded-[14px] border border-dashed border-line p-3 text-[14px] text-ink-3">
+        <p className="rounded-[12px] border border-dashed border-line p-3 text-[15px] text-ink-3">
           Nenhum aluno tem reposição disponível agora. Reposições surgem quando uma aula é cancelada com antecedência.
         </p>
       ) : (
@@ -155,7 +155,7 @@ export function FormNovaAula({
       </Campo>
 
       <fieldset className="flex flex-col gap-[7px]">
-        <legend className="mb-[7px] text-[14px] font-bold text-ink-2">Duração</legend>
+        <legend className="mb-[7px] text-[15px] font-bold text-ink-2">Duração</legend>
         <div className="flex flex-wrap gap-2">
           {DURACOES.map((d) => (
             <Chip
@@ -173,7 +173,7 @@ export function FormNovaAula({
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[14px] font-bold text-ink-2">Horário</legend>
+        <legend className="mb-2 text-[15px] font-bold text-ink-2">Horário</legend>
         {livres === null ? (
           <p className="text-[13px] text-ink-3">Carregando seus horários livres…</p>
         ) : livres.length === 0 ? (

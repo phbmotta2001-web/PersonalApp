@@ -15,7 +15,7 @@ export function GanhosDoMes({ ganhos, mes }: { ganhos: Ganhos; mes: string }) {
   if (linhas.length === 0) return null;
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Quanto você recebe no mês">
-      <h2 className="text-[16px] font-semibold">Quanto você recebe em {mes}</h2>
+      <h2 className="text-[17px] font-semibold">Quanto você recebe em {mes}</h2>
       <ul className="flex flex-col divide-y divide-line">
         {linhas.map((l) => (
           <li key={l.rotulo} className="flex items-center gap-3 py-2">
@@ -23,7 +23,7 @@ export function GanhosDoMes({ ganhos, mes }: { ganhos: Ganhos; mes: string }) {
               <span className="block truncate font-semibold">{l.rotulo}</span>
               {l.detalhe && <span className="block text-[13px] text-ink-3">{l.detalhe}</span>}
             </span>
-            <span className="text-[16px] font-bold tabular-nums">{centavosParaReais(l.valor)}</span>
+            <span className="text-[17px] font-bold tabular-nums">{centavosParaReais(l.valor)}</span>
           </li>
         ))}
       </ul>
@@ -31,7 +31,7 @@ export function GanhosDoMes({ ganhos, mes }: { ganhos: Ganhos; mes: string }) {
         <span className="flex-1 font-extrabold">Total do mês</span>
         <span className="text-[20px] font-extrabold text-ok tabular-nums">{centavosParaReais(ganhos.total)}</span>
       </div>
-      <p className="text-[12.5px] text-ink-3">Inclui o que já recebeu e o que ainda vai receber neste mês.</p>
+      <p className="text-[13px] text-ink-3">Inclui o que já recebeu e o que ainda vai receber neste mês.</p>
     </section>
   );
 }

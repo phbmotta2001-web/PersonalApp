@@ -54,15 +54,15 @@ export function ConfirmacaoNaTela() {
         aria-modal="true"
         aria-label={pedido.titulo}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-2 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[24px]"
+        className="flex w-full max-w-md flex-col gap-2 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px]"
       >
-        <h2 className="text-[19px] leading-snug font-extrabold">{pedido.titulo}</h2>
+        <h2 className="text-[20px] leading-snug font-extrabold">{pedido.titulo}</h2>
         {pedido.texto && <p className="text-[15px] text-ink-2">{pedido.texto}</p>}
         <button
           type="button"
           autoFocus
           onClick={() => responder(true)}
-          className={`mt-2 min-h-[52px] rounded-[16px] text-[16px] font-bold ${pedido.perigo ? "bg-bad text-white" : "bg-brand text-brand-ink"}`}
+          className={`mt-2 min-h-12 rounded-[12px] text-[17px] font-bold ${pedido.perigo ? "bg-bad text-white" : "bg-brand text-brand-ink"}`}
         >
           {pedido.botao}
         </button>

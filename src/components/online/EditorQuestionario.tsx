@@ -15,7 +15,7 @@ import {
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 import { Icone } from "../Icone";
 
-const estiloSelect = "min-h-10 rounded-[11px] border border-line bg-surface px-2 text-[15px]";
+const estiloSelect = "min-h-10 rounded-[12px] border border-line bg-surface px-2 text-[15px]";
 
 type Acao = { ok: true } | { ok: false; erro: string };
 
@@ -89,7 +89,7 @@ export function EditorQuestionario({
 
         <ol className="flex flex-col gap-3">
           {perguntas.map((q, i) => (
-            <li key={q.id} className="flex flex-col gap-2.5 rounded-[18px] border border-line bg-surface p-3.5">
+            <li key={q.id} className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-surface p-3.5">
               <div className="flex items-center gap-2">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-[13px] font-bold text-brand">
                   {i + 1}
@@ -173,14 +173,14 @@ export function EditorQuestionario({
                     <button
                       type="button"
                       onClick={() => mudar(i, { opcoes: [...(q.opcoes ?? []), ""] })}
-                      className="self-start text-[14px] font-semibold text-brand"
+                      className="self-start text-[15px] font-semibold text-brand"
                     >
                       + opção
                     </button>
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-3 text-[14px]">
+              <div className="flex flex-wrap items-center gap-3 text-[15px]">
                 {q.tipo === "numero" && (
                   <label className="flex items-center gap-1.5 text-ink-2">
                     Unidade
@@ -189,7 +189,7 @@ export function EditorQuestionario({
                       maxLength={12}
                       placeholder="kg, h…"
                       onChange={(e) => mudar(i, { unidade: e.target.value })}
-                      className="min-h-9 w-20 rounded-[10px] border border-line bg-surface px-2 text-[15px]"
+                      className="min-h-9 w-20 rounded-[12px] border border-line bg-surface px-2 text-[15px]"
                     />
                   </label>
                 )}
@@ -211,7 +211,7 @@ export function EditorQuestionario({
           <button
             type="button"
             onClick={adicionar}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-brand text-[15px] font-bold text-brand"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
           >
             <Icone nome="mais" className="size-4" /> Adicionar pergunta
           </button>
@@ -220,7 +220,7 @@ export function EditorQuestionario({
         {id &&
           apagarFora !== null &&
           (apagando ? (
-            <div className="flex flex-col gap-2 rounded-[14px] border border-bad/40 p-3 text-[14px] text-ink-2">
+            <div className="flex flex-col gap-2 rounded-[12px] border border-bad/40 p-3 text-[15px] text-ink-2">
               {apagarFora
                 ? `Apagar este ${palavra}? Quem ainda não respondeu deixa de ver. As respostas que já chegaram continuam guardadas.`
                 : "Apagar este questionário? As programações dele param de enviar. As respostas que já chegaram continuam guardadas."}
@@ -247,7 +247,7 @@ export function EditorQuestionario({
               </div>
             </div>
           ) : (
-            <button type="button" onClick={() => setApagando(true)} className="self-start text-[14px] font-semibold text-bad">
+            <button type="button" onClick={() => setApagando(true)} className="self-start text-[15px] font-semibold text-bad">
               Apagar {palavra}
             </button>
           ))}

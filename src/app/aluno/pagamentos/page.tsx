@@ -67,22 +67,22 @@ async function Conteudo() {
       {planosNoEstudio.map(({ e, meses, fim }) => (
         <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-0.5 rounded-[20px] border border-line bg-surface p-4">
           <span className="font-bold">{e.nome}</span>
-          <span className="text-[14px] text-ink-2">
+          <span className="text-[15px] text-ink-2">
             Plano {NOME_DO_PLANO[meses].toLowerCase()}: vai até <b>{dataCompleta(fim)}</b> (renova sozinho)
           </span>
-          <span className="text-[14px] font-semibold text-brand">Ver as mensalidades ›</span>
+          <span className="text-[15px] font-semibold text-brand">Ver as mensalidades ›</span>
         </Link>
       ))}
       {comCobranca.length === 0 && planosNoEstudio.length === 0 && (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[14px] text-ink-3">
+        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Nenhuma cobrança por enquanto. Quando a sua matrícula tiver mensalidade, ela aparece aqui com o Pix.
         </p>
       )}
       {comCobranca.map(({ p, cobrancas, pix, plano }) => (
         <section key={p.vinculoId} className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label={`Pagamentos para ${p.nome}`}>
-          {comCobranca.length > 1 && <h2 className="text-[16px] font-bold">Para {p.nome.split(" ")[0]}</h2>}
+          {comCobranca.length > 1 && <h2 className="text-[17px] font-bold">Para {p.nome.split(" ")[0]}</h2>}
           {plano && (
-            <p className="text-[14px] text-ink-2">
+            <p className="text-[15px] text-ink-2">
               {plano.termina ? "Seu plano termina em " : `Plano ${NOME_DO_PLANO[plano.meses].toLowerCase()}: vai até `}
               <b>{dataCompleta(plano.fim)}</b>
               {!plano.termina && " (renova sozinho)"}

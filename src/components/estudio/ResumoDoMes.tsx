@@ -29,8 +29,8 @@ export function ResumoDoMes({ mes, resumo }: { mes: string; resumo: Resumo }) {
       <h2 className="font-bold">Resumo de {MESES[Number(mes.slice(5, 7)) - 1]}</h2>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {itens.map((i) => (
-          <div key={i.rotulo} className="flex flex-col gap-0.5 rounded-[14px] bg-surface-2 p-3">
-            <span className="text-[12.5px] font-extrabold tracking-[0.05em] text-ink-3 uppercase">{i.rotulo}</span>
+          <div key={i.rotulo} className="flex flex-col gap-0.5 rounded-[12px] bg-surface-2 p-3">
+            <span className="text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase">{i.rotulo}</span>
             <span className="text-[20px] leading-tight font-extrabold">{i.valor}</span>
             {i.detalhe && <span className="text-[13px] text-ink-2">{i.detalhe}</span>}
           </div>

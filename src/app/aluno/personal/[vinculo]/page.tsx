@@ -99,7 +99,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           <Avatar nome={p.nome} cor="av1" />
           <div className="min-w-0 flex-1">
             <p className="text-[17px] font-extrabold">{p.nome}</p>
-            <p className="text-[14px] text-on-deep-2">
+            <p className="text-[15px] text-on-deep-2">
               Seu personal desde {new Date(p.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
               {p.cref && ` · CREF ${p.cref}`}
             </p>
@@ -117,7 +117,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
               <span className="block text-[15px] font-bold text-gold">{q.titulo}</span>
               <span className="block text-[13px] text-ink-2">{primeiro} está esperando suas respostas. Leva uns 2 minutos.</span>
             </span>
-            <span className="rounded-[11px] bg-brand px-3 py-2 text-[14px] font-bold text-brand-ink">Responder</span>
+            <span className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Responder</span>
           </Link>
         ))}
 
@@ -127,7 +127,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           href={linkWhatsapp(p.whatsapp, `Oi, ${primeiro}!`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] border border-line bg-surface px-3 text-[14px] font-bold"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-bold"
         >
           <Icone nome="conversa" className="size-4" /> Mensagem no WhatsApp · {formatarWhatsapp(p.whatsapp)}
         </a>
@@ -137,12 +137,12 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
             <p className="flex items-center gap-2 text-[17px] font-extrabold text-bad">
               <Icone nome="cadeado" className="size-5" /> Matrícula suspensa
             </p>
-            <p className="text-[14px] text-ink-2">
+            <p className="text-[15px] text-ink-2">
               Sua matrícula venceu sem pagamento e está suspensa desde{" "}
               {new Date(`${suspensaDesde}T12:00:00`).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Enquanto isso, você não consegue
               cancelar, remarcar nem marcar aulas, nem responder questionários.
             </p>
-            <p className="text-[14px] font-semibold">
+            <p className="text-[15px] font-semibold">
               Pague abaixo e toque em &quot;Já paguei&quot;. Quando {primeiro} confirmar, tudo volta ao normal.
             </p>
           </section>
@@ -153,13 +153,13 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
             <div>
               <p className="text-[13px] font-semibold text-ink-3">{resumoDaModalidade(matricula)}</p>
               {matricula.modalidade === "online" ? (
-                <p className="text-[16px] font-bold">Acompanhamento online com {primeiro}</p>
+                <p className="text-[17px] font-bold">Acompanhamento online com {primeiro}</p>
               ) : (
                 <>
                   <p className="text-[17px] font-extrabold">
                     {resumoDosHorarios(matricula.horarios, matricula.intervaloSemanas)}
                   </p>
-                  <p className="text-[14px] text-ink-2">
+                  <p className="text-[15px] text-ink-2">
                     {[`Aulas de ${matricula.duracao} min`, matricula.local].filter(Boolean).join(" · ")}
                   </p>
                 </>
@@ -167,7 +167,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
             </div>
           </section>
         ) : (
-          <section className="rounded-[20px] border border-dashed border-line p-4 text-[14px] text-ink-3">
+          <section className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
             {primeiro} ainda não marcou seus horários fixos. Quando marcar, suas aulas aparecem aqui.
           </section>
         )}
@@ -177,7 +177,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         {/* Decisão 117: os relatórios do mês que o personal enviou. */}
         {meusRelatoriosAqui.length > 0 && (
           <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Relatórios do mês">
-            <h3 className="text-[16px] font-bold">Relatórios do mês</h3>
+            <h3 className="text-[17px] font-bold">Relatórios do mês</h3>
             <ul className="flex flex-col divide-y divide-line">
               {meusRelatoriosAqui.map((r) => (
                 <li key={r.mes}>

@@ -29,7 +29,7 @@ async function Conteudo() {
   const questionarios = await listarQuestionarios();
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         Seus modelos de questionário. Depois, na página de cada aluno online, você escolhe qual enviar e quando (toda semana,
         a cada 15 dias ou todo mês).
       </p>
@@ -38,7 +38,7 @@ async function Conteudo() {
           <li key={q.id}>
             <Link
               href={`/agenda/online/questionarios/${q.id}`}
-              className="flex items-center gap-3 rounded-[18px] border border-line bg-surface p-3.5 hover:border-brand"
+              className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-3.5 hover:border-brand"
             >
               <span className="grid size-9 place-items-center rounded-full bg-info-soft text-info">
                 <Icone nome="conversa" className="size-[18px]" />
@@ -56,7 +56,7 @@ async function Conteudo() {
       </ul>
       <Link
         href="/agenda/online/questionarios/novo"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-brand text-[15px] font-bold text-brand"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
       >
         <Icone nome="mais" className="size-4" /> Novo questionário
       </Link>

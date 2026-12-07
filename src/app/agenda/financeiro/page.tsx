@@ -70,7 +70,7 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-8 lg:pb-12">
       <header className="flex items-end gap-2 lg:col-span-2">
         <h1 className="flex-1 text-[24px] font-extrabold">Financeiro</h1>
-        <span className="rounded-full bg-surface-2 px-3 py-1 text-[14px] font-semibold text-ink-2 first-letter:uppercase">
+        <span className="rounded-full bg-surface-2 px-3 py-1 text-[15px] font-semibold text-ink-2 first-letter:uppercase">
           {nomeDoMes}
         </span>
       </header>
@@ -97,7 +97,7 @@ async function Conteudo() {
       <GanhosDoMes ganhos={ganhos} mes={nomeDoMes} />
 
       <section className="order-1 flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 lg:order-none" aria-label="Recebido por mês">
-        <h2 className="text-[16px] font-semibold">Recebido por mês</h2>
+        <h2 className="text-[17px] font-semibold">Recebido por mês</h2>
         <div className="flex h-36 items-end gap-2 lg:h-56 lg:gap-4">
           {meses.map((m, i) => {
             const atual = i === meses.length - 1;
@@ -111,7 +111,7 @@ async function Conteudo() {
                   style={{ height: `${Math.max(3, Math.round((m.centavos / maior) * 100))}%` }}
                   title={`${MESES[Number(m.mes.slice(5)) - 1]}: ${centavosParaReais(m.centavos)}`}
                 />
-                <span className={`text-[12.5px] ${atual ? "font-bold text-ink" : "text-ink-3"}`}>
+                <span className={`text-[13px] ${atual ? "font-bold text-ink" : "text-ink-3"}`}>
                   {MESES[Number(m.mes.slice(5)) - 1]}
                 </span>
               </div>
@@ -172,9 +172,9 @@ async function Conteudo() {
 
 function Numero({ titulo, valor, cor, grande = false }: { titulo: string; valor: number; cor?: string; grande?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-[18px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
+    <div className={`flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
       <span className="text-[13px] text-ink-3">{titulo}</span>
-      <span className={`font-display ${grande ? "text-[30px]" : "text-[21px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
+      <span className={`font-display ${grande ? "text-[30px]" : "text-[20px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
         {centavosParaReais(valor)}
       </span>
     </div>
@@ -200,7 +200,7 @@ function Lista({
     <section className="flex flex-col gap-2" aria-label={titulo}>
       <h2 className="text-[13px] font-extrabold tracking-[0.06em] text-ink-3 uppercase">{titulo}</h2>
       {cobrancas.length === 0 ? (
-        <p className="text-[14px] text-ink-3">{vazio}</p>
+        <p className="text-[15px] text-ink-3">{vazio}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-3.5">
           {cobrancas.map((c) => {
@@ -216,7 +216,7 @@ function Lista({
                     </span>
                   </span>
                   {acao ? (
-                    <span className="rounded-[11px] border border-line bg-surface px-3 py-1.5 text-[14px] font-bold">{acao}</span>
+                    <span className="rounded-[12px] border border-line bg-surface px-3 py-1.5 text-[15px] font-bold">{acao}</span>
                   ) : (
                     <span className="text-ink-3" aria-hidden="true">›</span>
                   )}

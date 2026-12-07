@@ -35,7 +35,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/aluno/[codigo]
     return (
       <div className="flex flex-col gap-3 px-[18px] pt-10 text-ink-2">
         <p className="text-[15px] font-bold text-estudio">P-Bell Estúdio</p>
-        <h1 className="text-[22px] font-extrabold text-ink">Convite indisponível</h1>
+        <h1 className="text-[24px] font-extrabold text-ink">Convite indisponível</h1>
         <p>Este link venceu ou já foi usado. Peça um novo ao estúdio.</p>
         <Link href="/aluno" className="font-semibold text-brand">
           Ir para a minha área
@@ -59,7 +59,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/aluno/[codigo]
         // Decisão 73: limitações e objetivos vêm do perfil (os mesmos que o personal vê).
         <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
           <p className="font-bold">Falta pouco: complete seu perfil</p>
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             Informe {juntarComE(faltaNoPerfil(contaDeAluno))}. Assim o estúdio conhece seus objetivos e suas limitações e treina você com segurança.
           </p>
           <Link href={`/perfil?voltar=${encodeURIComponent(aqui)}`} className={ESTILO_BOTAO_PRINCIPAL}>
@@ -87,7 +87,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/aluno/[codigo]
           </section>
           <section className="flex flex-col gap-1">
             <h2 className="px-[18px] text-[17px] font-semibold">Ou crie sua conta</h2>
-            <p className="px-[18px] text-[13.5px] text-ink-2">
+            <p className="px-[18px] text-[13px] text-ink-2">
               É um caminho só: crie a conta, toque no link do e-mail de confirmação e complete seu perfil. O último botão já coloca você no estúdio.
             </p>
             <p className="px-[18px] text-[13px] text-ink-3">Só maiores de 18 anos.</p>
