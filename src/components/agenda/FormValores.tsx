@@ -48,7 +48,7 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
       <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
         <p className="text-[14px] text-ink-2">
           Quanto custa <strong>cada aula</strong> conforme quantas vezes por semana o aluno treina. Deixe em branco o que você
-          não oferece. A mensalidade é calculada sozinha na matrícula: valor da aula × vezes por semana × {SEMANAS_POR_MES}.
+          não oferece. Cada mensalidade conta as aulas marcadas no mês: valor da aula × aulas (8, 9 ou 10 em 2x por semana).
         </p>
 
         <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
@@ -78,6 +78,8 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
                 <span id={`mensal-${v}`} className="w-[84px] shrink-0 text-right text-[12.5px] leading-tight text-ink-3 tabular-nums">
                   {aula != null && !Number.isNaN(aula) ? (
                     <>
+                      a partir de
+                      <br />
                       {centavosParaReais(aula * v * SEMANAS_POR_MES)}
                       <br />
                       por mês

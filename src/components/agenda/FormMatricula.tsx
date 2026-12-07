@@ -3,7 +3,7 @@
 import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { encerrarMatricula, salvarMatricula, salvarValorDaAula } from "@/data/matriculas";
 import { DIAS, DURACOES, minParaHora, nomeDoDia, opcoesDeHora, somarDias, type Duracao, type Faixa } from "@/lib/expediente";
 import { frase, juntarComE } from "@/lib/formato";
@@ -26,7 +26,7 @@ import {
   type HorarioOcupado,
   type Matricula,
 } from "@/lib/matricula";
-import { aulasNoMes, mensalidadeDaTabela, PLANOS_ONLINE, type TabelaDeValores, type TabelaOnline } from "@/lib/precos";
+import { aulasNoMes, faixaDeAulas, mensalidadeDaTabela, PLANOS_ONLINE, type TabelaDeValores, type TabelaOnline } from "@/lib/precos";
 import { Chip } from "../Chip";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 import { Icone } from "../Icone";
@@ -83,7 +83,7 @@ export function FormMatricula({
   // Alterando aulas a cada N semanas: início do ciclo (sem mexer, segue o ciclo atual).
   const [inicioCiclo, setInicioCiclo] = useState<string | null>(null);
   // Decisão 114: valor fora do padrão pode ser a mensalidade inteira ou o valor de cada aula.
-  const [porAula, setPorAula] = useState(atual?.valorAulaCentavos != null);
+  const [porAula, setPorAula] = useState(!!atual?.valorForaDoPadrao && atual.valorAulaCentavos != null);
   const [valorAula, setValorAula] = useState(centavosParaCampo(atual?.valorAulaCentavos ?? null));
   const [tentou, setTentou] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -112,13 +112,20 @@ export function FormMatricula({
     : hoje;
   // Presencial e híbrido: pelas aulas presenciais do mês (o híbrido não paga o online à parte).
   const daTabela = mensalidadeDaTabela(tabela, vezes, dados.intervaloSemanas);
-  const noMes = String(Math.round(aulasNoMes(vezes, dados.intervaloSemanas) * 10) / 10).replace(".", ",");
   const tabelaVazia = Object.keys(tabela).length === 0;
   // Valor por aula: a mensalidade é a aula × as aulas do mês (× os meses do plano).
   const usaPorAula = dados.valorForaDoPadrao && porAula && !online;
   const aulaCentavos = usaPorAula ? reaisParaCentavos(valorAula) : null;
   const aulaValida = aulaCentavos != null && !Number.isNaN(aulaCentavos) && aulaCentavos >= 100 && aulaCentavos <= 1_000_000;
   const mensalPorAula = aulaValida && vezes > 0 ? Math.round(aulaCentavos * aulasNoMes(vezes, dados.intervaloSemanas)) * ciclo : null;
+  // Decisão 139: a tabela também é valor por aula; cada mensalidade conta as aulas do período.
+  const aulaDaTabela = !dados.valorForaDoPadrao && !online ? (tabela[vezes] ?? null) : null;
+  const aulaParaGravar = usaPorAula ? aulaCentavos : aulaDaTabela;
+  const diasMarcados = dados.horarios.map((h) => h.dia).join(",");
+  const faixa = useMemo(
+    () => faixaDeAulas(diasMarcados ? diasMarcados.split(",").map(Number) : [], dados.intervaloSemanas, ciclo),
+    [diasMarcados, dados.intervaloSemanas, ciclo],
+  );
 
   const mudar = (parte: Partial<DadosMatricula>) => {
     setErro(null);
@@ -150,8 +157,8 @@ export function FormMatricula({
       try {
         const r = await salvarMatricula(vinculoId, enviar, mudaCiclo ? (inicioCiclo ?? cicloAtual) : undefined);
         if (!r.ok) return setErro(r.erro);
-        if (usaPorAula || atual?.valorAulaCentavos != null) {
-          const v = await salvarValorDaAula(vinculoId, usaPorAula ? aulaCentavos : null);
+        if (aulaParaGravar != null || atual?.valorAulaCentavos != null) {
+          const v = await salvarValorDaAula(vinculoId, aulaParaGravar);
           if (!v.ok) return setErro(v.erro);
         }
         router.replace(`/agenda/alunos/${vinculoId}`);
@@ -338,12 +345,8 @@ export function FormMatricula({
                     className={`${ESTILO_CAIXA} pl-10 tabular-nums`}
                   />
                 </div>
-                {mensalPorAula != null ? (
-                  <p className="text-[14px] text-ink-2">
-                    Mensalidade: <strong className="tabular-nums">{centavosParaReais(mensalPorAula)}</strong>
-                    {ciclo === 1 ? " por mês" : ` a cada ${ciclo} meses`} ({noMes} aula{noMes === "1" ? "" : "s"} no mês
-                    {noMes.includes(",") && ", média"})
-                  </p>
+                {mensalPorAula != null && aulaCentavos != null ? (
+                  <PelasAulas aula={aulaCentavos} faixa={faixa} ciclo={ciclo} />
                 ) : (
                   <p className="text-[13px] text-ink-3">{vezes === 0 ? "Marque os dias para ver a mensalidade." : "Digite o valor de cada aula."}</p>
                 )}
@@ -401,15 +404,8 @@ export function FormMatricula({
               <p className="text-[14px] text-ink-3">Marque os dias para ver o valor.</p>
             ) : daTabela != null ? (
               <div>
-                <p className="text-[20px] font-extrabold tabular-nums">
-                  {centavosParaReais(daTabela * ciclo)}
-                  {ciclo === 1 ? " por mês" : ` a cada ${ciclo} meses`}
-                </p>
-                <p className="text-[13px] text-ink-3">
-                  {centavosParaReais(tabela[vezes] ?? 0)} por aula × {noMes} aula{noMes === "1" ? "" : "s"} no mês
-                  {noMes.includes(",") && " (média)"}
-                  {ciclo > 1 && ` × ${ciclo} meses`}
-                </p>
+                <p className="text-[20px] font-extrabold tabular-nums">{centavosParaReais(tabela[vezes] ?? 0)} por aula</p>
+                <PelasAulas aula={tabela[vezes] ?? 0} faixa={faixa} ciclo={ciclo} />
               </div>
             ) : (
               <p className="text-[14px] text-ink-2">
@@ -585,5 +581,30 @@ function textoDosVencimentos(inicio: string, dia: number, ciclo: number, hoje: s
   return (
     `1ª mensalidade: vence no início (${dataBr(inicio)})${cheio ? "" : `, pelas aulas até ${dataBr(somarDias(primeiro, -1))}`}. ` +
     `Depois, vence ${quando}${curto}, a partir de ${dataBr(primeiro)}.`
+  );
+}
+
+/** Decisão 139: cada mensalidade é o valor da aula × as aulas marcadas no período dela. */
+function PelasAulas({ aula, faixa, ciclo }: { aula: number; faixa: [number, number] | null; ciclo: number }) {
+  if (!faixa) return null;
+  const [min, max] = faixa;
+  const periodo = ciclo === 1 ? "do mês" : `dos ${ciclo} meses`;
+  return (
+    <p className="text-[13px] text-ink-3">
+      Cada {ciclo === 1 ? "mensalidade" : "cobrança"} conta as aulas {periodo}:{" "}
+      {min === max ? (
+        <>
+          {min} aula{min === 1 ? "" : "s"}, <strong className="text-ink-2 tabular-nums">{centavosParaReais(min * aula)}</strong>.
+        </>
+      ) : (
+        <>
+          de {min} a {max} aulas,{" "}
+          <strong className="text-ink-2 tabular-nums">
+            {centavosParaReais(min * aula)} a {centavosParaReais(max * aula)}
+          </strong>
+          .
+        </>
+      )}
+    </p>
   );
 }

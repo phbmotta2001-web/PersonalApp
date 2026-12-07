@@ -221,7 +221,9 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
               matricula.modalidade !== "online" && `Aulas de ${matricula.duracao} min`,
               matricula.modalidade !== "online" && matricula.local,
               matricula.valorCentavos != null &&
-                `${centavosParaReais(matricula.valorCentavos)} ${matricula.cicloMeses === 1 ? "por mês" : `a cada ${matricula.cicloMeses} meses`}${matricula.valorAulaCentavos != null ? ` (${centavosParaReais(matricula.valorAulaCentavos)} por aula)` : matricula.valorForaDoPadrao ? " (fora do padrão)" : ""}`,
+                (matricula.valorAulaCentavos != null
+                  ? `${centavosParaReais(matricula.valorAulaCentavos)} por aula, cobrado pelas aulas ${matricula.cicloMeses === 1 ? "do mês" : "do período"}`
+                  : `${centavosParaReais(matricula.valorCentavos)} ${matricula.cicloMeses === 1 ? "por mês" : `a cada ${matricula.cicloMeses} meses`}${matricula.valorForaDoPadrao ? " (fora do padrão)" : ""}`),
               matricula.diaVencimento != null && `vence dia ${matricula.diaVencimento}`,
             ]
               .filter(Boolean)

@@ -2,7 +2,7 @@
 //
 // - O personal informa o valor de CADA AULA conforme a frequência semanal do aluno
 //   (ex.: 1x/semana R$ 200, 2x/semana R$ 185…). Uma tabela só, para qualquer duração.
-// - Mensalidade = valor da aula × vezes por semana × 4 (fixa todo mês).
+// - Mensalidade = valor da aula × as aulas marcadas no período (decisão 139; antes × 4 fixo).
 // - Aulas a cada N semanas (20/10/2026): proporcional, ÷ N. Vale também para o híbrido,
 //   que paga só as aulas presenciais (o online já está incluído).
 // - Na matrícula a mensalidade já sai pronta; "valor fora do padrão" é a exceção manual.
@@ -26,6 +26,33 @@ export function aulasNoMes(vezes: number, intervaloSemanas = 1): number {
 export function mensalidadeDaTabela(tabela: TabelaDeValores, vezes: number, intervaloSemanas = 1): number | null {
   const aula = tabela[vezes];
   return aula == null ? null : Math.round(aula * aulasNoMes(vezes, intervaloSemanas));
+}
+
+/**
+ * Quantas aulas cabem numa cobrança (de um vencimento ao dia antes do próximo), no
+ * mínimo e no máximo, para os dias da semana marcados. Decisão 139: quem paga por aula
+ * paga as aulas de cada período (8, 9 ou 10 aulas em 2x por semana), não a média.
+ */
+export function faixaDeAulas(dias: number[], intervaloSemanas = 1, meses = 1): [number, number] | null {
+  if (dias.length === 0) return null;
+  const DIA = 86_400_000;
+  let min = Infinity;
+  let max = 0;
+  // Começos em todos os dias de dois anos (pega fevereiro e meses de 31), em todas as fases do ciclo.
+  for (let i = 0; i < 730; i++) {
+    const ini = new Date(Date.UTC(2027, 0, 1) + i * DIA);
+    const fim = Date.UTC(ini.getUTCFullYear(), ini.getUTCMonth() + meses, ini.getUTCDate());
+    for (let fase = 0; fase < intervaloSemanas; fase++) {
+      let n = 0;
+      for (let t = ini.getTime(); t < fim; t += DIA) {
+        const semana = Math.floor((t / DIA + 3) / 7); // semanas a partir de segunda-feira
+        if (dias.includes(new Date(t).getUTCDay()) && semana % intervaloSemanas === fase) n++;
+      }
+      min = Math.min(min, n);
+      max = Math.max(max, n);
+    }
+  }
+  return [min, max];
 }
 
 /** Menor valor por aula ("a partir de"), ou null se a tabela está vazia. */
