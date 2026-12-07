@@ -1084,7 +1084,7 @@ export interface FichaDoAlunoEstudio {
   treino: Record<number, string>;
   /** Reposições para usar (decisão 100), da que vence primeiro. */
   /** null: quem está vendo não dá aula para o aluno (o banco não mostra as reposições). */
-  reposicoes: { modalidade: string; validoAte: string }[] | null;
+  reposicoes: { id: string; modalidade: string; validoAte: string; podeRemover: boolean }[] | null;
   /** Decisão 127: turmas do aluno, as turmas do estúdio (para trocar) e as pausas de agora em diante. */
   minhasTurmas: string[];
   turmasDoEstudio: { id: string; dia: number; inicioMin: number; duracaoMin: number; modalidade: string; livres: number }[];
@@ -1149,7 +1149,7 @@ export async function fichaDoAlunoEstudio(estudioAlunoId: string): Promise<{ ok:
       objetivosEstudio: f.objetivos_estudio ?? "",
       dias: (f.dias ?? []).map(Number),
       treino: Object.fromEntries((f.treino ?? []).map((t) => [t.dia, t.texto])),
-      reposicoes: erroReps ? null : ((reps ?? []) as { modalidade: string; valido_ate: string }[]).map((r) => ({ modalidade: r.modalidade, validoAte: r.valido_ate })),
+      reposicoes: erroReps ? null : ((reps ?? []) as { id: string; modalidade: string; valido_ate: string; pode_remover: boolean }[]).map((r) => ({ id: r.id, modalidade: r.modalidade, validoAte: r.valido_ate, podeRemover: !!r.pode_remover })),
       minhasTurmas,
       turmasDoEstudio: ((turmas ?? []) as { id: string; modalidade: string; dia_semana: number; inicio_min: number; duracao_min: number; vagas: number }[]).map((t) => ({
         id: t.id,
@@ -1174,6 +1174,13 @@ export async function salvarAnotacoesDoAluno(estudioAlunoId: string, campo: "lim
     p_objetivos: campo === "objetivos" ? (texto ?? "") : null,
   });
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar (falta atualizar o banco: migração 43).") } : { ok: true };
+}
+
+/** Decisão 141: a coordenação remove uma reposição ainda não usada. */
+export async function removerReposicaoDoEstudio(reposicaoId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("remover_reposicao_estudio", { p_reposicao: reposicaoId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível remover (falta atualizar o banco: migração 90).") } : { ok: true };
 }
 
 /** O que o aluno treina num dia da semana (texto vazio apaga). */

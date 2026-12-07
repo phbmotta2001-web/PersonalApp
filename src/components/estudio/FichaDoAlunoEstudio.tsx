@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { fichaDoAlunoEstudio, salvarAnotacoesDoAluno, salvarTreinoDoAluno, type FichaDoAlunoEstudio as Ficha } from "@/data/estudio";
+import { fichaDoAlunoEstudio, removerReposicaoDoEstudio, salvarAnotacoesDoAluno, salvarTreinoDoAluno, type FichaDoAlunoEstudio as Ficha } from "@/data/estudio";
 import { dataCurta } from "@/lib/expediente";
 import { EditorDeTreino } from "../EditorDeTreino";
 import { RespostasDoAluno } from "./RespostasDoAluno";
 import { HorariosDoAluno, PausaDoAluno } from "./HorariosEPausaDoAluno";
 import { Aviso } from "../Formulario";
+import { confirmar } from "../Confirmacao";
+import { Icone } from "../Icone";
 
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" } as const;
 const CAIXA = "flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3";
@@ -20,6 +22,8 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
+  const [removendo, setRemovendo] = useState<string | null>(null);
+  const [erroRep, setErroRep] = useState<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -50,13 +54,39 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
             <p className="text-[15px] font-bold">
               {ficha.reposicoes.length} {ficha.reposicoes.length === 1 ? "reposição" : "reposições"} para usar
             </p>
-            <ul className="text-[15px] text-ink-2">
-              {ficha.reposicoes.map((r, i) => (
-                <li key={i}>
-                  {r.modalidade} · vale até {dataCurta(r.validoAte)}
+            <ul className="flex flex-col text-[15px] text-ink-2">
+              {ficha.reposicoes.map((r) => (
+                <li key={r.id} className="flex min-h-11 items-center gap-2">
+                  <span className="flex-1">
+                    {r.modalidade} · vale até {dataCurta(r.validoAte)}
+                  </span>
+                  {r.podeRemover && (
+                    <button
+                      type="button"
+                      disabled={removendo === r.id}
+                      aria-label={`Remover a reposição de ${r.modalidade} que vale até ${dataCurta(r.validoAte)}`}
+                      onClick={async () => {
+                        const ok = await confirmar(
+                          `Remover esta reposição? ${r.modalidade}, vale até ${dataCurta(r.validoAte)}. O aluno deixa de poder usá-la.`,
+                          { botao: "Remover", perigo: true },
+                        );
+                        if (!ok) return;
+                        setRemovendo(r.id);
+                        const res = await removerReposicaoDoEstudio(r.id);
+                        setRemovendo(null);
+                        if (!res.ok) return setErroRep(res.erro);
+                        setErroRep(null);
+                        recarregar();
+                      }}
+                      className="grid size-11 place-items-center rounded-full text-ink-3 active:bg-surface-2 disabled:opacity-50"
+                    >
+                      <Icone nome="fechar" className="size-[18px]" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
+            <Aviso>{erroRep}</Aviso>
           </>
         )}
       </div>
