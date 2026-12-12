@@ -60,13 +60,13 @@ export function AgendarExperimental({
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="rounded-[12px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info">
+      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info">
         + Agendar aula experimental
       </button>
     );
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-info bg-surface p-4" aria-label="Agendar aula experimental">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-info bg-surface p-4" aria-label="Agendar aula experimental">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 font-bold">Aula experimental</h2>
         <button

@@ -276,7 +276,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                 href={`/agenda/calendario?ver=semana&dia=${d.data}`}
                 scroll={false}
                 aria-current={ativo ? "date" : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-[12px] py-2 text-[13px] ${
+                className={`flex flex-col items-center gap-0.5 rounded-[16px] py-2 text-[13px] ${
                   ativo ? "bg-ink text-app" : p > 0 ? "border border-dashed border-info bg-info-soft/60 text-ink-2" : "border border-line bg-surface text-ink-2"
                 }`}
               >
@@ -294,7 +294,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
         )}
 
         <div className="flex flex-col gap-3 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2">
-        <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Dia escolhido">
+        <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Dia escolhido">
           <h2 className="text-[17px] font-bold">
             {rotuloDoDia} <span className="font-normal text-ink-3 tabular-nums">{dataCurta(dia)}</span>
           </h2>
@@ -302,7 +302,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
             <Link
               key={a.vinculoId}
               href={`/agenda/alunos/${a.vinculoId}`}
-              className="flex items-center gap-2 rounded-[12px] bg-gold-soft px-3 py-2 text-[15px] text-gold"
+              className="flex items-center gap-2 rounded-full bg-gold-soft px-3 py-2 text-[15px] text-gold"
             >
               <Icone nome="estrela" className="size-4 shrink-0" />
               <span>
@@ -313,7 +313,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
           {feriado && (
             <Link
               href="/agenda/feriados"
-              className={`flex flex-col rounded-[12px] px-3 py-2 text-[15px] ${trabalhaNoFeriado(regraFeriados, dia) ? "bg-surface-2 text-ink-2" : "bg-gold-soft text-gold"}`}
+              className={`flex flex-col rounded-[16px] px-3 py-2 text-[15px] ${trabalhaNoFeriado(regraFeriados, dia) ? "bg-surface-2 text-ink-2" : "bg-gold-soft text-gold"}`}
             >
               <strong>Feriado: {feriado.nome}</strong>
               <span className="text-[13px]">
@@ -324,7 +324,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
             </Link>
           )}
           {doDia.bloqueios.filter((b) => !b.startsWith("Feriado: ")).length > 0 && (
-            <Link href="/agenda/bloqueios" className="flex items-center gap-2 rounded-[12px] bg-gold-soft px-3 py-2 text-[13px] text-gold">
+            <Link href="/agenda/bloqueios" className="flex items-center gap-2 rounded-full bg-gold-soft px-3 py-2 text-[13px] text-gold">
               <span className="flex-1">Bloqueado: {doDia.bloqueios.filter((b) => !b.startsWith("Feriado: ")).join(", ")}</span>
               <span className="font-semibold">desfazer ›</span>
             </Link>
@@ -356,7 +356,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                     {l.tipo === "turma" && l.turma ? (
                       <Link
                         href={`/agenda/turma/${l.turma.id}`}
-                        className="flex items-start gap-2 rounded-[12px] border-l-[3px] border-estudio bg-estudio-soft px-3 py-2 text-estudio"
+                        className="flex items-start gap-2 rounded-[16px] border-l-[3px] border-estudio bg-estudio-soft px-3 py-2 text-estudio"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[15px] font-bold">
@@ -381,7 +381,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                     ) : l.tipo === "pausa" && a ? (
                       <Link
                         href={novaAula(l.min)}
-                        className="flex flex-col rounded-[12px] border border-dashed border-info bg-info-soft/60 px-3 py-2 text-info"
+                        className="flex flex-col rounded-[16px] border border-dashed border-info bg-info-soft/60 px-3 py-2 text-info"
                       >
                         <span className="truncate text-[15px] font-bold">{a.nome.split(" ")[0]} · em pausa</span>
                         <span className="text-[13px]">Livre para reposição ou aula avulsa · marcar aqui</span>
@@ -389,7 +389,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                     ) : a && s ? (
                       <Link
                         href={`/agenda/aula/${a.id}`}
-                        className={`flex items-start gap-2 rounded-[12px] px-3 py-2 ${
+                        className={`flex items-start gap-2 rounded-[16px] px-3 py-2 ${
                           riscada ? "bg-surface-2 text-ink-3" : "border-l-[3px] border-brand bg-brand-soft/70"
                         }`}
                       >
@@ -494,7 +494,7 @@ function GradeDaSemana({
   const altura = (ate - de) * PX_POR_MIN;
 
   return (
-    <div className="hidden overflow-hidden rounded-[20px] border border-line bg-surface lg:col-start-1 lg:row-start-2 lg:block" aria-label="Grade da semana">
+    <div className="hidden overflow-hidden rounded-[24px] border border-line bg-surface lg:col-start-1 lg:row-start-2 lg:block" aria-label="Grade da semana">
       <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line">
         <span />
         {dias.map((d) => (

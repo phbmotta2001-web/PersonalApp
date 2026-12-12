@@ -48,7 +48,7 @@ async function Conteudo() {
     const [empresa, equipe] = await Promise.all([souContaEmpresa(), souDaEquipe()]);
     if (empresa || equipe) return <CriarEstudio inicial={await estudioDoCadastro()} />;
     return (
-      <div className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5 text-ink-2">
+      <div className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5 text-ink-2">
         <p>
           O estúdio é cadastrado pela coordenação, com a <b>conta empresarial</b>. Para dar aula num estúdio, peça à coordenação o
           link de convite.
@@ -60,7 +60,7 @@ async function Conteudo() {
     );
   }
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+    <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
       {coordeno.map((e) => (
         <li key={e.id}>
           <Link href={`/estudio/${e.id}`} className="flex items-center py-3 font-semibold">

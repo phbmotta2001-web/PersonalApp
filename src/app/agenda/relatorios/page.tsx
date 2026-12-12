@@ -57,11 +57,11 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/rel
         </div>
 
         {comTreino.length === 0 ? (
-          <p className="rounded-[20px] border border-line bg-surface p-4 text-[15px] text-ink-3">
+          <p className="rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-3">
             Nenhum aluno com treino registrado em {nomeDoMes(mes, true)}. O relatório sai dos exercícios marcados no treino em andamento.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+          <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
             {comTreino.map((r) => (
               <li key={r.vinculoId}>
                 <Link href={`/agenda/alunos/${r.vinculoId}/relatorio?mes=${mes}`} className="flex items-center gap-3 py-3">

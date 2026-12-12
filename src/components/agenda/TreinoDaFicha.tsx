@@ -27,7 +27,7 @@ export function TreinoDaFicha({
   const lista = [...treino.treinos].sort((a, b) => a.n - b.n);
   if (quem === "aluno" && lista.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label={titulo ?? "Treinos"}>
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label={titulo ?? "Treinos"}>
       <div className="flex items-center gap-2">
         <Icone nome="estrela" className="size-[18px] text-brand" />
         <h3 className="flex-1 text-[17px] font-bold">{titulo ?? (quem === "aluno" ? "Seus treinos" : "Treinos")}</h3>

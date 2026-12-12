@@ -73,7 +73,7 @@ async function Conteudo() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Números da beta">
         {numeros.map(([titulo, valor, detalhe]) => (
-          <div key={titulo} className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface p-4">
+          <div key={titulo} className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface p-4">
             <span className="text-[13px] text-ink-3">{titulo}</span>
             <span className="font-display text-[28px] leading-none font-extrabold tabular-nums">{valor}</span>
             {detalhe && <span className="text-[13px] text-ink-3">{detalhe}</span>}
@@ -90,7 +90,7 @@ async function Conteudo() {
             {painel.personais.map((p) => {
               const s = situacao(p);
               return (
-                <li key={p.email} className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+                <li key={p.email} className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[17px] font-bold">{p.nome}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${s.tom}`}>{s.texto}</span>

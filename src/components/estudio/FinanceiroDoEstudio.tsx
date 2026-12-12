@@ -156,7 +156,7 @@ export function AjustesDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4" aria-label="Estúdio e professores">
+      <section className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-4" aria-label="Estúdio e professores">
         <label className={ROTULO}>
           Nome
           <input value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} className={ESTILO_CAIXA} />
@@ -226,7 +226,7 @@ function FuncionamentoDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Funcionamento">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Funcionamento">
       <div>
         <h2 className="font-bold">Dias e horários de funcionamento</h2>
         <p className="text-[13px] text-ink-3">
@@ -268,7 +268,7 @@ function TabelaDeMensalidades({ estudio }: { estudio: EstudioCompleto }) {
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Mensalidades">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Mensalidades">
       <div>
         <h2 className="font-bold">Mensalidades</h2>
         <p className="text-[13px] text-ink-3">Pelo número de turmas por semana do aluno. Deixe vazio o que o estúdio não oferece.</p>
@@ -290,7 +290,7 @@ function TabelaDeMensalidades({ estudio }: { estudio: EstudioCompleto }) {
           ))}
         </div>
         {planos.map((p) => (
-          <div key={p.meses} className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
+          <div key={p.meses} className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3">
             <p className="text-[15px] font-bold">{NOME_PLANO[p.meses]} · valor por mês</p>
             <div className="flex flex-wrap gap-2">
               <Chip ativo={p.pagamento === "mensal"} onClick={() => setPlanos(planos.map((x) => (x.meses === p.meses ? { ...x, pagamento: "mensal" } : x)))}>
@@ -365,7 +365,7 @@ function PixDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
   const [ocupado, iniciar] = useTransition();
   const tipo = TIPOS_CHAVE_PIX.find((t) => t.valor === pix.tipo)!;
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Pix do estúdio">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Pix do estúdio">
       <div>
         <h2 className="font-bold">Pix do estúdio</h2>
         <p className="text-[13px] text-ink-3">Os alunos pagam a mensalidade direto nesta chave.</p>
@@ -437,11 +437,11 @@ export function ValorDoProfessor({ estudio, membro }: { estudio: EstudioCompleto
       </button>
     );
   return (
-    <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
+    <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3">
       <CamposDoModelo modelo={modelo} valores={valores} mudar={setValores} padrao={estudio.config.valores} />
       <Aviso>{erro}</Aviso>
       <div className="flex flex-wrap gap-3 text-[15px] font-bold">
-        <button type="button" disabled={ocupado} onClick={() => salvar(valores)} className="rounded-[12px] bg-brand px-3 py-1.5 text-brand-ink">
+        <button type="button" disabled={ocupado} onClick={() => salvar(valores)} className="rounded-full bg-brand px-3 py-1.5 text-brand-ink">
           {ocupado ? "Salvando…" : "Salvar"}
         </button>
         {proprio(membro.valores) && (
@@ -540,7 +540,7 @@ export function MensalidadeDoAluno({ estudio, aluno }: { estudio: EstudioComplet
             if (r.ok) router.refresh();
           })
         }
-        className="self-start rounded-[12px] bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
+        className="self-start rounded-full bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
       >
         {ocupado ? "Salvando…" : aluno.diaVencimento ? "Salvar mensalidade" : "Começar a cobrar"}
       </button>
@@ -587,7 +587,7 @@ function GraficoDoEstudio({
   const maior = Math.max(1, ...historico.map((h) => Math.max(academia ? 0 : Math.max(h.receita, h.prevista ?? 0), h.professores)));
   const barra = (v: number) => `${v > 0 ? Math.max(3, Math.round((v / maior) * 100)) : 0}%`;
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Meses anteriores">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Meses anteriores">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h3 className="flex-1 text-[17px] font-bold">{academia ? "Professores por mês" : "Receita × professores"}</h3>
         {!academia && (
@@ -689,7 +689,7 @@ function PlanosDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
       {linhas.length === 0 ? (
         <p className="text-ink-3">Cadastre a tabela de mensalidades em Ajustes e as turmas dos alunos para ver os planos.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {linhas.map((v) => {
             const p = planos.get(v);
             const preco = estudio.config.precos[v];
@@ -810,7 +810,7 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
   const mostrar = todos ? devendo : proximos;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Projeção do mês">
+    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Projeção do mês">
       <span className="text-[15px] font-semibold opacity-85">Projeção do mês</span>
       <p className="font-display leading-none font-extrabold">
         <span className="text-[34px] sm:text-[44px]">{centavosParaReais(arrecadado)}</span>
@@ -822,7 +822,7 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
       <p className="text-[17px] font-bold">{falta > 0 ? `Faltam ${centavosParaReais(falta)}` : total > 0 ? "Tudo recebido!" : "Nenhuma mensalidade neste mês."}</p>
 
       {devendo.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-[20px] bg-surface p-3.5 text-ink">
+        <div className="flex flex-col gap-1 rounded-[24px] bg-surface p-3.5 text-ink">
           <h3 className="text-[15px] font-bold">Alunos que ainda não pagaram ({devendo.length})</h3>
           {mostrar.length === 0 && <p className="py-1 text-[15px] text-ink-3">Ninguém vence nos próximos 7 dias.</p>}
           <ul className="flex flex-col divide-y divide-line">
@@ -907,7 +907,7 @@ function VisaoGeral({ estudio, custo }: { estudio: EstudioCompleto; custo: numbe
 
 function Cartao({ rotulo, valor, texto, cor = "text-ink" }: { rotulo: string; valor: string; texto: string; cor?: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-[20px] border border-line bg-surface p-3">
+    <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`text-[17px] font-extrabold tabular-nums sm:text-[24px] ${cor}`}>{valor}</p>
       <p className="text-[13px] text-ink-3">{texto}</p>
@@ -926,7 +926,7 @@ function CustoComProfissionais({ estudio, custos, previsto, receita }: { estudio
   return (
     <section className="flex flex-col gap-2" aria-label="Custo com profissionais">
       <h3 className="text-[17px] font-bold">Custo com profissionais</h3>
-      <ul className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-surface p-4">
+      <ul className="flex flex-col gap-2.5 rounded-[24px] border border-line bg-surface p-4">
         {linhas.map((l) => (
           <li key={l.id} className="flex flex-col gap-1">
             <span className="flex gap-2 text-[15px]">
@@ -976,7 +976,7 @@ function GraficoDeCrescimento({ crescimento, ticket }: { crescimento: MesDeAluno
   const fim = projecao[2];
   const porMes = Math.round(ritmo * 10) / 10;
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Crescimento">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Crescimento">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h3 className="flex-1 text-[17px] font-bold">Crescimento de alunos</h3>
         <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
@@ -1140,7 +1140,7 @@ function Professores({ estudio, mes, dados, atualizar }: { estudio: EstudioCompl
       {dados.professores.length === 0 ? (
         <p className="text-ink-3">Nenhum professor neste mês.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {dados.professores.map((p) => (
             <li key={p.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
               <span className="min-w-0 flex-1">
@@ -1177,7 +1177,7 @@ function Professores({ estudio, mes, dados, atualizar }: { estudio: EstudioCompl
                       atualizar();
                     })
                   }
-                  className="rounded-[12px] bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink disabled:opacity-40"
+                  className="rounded-full bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink disabled:opacity-40"
                 >
                   Marcar pago
                 </button>
@@ -1221,14 +1221,14 @@ function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCom
         </button>
       </div>
       {semVencimento > 0 && (
-        <p className="rounded-[12px] bg-gold-soft px-3 py-2 text-[15px] text-gold">
+        <p className="rounded-[16px] bg-gold-soft px-3 py-2 text-[15px] text-gold">
           {semVencimento} aluno{semVencimento === 1 ? "" : "s"} sem dia de vencimento: abra em Alunos para começar a cobrar.
         </p>
       )}
       {dados.mensalidades.length === 0 ? (
         <p className="text-ink-3">Nenhuma mensalidade neste mês. Elas aparecem 7 dias antes do vencimento.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {dados.mensalidades.map((c) => {
             const s = situacaoDaCobranca(c, hoje);
             return (
@@ -1245,7 +1245,7 @@ function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCom
                 <span className="flex gap-3 text-[13px] font-semibold">
                   {c.situacao === "aberta" ? (
                     <>
-                      <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "paga")} className="rounded-[12px] bg-brand px-3 py-1.5 font-bold text-brand-ink">
+                      <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "paga")} className="rounded-full bg-brand px-3 py-1.5 font-bold text-brand-ink">
                         Recebido
                       </button>
                       <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "cancelada")} className="text-ink-3">

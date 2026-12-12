@@ -74,7 +74,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
         <p className="text-[15px]">{personal.nomeCompleto}</p>
       </header>
 
-      <section className="flex flex-col gap-1 rounded-[20px] bg-brand p-4 text-brand-ink print:bg-transparent print:p-0 print:text-ink">
+      <section className="flex flex-col gap-1 rounded-[24px] bg-brand p-4 text-brand-ink print:bg-transparent print:p-0 print:text-ink">
         <span className="text-[13px] opacity-85">Recebido dos alunos no mês</span>
         <span className="font-display text-[30px] leading-tight font-extrabold">{centavosParaReais(total)}</span>
         <span className="text-[13px] opacity-85">
@@ -85,7 +85,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
       {recebimentos.length > 0 && <BaixarRelatorio mes={mes} recebimentos={recebimentos} />}
 
       {porPagador.length > 0 && (
-        <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Total por quem pagou">
+        <section className="flex flex-col rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Total por quem pagou">
           <h2 className="pb-1 text-[17px] font-semibold">Total por quem pagou</h2>
           <ul className="flex flex-col divide-y divide-line">
             {porPagador.map(([nome, centavos]) => (
@@ -98,7 +98,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
         </section>
       )}
 
-      <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Pagamentos">
+      <section className="flex flex-col rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Pagamentos">
         <h2 className="pb-1 text-[17px] font-semibold">Pagamentos</h2>
         {recebimentos.length === 0 ? (
           <p className="py-2 text-[15px] text-ink-3">Nenhum pagamento marcado como pago neste mês.</p>
@@ -120,7 +120,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/fin
         )}
       </section>
 
-      <section className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3 print:hidden" aria-label={`Ano de ${mes.slice(0, 4)}`}>
+      <section className="flex flex-col rounded-[24px] border border-line bg-surface px-4 py-3 print:hidden" aria-label={`Ano de ${mes.slice(0, 4)}`}>
         <h2 className="flex pb-1 text-[17px] font-semibold">
           <span className="flex-1">Ano de {mes.slice(0, 4)}</span>
           <span className="tabular-nums">{centavosParaReais(totalAno)}</span>

@@ -51,7 +51,7 @@ export function FormValores({ inicial, continuar }: { inicial: TabelaDeValores; 
           não oferece. Cada mensalidade conta as aulas marcadas no mês: valor da aula × aulas (8, 9 ou 10 em 2x por semana).
         </p>
 
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {VEZES_POR_SEMANA.map((v) => {
             const aula = tabela[v];
             return (

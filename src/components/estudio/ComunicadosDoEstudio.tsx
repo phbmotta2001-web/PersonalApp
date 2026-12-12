@@ -44,7 +44,7 @@ export function ComunicadosDoEstudio({
   const mensagem = (nome: string, t: string) => `Olá, ${nome.split(" ")[0]}! Recado de ${estudio}:\n\n${t}`;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Comunicados">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Comunicados">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 font-bold">Comunicados</h2>
         {!aberto && (
@@ -56,7 +56,7 @@ export function ComunicadosDoEstudio({
 
       {aberto &&
         (para ? (
-          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
+          <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3 text-[15px]">
             <p className="font-semibold">
               Enviado para {para.lista.length} aluno{para.lista.length === 1 ? "" : "s"}. Quem tem o app vê no Início. Mande também pelo WhatsApp:
             </p>
@@ -101,7 +101,7 @@ export function ComunicadosDoEstudio({
               </div>
             </fieldset>
             {!todos && (
-              <ul className="flex max-h-72 flex-col divide-y divide-line overflow-y-auto rounded-[12px] border border-line bg-surface px-3">
+              <ul className="flex max-h-72 flex-col divide-y divide-line overflow-y-auto rounded-[16px] border border-line bg-surface px-3">
                 {alunos.map((a) => (
                   <li key={a.id}>
                     <label className="flex min-h-11 items-center gap-3 text-[15px]">

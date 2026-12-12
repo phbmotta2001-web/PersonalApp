@@ -53,7 +53,7 @@ const linhaVazia = (): Linha => ({ chave: proximaChave++, nome: "", series: "3",
 // Escolha pequena dentro do rótulo do campo (kg/lb/placas, repetições/segundos).
 const ESCOLHA = "-my-1 rounded-[6px] bg-transparent py-0.5 text-[13px] font-bold text-brand outline-none";
 
-const CAMPO = "min-h-11 rounded-[12px] border border-line bg-surface px-2.5 text-[15px] text-ink outline-none focus:border-brand";
+const CAMPO = "min-h-11 rounded-[16px] border border-line bg-surface px-2.5 text-[15px] text-ink outline-none focus:border-brand";
 
 export function EditorDoTreinoDoDia({
   vinculoId,
@@ -251,7 +251,7 @@ export function EditorDoTreinoDoDia({
         <h2 className="text-[15px] font-bold text-ink-2">Exercícios</h2>
         <ol className="flex flex-col gap-2.5">
           {linhas.map((l, i) => (
-            <li key={l.chave} className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
+            <li key={l.chave} className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface p-3">
               <div className="flex items-center gap-2">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[13px] font-bold text-ink-2">{i + 1}</span>
                 <NomeDoExercicio
@@ -342,7 +342,7 @@ export function EditorDoTreinoDoDia({
                 </label>
               </div>
               {l.proxima && !l.limpar && (
-                <div className="flex flex-col gap-1 rounded-[12px] bg-surface-2 px-2.5 py-2 text-[13px] text-ink-2">
+                <div className="flex flex-col gap-1 rounded-[16px] bg-surface-2 px-2.5 py-2 text-[13px] text-ink-2">
                   <p>
                     <b>Próxima aula:</b> {l.proxima}
                   </p>
@@ -393,7 +393,7 @@ export function EditorDoTreinoDoDia({
             setSujo(true);
             setLinhas((ls) => [...ls, linhaVazia()]);
           }}
-          className="min-h-11 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
+          className="min-h-11 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand"
         >
           + Adicionar exercício
         </button>
@@ -404,19 +404,19 @@ export function EditorDoTreinoDoDia({
         type="button"
         disabled={ocupado}
         onClick={salvar}
-        className="min-h-12 rounded-[12px] bg-brand text-[15px] font-bold text-brand-ink"
+        className="min-h-12 rounded-full bg-brand text-[15px] font-bold text-brand-ink"
       >
         {ocupado ? "Salvando…" : "Salvar treino"}
       </button>
 
       {confirmarApagar ? (
-        <div className="flex flex-col gap-2 rounded-[12px] border border-bad/40 p-3">
+        <div className="flex flex-col gap-2 rounded-[16px] border border-bad/40 p-3">
           <p className="text-[15px]">Remover {nomeInicial}? O que já foi registrado nas aulas continua no gráfico e no relatório.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={ocupado} onClick={remover} className="min-h-11 rounded-[12px] bg-bad font-bold text-white">
+            <button type="button" disabled={ocupado} onClick={remover} className="min-h-11 rounded-full bg-bad font-bold text-white">
               Remover
             </button>
-            <button type="button" onClick={() => setConfirmarApagar(false)} className="min-h-11 rounded-[12px] border border-line font-bold">
+            <button type="button" onClick={() => setConfirmarApagar(false)} className="min-h-11 rounded-full border border-line font-bold">
               Voltar
             </button>
           </div>

@@ -54,7 +54,7 @@ export function CadastrarAlunoDaEquipe({
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="rounded-[12px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
+      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
         + Cadastrar aluno
       </button>
     );
@@ -63,7 +63,7 @@ export function CadastrarAlunoDaEquipe({
     const mensagem = mensagemDoConviteDoEstudio(feito.nome, estudioNome, feito.link, feito.jaUsa);
     return (
       <>
-      <section className="flex flex-col gap-3 rounded-[20px] border border-estudio/40 bg-surface p-4" aria-label="Aluno cadastrado">
+      <section className="flex flex-col gap-3 rounded-[24px] border border-estudio/40 bg-surface p-4" aria-label="Aluno cadastrado">
         <p className="font-bold">{feito.nome} está no estúdio.</p>
         <p className="text-[15px] text-ink-2">
           {feito.jaUsa ? "Já usa o P-Bell: mande o link para entrar na turma" : "Mande o link do app"} (vale 14 dias). A coordenação foi avisada.
@@ -88,7 +88,7 @@ export function CadastrarAlunoDaEquipe({
           </button>
         </div>
       </section>
-      <button type="button" onClick={limpar} className="rounded-[12px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
+      <button type="button" onClick={limpar} className="rounded-[16px] border border-estudio/40 bg-estudio-soft/50 px-4 py-3 text-left font-bold text-estudio">
         + Cadastrar aluno
       </button>
       </>
@@ -96,7 +96,7 @@ export function CadastrarAlunoDaEquipe({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-estudio/40 bg-surface p-4" aria-label="Cadastrar aluno">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-estudio/40 bg-surface p-4" aria-label="Cadastrar aluno">
       <h2 className="font-bold">Cadastrar aluno</h2>
       <Campo id="cad-nome" rotulo="Nome">
         <input id="cad-nome" value={nome} maxLength={80} autoComplete="off" onChange={(e) => setNome(e.target.value)} className={ESTILO_CAIXA} />

@@ -9,10 +9,10 @@ import { DIAS, dataCurta, minParaHora } from "@/lib/expediente";
 import { Aviso } from "../Formulario";
 import { GradeDeTurmas } from "./GradeDeTurmas";
 
-const CAIXA = "flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3";
+const CAIXA = "flex flex-col gap-2 rounded-[16px] border border-line bg-surface p-3";
 const TITULO = "text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
 const BOTAO = "self-start text-[15px] font-bold text-estudio";
-const BOTAO_CHEIO = "rounded-[12px] bg-estudio px-4 py-2 text-[15px] font-bold text-white dark:bg-estudio-fundo";
+const BOTAO_CHEIO = "rounded-[16px] bg-estudio px-4 py-2 text-[15px] font-bold text-white dark:bg-estudio-fundo";
 const nomeDoDia = (d: number) => DIAS.find((x) => x.valor === d)?.curto ?? "";
 
 /**

@@ -48,7 +48,7 @@ export function NomeDoExercicio({
       {sugestoes.length > 0 && (
         <ul
           aria-label="Nomes que você já usa"
-          className="absolute inset-x-0 top-full z-20 mt-1 flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface shadow-lg"
+          className="absolute inset-x-0 top-full z-20 mt-1 flex flex-col overflow-hidden rounded-[16px] border border-line bg-surface shadow-lg"
         >
           {sugestoes.map((nome) => (
             <li key={nome} className="border-b border-line last:border-b-0">

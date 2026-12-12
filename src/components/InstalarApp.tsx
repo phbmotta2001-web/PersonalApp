@@ -67,9 +67,9 @@ export function InstalarApp() {
   if (modo === "escondido") return null;
 
   return (
-    <section className="flex items-start gap-3 rounded-[20px] border border-brand bg-brand-soft p-4" aria-label="Instalar o P-Bell">
+    <section className="flex items-start gap-3 rounded-[24px] border border-brand bg-brand-soft p-4" aria-label="Instalar o P-Bell">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icones/icone-192.png" alt="" className="size-11 shrink-0 rounded-[12px]" />
+      <img src="/icones/icone-192.png" alt="" className="size-11 shrink-0 rounded-[16px]" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="text-[15px] font-bold text-brand">Instale o P-Bell no seu celular</p>
         {modo === "botao" ? (
@@ -90,12 +90,12 @@ export function InstalarApp() {
                 const { outcome } = await evento.userChoice;
                 if (outcome === "accepted") setModo("escondido");
               }}
-              className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink"
+              className="rounded-full bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink"
             >
               Instalar o P-Bell
             </button>
           )}
-          <button type="button" onClick={dispensar} className="rounded-[12px] px-2 py-2 text-[15px] font-semibold text-ink-3">
+          <button type="button" onClick={dispensar} className="rounded-full px-2 py-2 text-[15px] font-semibold text-ink-3">
             Agora não
           </button>
         </div>

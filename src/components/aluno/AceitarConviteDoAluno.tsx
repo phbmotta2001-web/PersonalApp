@@ -12,7 +12,7 @@ export function AceitarConviteDoAluno({ codigo, estudio, geral = false }: { codi
   const [ocupado, iniciar] = useTransition();
   return (
     <div className="flex flex-col gap-3">
-      <p className="rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
+      <p className="rounded-[16px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
         O estúdio e os professores dele veem seu nome, suas aulas, faltas e reposições e, do seu perfil, seu objetivo, seu nível e suas
         limitações. Os outros alunos nunca veem seu nome.
       </p>

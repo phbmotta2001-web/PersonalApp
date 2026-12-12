@@ -108,7 +108,7 @@ async function Pedidos() {
   return (
     <ul className="flex flex-col gap-3 px-[18px] pb-6">
       {visoes.map(({ id: idPedido, criado_em, visao: v, personal }) => (
-        <li key={idPedido} className="rounded-[20px] border border-line bg-surface p-4">
+        <li key={idPedido} className="rounded-[24px] border border-line bg-surface p-4">
           <p className="text-[15px] font-bold">Pedido para {personal?.nome ?? "personal"}</p>
           <p className="mb-3 text-xs text-ink-3">
             {new Date(criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} ·{" "}

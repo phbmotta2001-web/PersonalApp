@@ -24,7 +24,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
   ].filter(Boolean) as string[];
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4" aria-label={regras.regras ? `Regras de ${primeiro}` : `Contrato de ${primeiro}`}>
+    <section className="flex flex-col gap-3 rounded-[24px] border-2 border-brand bg-surface p-4" aria-label={regras.regras ? `Regras de ${primeiro}` : `Contrato de ${primeiro}`}>
       <div className="flex items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
           <Icone nome="escudo" className="size-5" />
@@ -57,7 +57,7 @@ export function RegrasDoPersonal({ regras, nome }: { regras: RegrasPendentes; no
           <h3 className="text-[15px] font-bold">Contrato</h3>
           <div
             tabIndex={0}
-            className="max-h-72 overflow-y-auto rounded-[12px] border border-line bg-surface-2 p-3 text-[15px] leading-relaxed whitespace-pre-wrap"
+            className="max-h-72 overflow-y-auto rounded-[16px] border border-line bg-surface-2 p-3 text-[15px] leading-relaxed whitespace-pre-wrap"
           >
             {regras.contrato}
           </div>

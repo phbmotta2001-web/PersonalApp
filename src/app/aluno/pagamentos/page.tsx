@@ -65,7 +65,7 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
       <h1 className="text-[24px] font-extrabold">Pagamentos</h1>
       {planosNoEstudio.map(({ e, meses, fim }) => (
-        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-0.5 rounded-[20px] border border-line bg-surface p-4">
+        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-4">
           <span className="font-bold">{e.nome}</span>
           <span className="text-[15px] text-ink-2">
             Plano {NOME_DO_PLANO[meses].toLowerCase()}: vai até <b>{dataCompleta(fim)}</b> (renova sozinho)
@@ -74,12 +74,12 @@ async function Conteudo() {
         </Link>
       ))}
       {comCobranca.length === 0 && planosNoEstudio.length === 0 && (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Nenhuma cobrança por enquanto. Quando a sua matrícula tiver mensalidade, ela aparece aqui com o Pix.
         </p>
       )}
       {comCobranca.map(({ p, cobrancas, pix, plano }) => (
-        <section key={p.vinculoId} className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label={`Pagamentos para ${p.nome}`}>
+        <section key={p.vinculoId} className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label={`Pagamentos para ${p.nome}`}>
           {comCobranca.length > 1 && <h2 className="text-[17px] font-bold">Para {p.nome.split(" ")[0]}</h2>}
           {plano && (
             <p className="text-[15px] text-ink-2">

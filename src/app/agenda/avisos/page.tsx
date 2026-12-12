@@ -130,12 +130,12 @@ async function Conteudo() {
             {destino ? (
               <Link
                 href={destino}
-                className={`flex items-start gap-3 rounded-[12px] border p-3 ${a.lido ? "border-line bg-surface" : "border-brand bg-brand-soft"}`}
+                className={`flex items-start gap-3 rounded-[16px] border p-3 ${a.lido ? "border-line bg-surface" : "border-brand bg-brand-soft"}`}
               >
                 {conteudo}
               </Link>
             ) : (
-              <div className="flex items-start gap-3 rounded-[12px] border border-line bg-surface p-3">{conteudo}</div>
+              <div className="flex items-start gap-3 rounded-[16px] border border-line bg-surface p-3">{conteudo}</div>
             )}
           </li>
         );

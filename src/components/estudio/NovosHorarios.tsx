@@ -39,7 +39,7 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
     setIntervalos(intervalos.map((i, j) => (j !== k ? i : campo === "de" ? { de: v, ate: Math.max(i.ate, v + (turma ? duracao : 60)) } : { ...i, ate: v })));
 
   return (
-    <div className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-brand bg-surface p-4">
+    <div className="flex flex-col gap-3.5 rounded-[24px] border-[1.5px] border-brand bg-surface p-4">
       <h3 className="text-[17px] font-bold">Novos horários</h3>
       <div className="flex flex-wrap gap-2">
         <Chip ativo={!extra} onClick={() => setExtra(false)}>
@@ -93,7 +93,7 @@ export function NovosHorarios({ estudio, hoje, fechar, salvo }: { estudio: Estud
               <button
                 type="button"
                 onClick={() => setIntervalos(intervalos.filter((_, j) => j !== k))}
-                className="grid size-[52px] shrink-0 place-items-center rounded-[12px] border border-line text-[20px] text-ink-3"
+                className="grid size-[52px] shrink-0 place-items-center rounded-[16px] border border-line text-[20px] text-ink-3"
                 aria-label="Tirar este intervalo"
               >
                 ×

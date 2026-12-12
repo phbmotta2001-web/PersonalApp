@@ -29,7 +29,7 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
       {lista.map((f) => {
         const vez = f.situacao === "oferecida";
         return (
-          <div key={f.turmaId} className={`flex flex-col gap-3 rounded-[20px] border-2 p-4 ${vez ? "border-brand bg-brand-soft" : "border-info bg-info-soft"}`}>
+          <div key={f.turmaId} className={`flex flex-col gap-3 rounded-[24px] border-2 p-4 ${vez ? "border-brand bg-brand-soft" : "border-info bg-info-soft"}`}>
             <div>
               <p className={`text-[13px] font-bold tracking-wide uppercase ${vez ? "text-brand" : "text-info"}`}>
                 {vez ? "Abriu vaga para você" : "Lista de espera"}
@@ -53,7 +53,7 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
                   type="button"
                   disabled={ocupado}
                   onClick={() => agir(() => entrarNaTurma(f.turmaId))}
-                  className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
+                  className="min-h-12 flex-1 rounded-full bg-brand px-4 font-bold text-brand-ink"
                 >
                   Entrar na turma
                 </button>
@@ -64,7 +64,7 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
                 onClick={async () => {
                   if ((await confirmar(`Sair da lista de espera de ${f.turma}?`, { perigo: true }))) agir(() => sairDaFila(f.turmaId));
                 }}
-                className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
+                className="min-h-12 flex-1 rounded-full border border-line bg-surface px-4 font-bold text-bad"
               >
                 Sair da fila
               </button>

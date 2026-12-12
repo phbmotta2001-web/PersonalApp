@@ -56,7 +56,7 @@ export function AlunosEmExperimental({
       <Aviso>{erro}</Aviso>
       <ul className="flex flex-col gap-2">
         {estudio.experimentais.map((a) => (
-          <li key={a.id} className="flex flex-col gap-2 rounded-[20px] border border-l-[5px] border-line border-l-info bg-surface px-4 py-3">
+          <li key={a.id} className="flex flex-col gap-2 rounded-[24px] border border-l-[5px] border-line border-l-info bg-surface px-4 py-3">
             <button
               type="button"
               onClick={() => {
@@ -78,19 +78,19 @@ export function AlunosEmExperimental({
               </span>
             </button>
             {aberto === a.id && (
-              <div className="flex flex-col gap-2.5 rounded-[12px] bg-surface-2 p-3">
+              <div className="flex flex-col gap-2.5 rounded-[16px] bg-surface-2 p-3">
                 {cadastrando === a.id ? (
                   escolherTurmas(a.id)
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => setCadastrando(a.id)} className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink">
+                    <button type="button" onClick={() => setCadastrando(a.id)} className="min-h-12 flex-1 rounded-full bg-brand px-4 font-bold text-brand-ink">
                       Cadastrar aluno
                     </button>
                     <button
                       type="button"
                       disabled={ocupado}
                       onClick={() => desistiu(a.id, a.nome)}
-                      className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
+                      className="min-h-12 flex-1 rounded-full border border-line bg-surface px-4 font-bold text-bad"
                     >
                       Desistência
                     </button>
@@ -147,7 +147,7 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
   const geral = somar(() => "todos").get("todos")!;
 
   return (
-    <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Experimentais">
+    <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Experimentais">
       <div className="flex items-center gap-2 pb-1">
         <h2 className="flex-1 text-[17px] font-semibold">Experimentais</h2>
         <span className="text-[13px] text-ink-3">conversão</span>

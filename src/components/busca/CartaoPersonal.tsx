@@ -17,7 +17,7 @@ export function CartaoPersonal({
   return (
     <Link
       href={`/personais/${p.slug}`}
-      className="flex w-full items-start gap-3 rounded-[20px] border border-line bg-surface p-3.5 text-left transition-colors hover:border-brand"
+      className="flex w-full items-start gap-3 rounded-[24px] border border-line bg-surface p-3.5 text-left transition-colors hover:border-brand"
     >
       <Avatar nome={p.nome} cor={p.cor} />
       <div className="min-w-0 flex-1">

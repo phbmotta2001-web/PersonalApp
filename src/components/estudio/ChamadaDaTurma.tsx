@@ -45,7 +45,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[15px] text-ink-3">Quem você não marcar fica com presença.</p>
-      <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+      <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
         {alunos.map((a) => {
           const faltou = faltas.has(a.id);
           return (
@@ -73,7 +73,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                   aria-pressed={confirmados.has(a.id)}
                   aria-label={`${a.nome}: presente`}
                   onClick={() => marcar(a.id, "presente")}
-                  className={`flex h-11 items-center gap-1.5 rounded-[12px] border px-3 text-[15px] font-bold ${
+                  className={`flex h-11 items-center gap-1.5 rounded-full border px-3 text-[15px] font-bold ${
                     confirmados.has(a.id) ? "border-transparent bg-ok/10 text-ok" : "border-line text-ink-3"
                   }`}
                 >
@@ -89,7 +89,7 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                   aria-pressed={faltou}
                   aria-label={`${a.nome}: falta`}
                   onClick={() => marcar(a.id, "falta")}
-                  className={`flex h-11 items-center gap-1.5 rounded-[12px] border px-3 text-[15px] font-bold ${
+                  className={`flex h-11 items-center gap-1.5 rounded-full border px-3 text-[15px] font-bold ${
                     faltou ? "border-transparent bg-bad/10 text-bad" : "border-line text-ink-3"
                   }`}
                 >

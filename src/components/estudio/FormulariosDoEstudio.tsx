@@ -64,7 +64,7 @@ export function FormulariosDoEstudio({
       router.refresh();
     };
     return (
-      <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface pt-3">
+      <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface pt-3">
         <button type="button" onClick={() => setEditando(null)} className="flex items-center gap-1 self-start px-[18px] text-[15px] font-bold text-brand">
           <Icone nome="voltar" className="size-4" /> Formulários
         </button>
@@ -97,7 +97,7 @@ export function FormulariosDoEstudio({
       <button
         type="button"
         onClick={() => setEditando("novo")}
-        className="flex min-h-12 items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
+        className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand"
       >
         <Icone nome="mais" className="size-4" /> Novo formulário (pesquisa)
       </button>
@@ -143,7 +143,7 @@ function CartaoDoFormulario({
       : `Olá, ${e.nome.split(" ")[0]}! ${estudio} enviou o formulário "${f.nome}". Responda pelo app, leva poucos minutos: ${window.location.origin}/aluno/formulario/${e.respostaId}`;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
       <div>
         <div className="flex items-center gap-2">
           <h2 className="min-w-0 flex-1 text-[17px] font-bold">{f.nome}</h2>
@@ -171,7 +171,7 @@ function CartaoDoFormulario({
 
       {painel === "enviar" &&
         (enviados ? (
-          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
+          <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3 text-[15px]">
             {enviados.length === 0 ? (
               <p>Ninguém novo para receber: todos já têm este formulário para responder.</p>
             ) : (
@@ -202,7 +202,7 @@ function CartaoDoFormulario({
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
+          <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3">
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 text-[15px] font-bold text-ink-2">Para quem</legend>
               <div className="flex flex-wrap gap-2">
@@ -215,7 +215,7 @@ function CartaoDoFormulario({
               </div>
             </fieldset>
             {!todos && (
-              <ul className="flex max-h-72 flex-col divide-y divide-line overflow-y-auto rounded-[12px] border border-line bg-surface px-3">
+              <ul className="flex max-h-72 flex-col divide-y divide-line overflow-y-auto rounded-[16px] border border-line bg-surface px-3">
                 {alunos.map((a) => (
                   <li key={a.id}>
                     <label className="flex min-h-11 items-center gap-3 text-[15px]">
@@ -263,7 +263,7 @@ function CartaoDoFormulario({
         (!respostas ? (
           <p className="text-[15px] text-ink-3">Abrindo as respostas…</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-[12px] bg-surface-2 px-3">
+          <ul className="flex flex-col divide-y divide-line rounded-[16px] bg-surface-2 px-3">
             {respostas.map((r) => (
               <li key={r.id} className="py-2">
                 <button type="button" onClick={() => setAberta(aberta === r.id ? null : r.id)} className="flex w-full items-center gap-2 text-left">

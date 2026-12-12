@@ -114,7 +114,7 @@ export function SemanaDoEstudio({
         <Link
           href={`${base}${consulta(segunda, !todos)}`}
           scroll={false}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-line bg-surface text-[15px] font-bold text-estudio"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface text-[15px] font-bold text-estudio"
         >
           {todos ? "Ver só os meus horários" : "Ver todos os horários do estúdio"}
         </Link>
@@ -127,7 +127,7 @@ export function SemanaDoEstudio({
       </div>
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_200px] lg:items-start">
-        <div className="rounded-[12px] border border-line bg-surface p-3 lg:order-2 lg:sticky lg:top-4">
+        <div className="rounded-[16px] border border-line bg-surface p-3 lg:order-2 lg:sticky lg:top-4">
           <p className="mb-2 text-[13px] font-bold tracking-[0.05em] text-ink-3 uppercase">Professores</p>
           {legenda}
           <p className="mt-3 text-[13px] text-ink-3">
@@ -137,7 +137,7 @@ export function SemanaDoEstudio({
           </p>
         </div>
 
-        <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[20px] border border-line bg-surface lg:order-1">
+        <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface lg:order-1">
           <div className="grid" style={{ gridTemplateColumns: `48px repeat(${dias.length}, minmax(104px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {dias.map((d) => (
@@ -270,7 +270,7 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
 
 function Numero({ rotulo, valor, alerta = false }: { rotulo: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="rounded-[20px] border border-line bg-surface p-3">
+    <div className="rounded-[24px] border border-line bg-surface p-3">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`text-[20px] font-extrabold ${alerta ? "text-bad" : ""}`}>{valor}</p>
     </div>

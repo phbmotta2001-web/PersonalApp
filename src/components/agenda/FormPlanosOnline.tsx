@@ -34,7 +34,7 @@ export function FormPlanosOnline({ inicial, continuar }: { inicial: TabelaOnline
           Para alunos <strong>online e híbridos</strong>. Digite o valor <strong>total</strong> de cada plano (ex.: trimestral
           R$ 900 = uma cobrança de R$ 900 a cada 3 meses). Deixe em branco o que você não oferece.
         </p>
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {PLANOS_ONLINE.map((p) => {
             const valor = tabela[p.meses];
             return (

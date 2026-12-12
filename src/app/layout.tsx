@@ -1,17 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { Abertura } from "@/components/Abertura";
 import { RegistrarApp } from "@/components/RegistrarApp";
 import { ConfirmacaoNaTela } from "@/components/Confirmacao";
 import "./globals.css";
 
-const figtree = Figtree({
-  variable: "--font-figtree",
-  subsets: ["latin"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Decisão 144: Nunito, de pontas arredondadas, em todo o app (textos, títulos e números).
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
@@ -55,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${nunito.variable} h-full antialiased`}
       // O script da abertura põe uma classe aqui antes do React assumir.
       suppressHydrationWarning
     >

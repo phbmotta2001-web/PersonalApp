@@ -93,8 +93,8 @@ export function AtivarNotificacoes({ texto }: { texto: string }) {
   if (modo === "escondido") return null;
 
   return (
-    <section className="flex items-start gap-3 rounded-[20px] border border-brand bg-brand-soft p-4" aria-label="Notificações">
-      <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-brand text-brand-ink">
+    <section className="flex items-start gap-3 rounded-[24px] border border-brand bg-brand-soft p-4" aria-label="Notificações">
+      <span className="grid size-11 shrink-0 place-items-center rounded-[16px] bg-brand text-brand-ink">
         <Icone nome="sino" className="size-5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -113,12 +113,12 @@ export function AtivarNotificacoes({ texto }: { texto: string }) {
               type="button"
               onClick={ligar}
               disabled={ocupado}
-              className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-60"
+              className="rounded-full bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-60"
             >
               {ocupado ? "Ligando…" : "Ligar notificações"}
             </button>
           )}
-          <button type="button" onClick={dispensar} className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-ink-2">
+          <button type="button" onClick={dispensar} className="rounded-full px-3 py-2 text-[15px] font-semibold text-ink-2">
             {modo === "pedir" ? "Agora não" : "Entendi"}
           </button>
         </div>

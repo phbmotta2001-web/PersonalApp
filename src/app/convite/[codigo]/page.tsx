@@ -73,7 +73,7 @@ async function Conteudo({ params }: { params: PageProps<"/convite/[codigo]">["pa
       </p>
 
       {tipo === "personal" ? (
-        <form action={sair} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 text-[15px] text-ink-2">
+        <form action={sair} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-2">
           <p>Você está com uma conta de <b>personal</b>. Para aceitar este convite, use uma conta de aluno (com outro e-mail).</p>
           <button type="submit" className={ESTILO_BOTAO_SECUNDARIO}>
             Sair desta conta
@@ -83,7 +83,7 @@ async function Conteudo({ params }: { params: PageProps<"/convite/[codigo]">["pa
         <Aluno codigo={codigo} personal={convite.personalNome} aqui={aqui} />
       ) : (
         <>
-          <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+          <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
             <p className="font-bold">Já tem conta no P-Bell?</p>
             <p className="text-[15px] text-ink-3">Por exemplo, se você já treina com outro personal pelo app.</p>
             <Link href={`/entrar?voltar=${encodeURIComponent(aqui)}`} className={ESTILO_BOTAO_SECUNDARIO}>
@@ -111,7 +111,7 @@ async function Aluno({ codigo, personal, aqui }: { codigo: string; personal: str
 
   if (!perfilCompleto(conta))
     return (
-      <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
         <p className="font-bold">Falta pouco: complete seu perfil</p>
         <p className="text-[15px] text-ink-2">
           Para treinar com um personal pelo P-Bell, informe {juntarComE(faltaNoPerfil(conta))}. Assim ele conhece suas

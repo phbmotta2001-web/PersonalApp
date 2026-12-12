@@ -119,7 +119,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
             <h2 className="text-[17px] font-semibold">Horários livres</h2>
             <span className="text-[13px] text-ink-3">toda semana · aulas de 1 h</span>
           </div>
-          <ul className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 py-1">
+          <ul className="divide-y divide-line rounded-[24px] border border-line bg-surface px-4 py-1">
             {DIAS_SEMANA.map((d) => {
               const horas = personal.disponibilidade[d] ?? [];
               return (
@@ -166,7 +166,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
 
         <section className="flex flex-col gap-2.5">
           <h2 className="text-[17px] font-semibold">Planos</h2>
-          <ul className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 py-1">
+          <ul className="divide-y divide-line rounded-[24px] border border-line bg-surface px-4 py-1">
             {perfil.planos.map((pl) => (
               <li key={pl.vezesPorSemana} className="flex items-center gap-3 py-3">
                 <div className="flex-1">
@@ -203,7 +203,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
           {perfil.depoimentos.map((d) => (
             <figure
               key={d.autora}
-              className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-surface p-4"
+              className="flex flex-col gap-1.5 rounded-[24px] border border-line bg-surface p-4"
             >
               <figcaption className="flex justify-between gap-2">
                 <b>{d.autora}</b>
@@ -214,7 +214,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
           ))}
         </section>
 
-        <p className="flex items-start gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
+        <p className="flex items-start gap-2.5 rounded-[16px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
           <span className="mt-px text-brand">
             <Icone nome="relogio" />
           </span>
@@ -235,7 +235,7 @@ async function Perfil({ params }: { params: PageProps<"/personais/[slug]">["para
 
 function Numero({ valor, legenda }: { valor: string; legenda: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-[12px] border border-line bg-surface px-1.5 py-2.5 text-center">
+    <div className="flex flex-col-reverse rounded-[16px] border border-line bg-surface px-1.5 py-2.5 text-center">
       <dt className="text-[13px] leading-tight text-ink-3">{legenda}</dt>
       <dd className="font-display text-lg font-extrabold tabular-nums">{valor}</dd>
     </div>

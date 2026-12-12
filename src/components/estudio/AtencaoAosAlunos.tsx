@@ -15,7 +15,7 @@ export function AtencaoAosAlunos({ estudio, alunos }: { estudio: string; alunos:
       : `Oi, ${nome}! Você tem ${a.quantidade === 1 ? "1 reposição" : `${a.quantidade} reposições`} em ${estudio} que ${a.quantidade === 1 ? "vence" : "vencem"} até ${dataCurta(a.ate ?? "")}. Quer marcar?`;
   };
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-gold/50 bg-surface p-4" aria-label="Alunos que precisam de atenção">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-gold/50 bg-surface p-4" aria-label="Alunos que precisam de atenção">
       <h2 className="font-bold">Precisam de atenção</h2>
       <ul className="flex flex-col divide-y divide-line">
         {alunos.map((a) => (

@@ -73,7 +73,7 @@ export function FormFeriados({
             type="button"
             aria-pressed={regra.trabalha === o.valor}
             onClick={() => escolherGeral(o.valor)}
-            className={`flex flex-col gap-0.5 rounded-[20px] border-[1.5px] p-4 text-left ${
+            className={`flex flex-col gap-0.5 rounded-[24px] border-[1.5px] p-4 text-left ${
               regra.trabalha === o.valor ? "border-brand bg-brand-soft/60" : "border-line bg-surface"
             }`}
           >
@@ -86,7 +86,7 @@ export function FormFeriados({
       <section className="flex flex-col gap-2" aria-label="Próximos feriados">
         <h2 className="text-[13px] font-extrabold tracking-[0.06em] text-ink-3 uppercase">Próximos feriados</h2>
         <p className="text-[15px] text-ink-3">Toque num feriado para fazer diferente só nele.</p>
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {feriados.map((f) => {
             const trabalha = trabalhaNoFeriado(regra, f.data);
             return (

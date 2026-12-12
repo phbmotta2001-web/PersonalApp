@@ -55,7 +55,7 @@ async function Conteudo() {
       {!pix && (
         <Link
           href="/agenda/pix"
-          className="flex items-center gap-3 rounded-[20px] border-2 border-dashed border-brand bg-brand-soft p-4 text-brand"
+          className="flex items-center gap-3 rounded-[24px] border-2 border-dashed border-brand bg-brand-soft p-4 text-brand"
         >
           <span className="flex-1">
             <span className="block text-[15px] font-bold">Cadastre sua chave Pix</span>
@@ -80,7 +80,7 @@ async function Conteudo() {
       <Lista titulo="Pagas recentemente" cobrancas={pagas.slice(0, 15)} hoje={hoje} />
 
       {com.length === 0 && (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Nenhuma cobrança ainda. As mensalidades aparecem sozinhas uma semana antes do vencimento, a partir do valor e do
           vencimento de cada matrícula.
         </p>
@@ -97,7 +97,7 @@ async function Conteudo() {
 
 function Numero({ titulo, valor, cor }: { titulo: string; valor: number; cor: string }) {
   return (
-    <div className="rounded-[12px] border border-line bg-surface px-2.5 py-2.5">
+    <div className="rounded-[16px] border border-line bg-surface px-2.5 py-2.5">
       <p className={`text-[17px] font-extrabold tabular-nums ${cor}`}>{centavosParaReais(valor)}</p>
       <p className="text-[13px] text-ink-3">{titulo}</p>
     </div>
@@ -126,7 +126,7 @@ function Lista({
           <li key={c.id}>
             <Link
               href={`/agenda/cobrancas/${c.id}`}
-              className={`flex items-center gap-3 rounded-[12px] border bg-surface px-3.5 py-3 ${
+              className={`flex items-center gap-3 rounded-full border bg-surface px-3.5 py-3 ${
                 c.s === "atrasada" ? "border-bad/50" : "border-line"
               }`}
             >

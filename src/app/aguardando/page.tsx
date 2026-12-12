@@ -36,7 +36,7 @@ async function Conteudo() {
 function TelaDeEspera({ recusado }: { recusado: boolean }) {
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-8">
-      <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-5 text-ink-2">
+      <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-5 text-ink-2">
         <h2 className="text-[20px] font-extrabold text-ink">{recusado ? "Cadastro não aprovado" : "Cadastro em análise"}</h2>
         {recusado ? (
           <p>

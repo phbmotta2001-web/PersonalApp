@@ -46,7 +46,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/convite/[codig
         <AceitarConviteEstudio codigo={codigo} />
       ) : (
         <>
-          <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+          <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
             <p className="font-bold">Já tem conta no P-Bell?</p>
             <Link href={`/entrar?voltar=${encodeURIComponent(aqui)}`} className={ESTILO_BOTAO_SECUNDARIO}>
               Entrar e aceitar o convite

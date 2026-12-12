@@ -90,7 +90,7 @@ export function EscolherAulaNaGrade({
       ) : !temValida ? (
         <p className="text-[15px] text-ink-3">{vazio}</p>
       ) : (
-        <div className="max-h-[60dvh] overflow-auto rounded-[12px] border border-line bg-surface">
+        <div className="max-h-[60dvh] overflow-auto rounded-[16px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `40px repeat(${colunas.length}, minmax(84px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {colunas.map((c) => (

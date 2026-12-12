@@ -70,7 +70,7 @@ async function Conteudo({
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-28 lg:px-8">
-      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
+      <section className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="font-display text-[24px] leading-tight font-extrabold">{estudio.nome}</span>
         <span className="text-[15px] opacity-90">
           {reposicoes.length === 0
@@ -87,7 +87,7 @@ async function Conteudo({
 
       {/* Decisão 73: o que treina em cada dia, escrito pelo professor. */}
       {treino.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Seu treino">
+        <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Seu treino">
           <h2 className="text-[17px] font-bold">Seu treino</h2>
           <ul className="flex flex-col gap-1.5">
             {[...treino]

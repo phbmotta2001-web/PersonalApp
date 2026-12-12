@@ -52,7 +52,7 @@ export function PausasDoAluno({
   const descontoInvalido = escolhido != null && (Number.isNaN(escolhido) || escolhido < 0);
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Pausas">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Pausas">
       <div className="flex items-center gap-2">
         <h3 className="flex-1 text-[17px] font-bold">Pausas</h3>
         {!abrindo && (
@@ -120,7 +120,7 @@ export function PausasDoAluno({
             </Chip>
           </div>
           {comDesconto && valorMensalCentavos != null ? (
-            <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3">
+            <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3">
               <label htmlFor="pausa-desconto" className="text-[15px] font-bold text-ink-2">
                 Desconto na próxima mensalidade
               </label>
@@ -184,7 +184,7 @@ function LinhaDaPausa({ pausa: p }: { pausa: Pausa }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <div className="flex flex-col gap-1.5 rounded-[12px] border border-dashed border-info bg-info-soft/50 px-3 py-2.5 text-[15px]">
+    <div className="flex flex-col gap-1.5 rounded-[16px] border border-dashed border-info bg-info-soft/50 px-3 py-2.5 text-[15px]">
       <p>
         <strong>
           {dataBr(p.inicio)} a {dataBr(p.fim)}

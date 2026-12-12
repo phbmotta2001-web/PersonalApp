@@ -57,7 +57,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/entrar/[codigo
 
       {contaDeAluno && !perfilCompleto(contaDeAluno) ? (
         // Decisão 73: limitações e objetivos vêm do perfil (os mesmos que o personal vê).
-        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+        <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
           <p className="font-bold">Falta pouco: complete seu perfil</p>
           <p className="text-[15px] text-ink-2">
             Informe {juntarComE(faltaNoPerfil(contaDeAluno))}. Assim o estúdio conhece seus objetivos e suas limitações e treina você com segurança.
@@ -69,7 +69,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/entrar/[codigo
       ) : contaDeAluno ? (
         <AceitarConviteDoAluno codigo={codigo} estudio={convite.estudio ?? "estúdio"} geral />
       ) : tipo === "personal" ? (
-        <form action={sair} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 text-[15px] text-ink-2">
+        <form action={sair} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-2">
           <p>
             Você está com uma conta de <b>personal</b>. Para se cadastrar, use uma conta de aluno (com outro e-mail).
           </p>
@@ -79,7 +79,7 @@ async function Conteudo({ params }: { params: PageProps<"/estudio/entrar/[codigo
         </form>
       ) : (
         <>
-          <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+          <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
             <p className="font-bold">Já tem conta no P-Bell?</p>
             <Link href={`/entrar?voltar=${encodeURIComponent(aqui)}`} className={ESTILO_BOTAO_SECUNDARIO}>
               Entrar e me cadastrar no estúdio

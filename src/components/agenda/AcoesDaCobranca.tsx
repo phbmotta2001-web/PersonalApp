@@ -61,7 +61,7 @@ export function AcoesDaCobranca({
     return (
       <div className="flex flex-col gap-3">
         {c.situacao === "paga" && c.pagoEm && (
-          <p className="rounded-[12px] bg-ok-soft p-3 text-[15px] text-ok">
+          <p className="rounded-[16px] bg-ok-soft p-3 text-[15px] text-ok">
             Recebido em {c.pagoEm.slice(8, 10)}/{c.pagoEm.slice(5, 7)}/{c.pagoEm.slice(0, 4)}
             {c.formaPagamento && ` por ${FORMAS_PAGAMENTO.find((f) => f.valor === c.formaPagamento)?.rotulo.toLowerCase()}`}
             {c.valorPagoCentavos != null && `: ${centavosParaReais(c.valorPagoCentavos)}`}.
@@ -77,7 +77,7 @@ export function AcoesDaCobranca({
   return (
     <div className="flex flex-col gap-3">
       {c.alunoAvisouEm && (
-        <p className="rounded-[12px] bg-gold-soft p-3 text-[15px] text-gold">
+        <p className="rounded-[16px] bg-gold-soft p-3 text-[15px] text-gold">
           <strong>{primeiro} avisou que pagou</strong> em {new Date(c.alunoAvisouEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.
           Confira no seu banco e confirme abaixo.
         </p>
@@ -85,7 +85,7 @@ export function AcoesDaCobranca({
       <Aviso>{erro}</Aviso>
 
       {modo === "receber" ? (
-        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+        <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
           <p className="text-[17px] font-bold">Marcar como recebido</p>
           <div className="flex flex-col gap-3">
             <Campo id="rec-data" rotulo="Data">
@@ -149,7 +149,7 @@ export function AcoesDaCobranca({
       </div>
 
       {modo === "valor" && (
-        <section className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
+        <section className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface p-3">
           <label htmlFor="novo-valor" className="text-[15px] font-bold text-ink-2">
             Novo valor (ex.: com desconto)
           </label>
@@ -169,7 +169,7 @@ export function AcoesDaCobranca({
         </section>
       )}
       {modo === "cancelar" && (
-        <section className="flex flex-col gap-2 rounded-[12px] border border-bad/40 bg-surface p-3">
+        <section className="flex flex-col gap-2 rounded-[16px] border border-bad/40 bg-surface p-3">
           <p className="text-[15px] text-ink-2">
             A cobrança sai da lista de {primeiro} (ex.: mês de férias). Dá para reabrir depois.
           </p>
@@ -177,7 +177,7 @@ export function AcoesDaCobranca({
             type="button"
             disabled={ocupado}
             onClick={() => executar(() => cancelarCobranca(c.id))}
-            className="flex min-h-11 items-center justify-center rounded-[12px] bg-bad px-3 text-[15px] font-bold text-white disabled:opacity-60"
+            className="flex min-h-11 items-center justify-center rounded-full bg-bad px-3 text-[15px] font-bold text-white disabled:opacity-60"
           >
             Cancelar cobrança
           </button>

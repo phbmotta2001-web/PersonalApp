@@ -96,7 +96,7 @@ async function Conteudo() {
       {/* Decisão 102: quanto recebe no mês, por origem (estúdios, personal, online, avulsas). */}
       <GanhosDoMes ganhos={ganhos} mes={nomeDoMes} />
 
-      <section className="order-1 flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 lg:order-none" aria-label="Recebido por mês">
+      <section className="order-1 flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4 lg:order-none" aria-label="Recebido por mês">
         <h2 className="text-[17px] font-semibold">Recebido por mês</h2>
         <div className="flex h-36 items-end gap-2 lg:h-56 lg:gap-4">
           {meses.map((m, i) => {
@@ -120,7 +120,7 @@ async function Conteudo() {
         </div>
       </section>
 
-      <nav className="order-1 flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4 lg:order-none" aria-label="Mais do financeiro">
+      <nav className="order-1 flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:order-none" aria-label="Mais do financeiro">
         <Linha href="/agenda/cobrancas" icone="dinheiro" titulo="Todas as cobranças" texto="Em aberto, pagas e canceladas" />
         <Linha href="/agenda/financeiro/relatorio" icone="calendario" titulo="Relatório do mês" texto="O que você recebeu, para o carnê-leão ou o contador" />
         <Linha
@@ -135,7 +135,7 @@ async function Conteudo() {
 
       <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       {avisaram.map((c) => (
-        <section key={c.id} className="flex flex-col gap-2.5 rounded-[20px] bg-ok-soft p-4" aria-label="Aluno avisou que pagou">
+        <section key={c.id} className="flex flex-col gap-2.5 rounded-[24px] bg-ok-soft p-4" aria-label="Aluno avisou que pagou">
           <p className="flex items-start gap-2 text-[15px] text-ok">
             <Icone nome="certo" className="mt-0.5 size-4" />
             <span className="flex-1">
@@ -172,7 +172,7 @@ async function Conteudo() {
 
 function Numero({ titulo, valor, cor, grande = false }: { titulo: string; valor: number; cor?: string; grande?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
+    <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
       <span className="text-[13px] text-ink-3">{titulo}</span>
       <span className={`font-display ${grande ? "text-[30px]" : "text-[20px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
         {centavosParaReais(valor)}
@@ -202,7 +202,7 @@ function Lista({
       {cobrancas.length === 0 ? (
         <p className="text-[15px] text-ink-3">{vazio}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-3.5">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-3.5">
           {cobrancas.map((c) => {
             const atrasada = situacaoDaCobranca(c, hoje) === "atrasada";
             return (
@@ -216,7 +216,7 @@ function Lista({
                     </span>
                   </span>
                   {acao ? (
-                    <span className="rounded-[12px] border border-line bg-surface px-3 py-1.5 text-[15px] font-bold">{acao}</span>
+                    <span className="rounded-[16px] border border-line bg-surface px-3 py-1.5 text-[15px] font-bold">{acao}</span>
                   ) : (
                     <span className="text-ink-3" aria-hidden="true">›</span>
                   )}

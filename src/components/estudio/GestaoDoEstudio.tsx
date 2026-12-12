@@ -119,18 +119,18 @@ function NumerosDoProfessor({ estudio, personalId, resumo }: { estudio: EstudioC
   const alunos = new Set(turmas.flatMap((t) => t.alunos)).size;
   return (
     <span className="grid basis-full grid-cols-2 gap-1.5 text-[13px] sm:grid-cols-4">
-      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Alunos</span>
         <b className="text-[15px]">{alunos}</b>
         <span className="text-ink-3">
           em {turmas.length} {turmas.length === 1 ? "turma" : "turmas"}
         </span>
       </span>
-      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Faltas no mês</span>
         <b className={`text-[15px] ${faltas > 0 ? "text-bad" : ""}`}>{faltas}</b>
       </span>
-      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">Ocupação</span>
         {vagas ? (
           <>
@@ -143,7 +143,7 @@ function NumerosDoProfessor({ estudio, personalId, resumo }: { estudio: EstudioC
           <b className="text-[15px]">—</b>
         )}
       </span>
-      <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
+      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
         <span className="text-ink-3">A receber</span>
         <b className="text-[15px]">{resumo?.previsto != null ? centavosParaReais(resumo.previsto) : "—"}</b>
         <span className="text-ink-3">previsto no mês</span>
@@ -217,7 +217,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
   return (
     <section className="flex flex-col gap-3" aria-label="Professores">
       <h2 className="text-[17px] font-bold">Professores ({estudio.equipe.length})</h2>
-      <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+      <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
         {estudio.equipe.map((m) => (
           <li key={m.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
             <CorNaAgenda estudio={estudio} personalId={m.personalId} nome={m.nome} atualizar={atualizar} />
@@ -248,7 +248,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+      <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
         <h3 className="font-bold">Convidar professor</h3>
         <p className="text-[15px] text-ink-3">O professor entra com a conta de personal dele no P-Bell (ou cria uma). Cada link serve para uma pessoa e vale 14 dias.</p>
         {link ? (
@@ -383,7 +383,7 @@ function Alunos({
               type="button"
               aria-pressed={filtro === s}
               onClick={() => setFiltro(filtro === s ? null : s)}
-              className={`flex flex-col rounded-[20px] border-[1.5px] bg-surface p-3 text-left ${filtro === s ? borda : "border-line"}`}
+              className={`flex flex-col rounded-[24px] border-[1.5px] bg-surface p-3 text-left ${filtro === s ? borda : "border-line"}`}
             >
               <span className={`text-[24px] leading-none font-extrabold ${cor}`}>{contar(s)}</span>
               <span className="mt-1 text-[13px] font-semibold text-ink-2">{rotulo}</span>
@@ -423,7 +423,7 @@ function Alunos({
             const cobrar = p && (p.situacao === "devendo" || p.situacao === "vencendo") && p.cobrancaId;
             const fimPlano = estudio.config.tipo === "estudio" ? fimDoPlano(a.planoMeses, a.planoInicio, hoje) : null;
             return (
-              <li key={a.id} className={`flex flex-col gap-2 rounded-[20px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
+              <li key={a.id} className={`flex flex-col gap-2 rounded-[24px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
                 <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setAberto(aberto === a.id ? null : a.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <span className="min-w-0 flex-1">
@@ -466,7 +466,7 @@ function Alunos({
                           href={linkWhatsapp(a.whatsapp, mensagemDeCobrancaDoEstudio(estudio, a, p, hoje))}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-[12px] bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
+                          className="rounded-full bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
                         >
                           Cobrar no WhatsApp
                         </a>
@@ -478,7 +478,7 @@ function Alunos({
                   </div>
                 )}
                 {aberto === a.id && (
-                  <div className="flex flex-col gap-2.5 rounded-[12px] bg-surface-2 p-3">
+                  <div className="flex flex-col gap-2.5 rounded-[16px] bg-surface-2 p-3">
                     <FichaDoAlunoEstudio alunoId={a.id} />
                     {!a.comApp && <ConviteDoAlunoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} />}
                     {estudio.config.tipo === "estudio" && <MensalidadeDoAluno estudio={estudio} aluno={a} />}
@@ -493,7 +493,7 @@ function Alunos({
 
       <ConversaoDasExperimentais estudio={estudio} />
 
-      <div className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+      <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
         <h2 className="font-bold">Cadastrar alunos</h2>
         <LinkDeAlunos estudioId={estudio.id} estudio={estudio.nome} />
         <p className="mt-2 text-[15px] text-ink-3">
@@ -506,7 +506,7 @@ function Alunos({
             setTexto(e.target.value);
           }}
           rows={6}
-          className="rounded-[12px] border border-line bg-surface p-3 text-[15px] outline-none focus:border-brand"
+          className="rounded-[16px] border border-line bg-surface p-3 text-[15px] outline-none focus:border-brand"
           placeholder={"Ana Souza, (21) 98888-1111\nBruno Lima"}
         />
         <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
@@ -654,14 +654,14 @@ function TurmasDoAluno({
             type="button"
             disabled={ocupado || confirmaveis.length === 0}
             onClick={() => salvar([...escolhidas, ...confirmaveis])}
-            className="min-h-12 rounded-[12px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50 sm:self-start"
+            className="min-h-12 rounded-full bg-brand px-4 font-bold text-brand-ink disabled:opacity-50 sm:self-start"
           >
             {ocupado ? "Salvando…" : confirmaveis.length === 0 ? "Sem vaga" : `Confirmar em ${confirmaveis.length} ${confirmaveis.length === 1 ? "dia" : "dias"}`}
           </button>
         </>
       )}
       {minhas.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line rounded-[12px] bg-surface px-3">
+        <ul className="flex flex-col divide-y divide-line rounded-[16px] bg-surface px-3">
           {minhas.map((t) => (
             <li key={t.id} className="flex items-center gap-2 py-2 text-[15px]">
               <span className="flex-1">
@@ -694,14 +694,14 @@ function RemoverAluno({ alunoId, nome, comApp, atualizar }: { alunoId: string; n
       <button
         type="button"
         onClick={() => setConfirmar(true)}
-        className="mt-1 min-h-12 rounded-[12px] bg-bad px-4 text-[15px] font-bold text-white sm:self-start"
+        className="mt-1 min-h-12 rounded-full bg-bad px-4 text-[15px] font-bold text-white sm:self-start"
       >
         Remover aluno
       </button>
     );
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[12px] border border-bad/40 bg-surface p-3">
+    <div className="flex flex-col gap-2.5 rounded-[16px] border border-bad/40 bg-surface p-3">
       <p className="text-[15px] font-bold">Remover {primeiro} do estúdio?</p>
       <p className="text-[15px] text-ink-2">
         {comApp
@@ -724,11 +724,11 @@ function RemoverAluno({ alunoId, nome, comApp, atualizar }: { alunoId: string; n
               }
             })
           }
-          className="min-h-11 rounded-[12px] bg-bad font-bold text-white disabled:opacity-60"
+          className="min-h-11 rounded-full bg-bad font-bold text-white disabled:opacity-60"
         >
           {ocupado ? "Removendo…" : "Remover"}
         </button>
-        <button type="button" disabled={ocupado} onClick={() => setConfirmar(false)} className="min-h-11 rounded-[12px] border border-line font-bold">
+        <button type="button" disabled={ocupado} onClick={() => setConfirmar(false)} className="min-h-11 rounded-full border border-line font-bold">
           Voltar
         </button>
       </div>

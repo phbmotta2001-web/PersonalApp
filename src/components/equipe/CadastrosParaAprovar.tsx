@@ -6,7 +6,7 @@ import { linkWhatsapp } from "@/lib/convite";
 import { Aviso } from "../Formulario";
 
 const TIPO = { personal: "Personal", empresa: "Estúdio ou academia", professor: "Professor" };
-const BOTAO = "min-h-11 flex-1 rounded-[12px] px-4 text-[15px] font-bold disabled:opacity-60";
+const BOTAO = "min-h-11 flex-1 rounded-[16px] px-4 text-[15px] font-bold disabled:opacity-60";
 
 /** Decisão 128: cadastros esperando a aprovação da equipe, no topo do painel. */
 export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[] }) {
@@ -40,7 +40,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
       <Aviso>{erro}</Aviso>
 
       {aprovados.map((c) => (
-        <div key={c.id} role="status" className="flex flex-wrap items-center gap-2 rounded-[20px] bg-ok-soft p-4 text-ok">
+        <div key={c.id} role="status" className="flex flex-wrap items-center gap-2 rounded-[24px] bg-ok-soft p-4 text-ok">
           <span className="font-bold">{c.nome} aprovado</span>
           <a
             href={linkWhatsapp(
@@ -61,7 +61,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
       ) : (
         <ul className="flex flex-col gap-2.5">
           {pendentes.map((c) => (
-            <li key={c.id} className="flex flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4">
+            <li key={c.id} className="flex flex-col gap-3 rounded-[24px] border-2 border-brand bg-surface p-4">
               <Dados cadastro={c} />
               <div className="flex gap-2">
                 <button type="button" disabled={ocupado} onClick={() => decidir(c, false)} className={`${BOTAO} border border-line text-bad`}>
@@ -82,7 +82,7 @@ export function CadastrosParaAprovar({ iniciais }: { iniciais: CadastroNoPainel[
       )}
 
       {recusados.length > 0 && (
-        <details className="rounded-[20px] border border-line bg-surface p-4">
+        <details className="rounded-[24px] border border-line bg-surface p-4">
           <summary className="cursor-pointer font-semibold">Recusados ({recusados.length})</summary>
           <ul className="mt-3 flex flex-col divide-y divide-line">
             {recusados.map((c) => (

@@ -193,7 +193,7 @@ export default function Home() {
 /** No canto superior: o login, ou o atalho para a área de quem já entrou. */
 async function Acesso() {
   const tipo = await tipoDaConta();
-  const botao = "flex h-11 items-center rounded-[12px] bg-lime px-5 text-[15px] font-bold text-lime-ink hover:brightness-105";
+  const botao = "flex h-11 items-center rounded-[16px] bg-lime px-5 text-[15px] font-bold text-lime-ink hover:brightness-105";
   if (!tipo && (await situacaoDoCadastro()))
     return (
       <Link href="/aguardando" className={botao}>
@@ -275,7 +275,7 @@ function Celular({ pequeno = false }: { pequeno?: boolean }) {
         <span className="py-1 font-semibold">20:00 · Theo</span>
       </div>
       {!pequeno && (
-        <span className="flex items-center justify-center gap-1.5 rounded-[12px] bg-lime py-2 text-[12.5px] font-bold text-lime-ink">
+        <span className="flex items-center justify-center gap-1.5 rounded-[16px] bg-lime py-2 text-[12.5px] font-bold text-lime-ink">
           <Icone nome="certo" className="size-3.5" /> Já paguei
         </span>
       )}

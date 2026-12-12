@@ -55,7 +55,7 @@ export function InicioDoSoEstudio({
               <li key={a.id}>
                 <Link
                   href={`/agenda/turma/${a.id}`}
-                  className="flex items-center gap-3 rounded-[12px] border-l-[3px] border-estudio bg-estudio-soft px-3 py-2.5 text-estudio"
+                  className="flex items-center gap-3 rounded-full border-l-[3px] border-estudio bg-estudio-soft px-3 py-2.5 text-estudio"
                 >
                   <span className="w-12 shrink-0 text-[15px] font-extrabold">{emBrasilia(a.inicio).hora}</span>
                   <span className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export function InicioDoSoEstudio({
 
       <Link
         href={PRIMEIRO_ACESSO}
-        className="flex items-center gap-3.5 rounded-[20px] border-2 border-dashed border-brand/50 bg-brand-soft/40 p-4 hover:border-brand"
+        className="flex items-center gap-3.5 rounded-[24px] border-2 border-dashed border-brand/50 bg-brand-soft/40 p-4 hover:border-brand"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-ink">
           <Icone nome="mais" className="size-5" />

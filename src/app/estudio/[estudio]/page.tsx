@@ -132,7 +132,7 @@ async function complementoDaAba(estudio: NonNullable<Awaited<ReturnType<typeof l
     ]);
     return (
       <>
-        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Feriados">
+        <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Feriados">
           <h2 className="font-bold">Feriados</h2>
           <FormFeriados
             inicial={feriados}

@@ -74,7 +74,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/cobrancas/[cobr
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-6">
-      <section className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-surface p-4">
+      <section className="flex flex-col gap-1.5 rounded-[24px] border border-line bg-surface p-4">
         <div className="flex items-start gap-2">
           <Link href={`/agenda/alunos/${c.vinculoId}`} className={`flex-1 text-[20px] font-extrabold ${s === "atrasada" ? "text-bad" : ""}`}>
             {c.nome}

@@ -37,7 +37,7 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
           x.faltou ? "Sentimos sua falta na aula experimental. Quer marcar outro dia?" : "Como foi sua aula experimental? Quer garantir sua vaga na turma?"
         }`;
         return (
-          <div key={x.alunoId} className="flex flex-col gap-3 rounded-[20px] border-2 border-info bg-info-soft p-4">
+          <div key={x.alunoId} className="flex flex-col gap-3 rounded-[24px] border-2 border-info bg-info-soft p-4">
             <div>
               <p className="text-[13px] font-bold tracking-wide text-info uppercase">Aula experimental concluída</p>
               <p className="font-display text-[24px] leading-tight font-extrabold">{x.nome}</p>
@@ -49,7 +49,7 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
             <div className="flex flex-col gap-2">
               <Link
                 href={`/estudio/${x.estudioId}?aba=alunos&cadastrar=${x.alunoId}`}
-                className="grid min-h-12 place-items-center rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
+                className="grid min-h-12 place-items-center rounded-full bg-brand px-4 font-bold text-brand-ink"
               >
                 Cadastrar aluno
               </Link>
@@ -59,12 +59,12 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
                     href={linkWhatsapp(x.whatsapp, mensagem)}
                     target="_blank"
                     rel="noreferrer"
-                    className="grid min-h-12 flex-1 place-items-center rounded-[12px] border border-line bg-surface px-3 font-bold text-brand"
+                    className="grid min-h-12 flex-1 place-items-center rounded-full border border-line bg-surface px-3 font-bold text-brand"
                   >
                     Entrar em contato
                   </a>
                 ) : (
-                  <span className="grid min-h-12 flex-1 place-items-center rounded-[12px] border border-line bg-surface px-3 text-center text-[13px] text-ink-3">
+                  <span className="grid min-h-12 flex-1 place-items-center rounded-[16px] border border-line bg-surface px-3 text-center text-[13px] text-ink-3">
                     Sem WhatsApp
                   </span>
                 )}
@@ -72,7 +72,7 @@ export function ExperimentaisConcluidas({ lista }: { lista: ExperimentalConcluid
                   type="button"
                   disabled={ocupado}
                   onClick={() => descartar(x)}
-                  className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-3 font-bold text-bad"
+                  className="min-h-12 flex-1 rounded-full border border-line bg-surface px-3 font-bold text-bad"
                 >
                   Descartar
                 </button>

@@ -42,7 +42,7 @@ export function CriarEstudio({
           router.replace(`/estudio/${r.id}?aba=ajustes`);
         });
       }}
-      className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5"
+      className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5"
     >
       <p className="text-ink-2">
         Cadastre o estúdio ou a academia. Depois você cria as turmas, convida os professores e cola a lista de alunos. Cada professor

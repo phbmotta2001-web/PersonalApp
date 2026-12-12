@@ -121,7 +121,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/his
           </span>
         </h3>
         {listaDoDia.length === 0 ? (
-          <p className="rounded-[12px] border border-dashed border-line p-3 text-[15px] text-ink-3">Nenhuma aula neste dia.</p>
+          <p className="rounded-[16px] border border-dashed border-line p-3 text-[15px] text-ink-3">Nenhuma aula neste dia.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {listaDoDia.map((a) => {
@@ -143,7 +143,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/his
                 <li key={a.id}>
                   <Link
                     href={`/agenda/aula/${a.id}`}
-                    className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-full border border-line bg-surface px-3 py-2.5"
                   >
                     <span
                       className={`h-9 w-1.5 shrink-0 rounded-full ${cat ? cat.ponto : "border border-brand"}`}

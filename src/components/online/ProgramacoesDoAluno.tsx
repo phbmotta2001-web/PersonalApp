@@ -16,7 +16,7 @@ import { Chip } from "../Chip";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { Icone } from "../Icone";
 
-const estiloSelect = "min-h-11 w-full rounded-[12px] border border-line bg-surface px-2 text-[15px]";
+const estiloSelect = "min-h-11 w-full rounded-[16px] border border-line bg-surface px-2 text-[15px]";
 
 /** Programações de questionário de um aluno: quando cada um é enviado. */
 export function ProgramacoesDoAluno({
@@ -72,7 +72,7 @@ export function ProgramacoesDoAluno({
       )}
       <ul className="flex flex-col gap-2">
         {programacoes.map((p) => (
-          <li key={p.id} className={`flex items-start gap-3 rounded-[12px] border border-line bg-surface p-3 ${p.ativa ? "" : "opacity-60"}`}>
+          <li key={p.id} className={`flex items-start gap-3 rounded-[16px] border border-line bg-surface p-3 ${p.ativa ? "" : "opacity-60"}`}>
             <Icone nome="relogio" className="mt-0.5 size-4 shrink-0 text-info" />
             <span className="min-w-0 flex-1 text-[15px]">
               <span className="block font-bold">{p.nomeQuestionario}</span>
@@ -137,7 +137,7 @@ export function ProgramacoesDoAluno({
       </ul>
 
       {editando ? (
-        <div className="flex flex-col gap-3 rounded-[20px] border border-brand bg-surface p-3.5">
+        <div className="flex flex-col gap-3 rounded-[24px] border border-brand bg-surface p-3.5">
           <p className="text-[15px] font-bold">{editando.id ? "Alterar programação" : "Programar questionário"}</p>
           <label className="flex flex-col gap-1 text-[15px] font-semibold text-ink-2">
             Questionário
@@ -191,14 +191,14 @@ export function ProgramacoesDoAluno({
             automático chega com o WhatsApp automático.
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setEditando(null)} className="flex-1 rounded-[12px] border border-line py-2.5 text-[15px] font-bold">
+            <button type="button" onClick={() => setEditando(null)} className="flex-1 rounded-full border border-line py-2.5 text-[15px] font-bold">
               Cancelar
             </button>
             <button
               type="button"
               disabled={ocupado || !editando.questionarioId}
               onClick={() => executar(() => salvarProgramacao(vinculoId, editando), "Programação salva.")}
-              className="flex-1 rounded-[12px] bg-brand py-2.5 text-[15px] font-bold text-brand-ink disabled:opacity-60"
+              className="flex-1 rounded-full bg-brand py-2.5 text-[15px] font-bold text-brand-ink disabled:opacity-60"
             >
               {ocupado ? "Salvando…" : "Salvar"}
             </button>
@@ -210,7 +210,7 @@ export function ProgramacoesDoAluno({
         </button>
       )}
 
-      <div className="flex items-center gap-2 rounded-[12px] border border-line bg-surface p-3">
+      <div className="flex items-center gap-2 rounded-[16px] border border-line bg-surface p-3">
         <label htmlFor="enviar-agora" className="sr-only">
           Questionário para enviar agora
         </label>
@@ -225,7 +225,7 @@ export function ProgramacoesDoAluno({
           type="button"
           disabled={ocupado || !agora}
           onClick={() => executar(() => enviarQuestionarioAgora(agora, vinculoId), "Questionário criado: mande o link abaixo.")}
-          className="shrink-0 rounded-[12px] border border-brand px-3 py-2.5 text-[15px] font-bold text-brand"
+          className="shrink-0 rounded-full border border-brand px-3 py-2.5 text-[15px] font-bold text-brand"
         >
           Enviar agora
         </button>

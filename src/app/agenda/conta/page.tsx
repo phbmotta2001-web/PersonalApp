@@ -50,7 +50,7 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
       <h1 className="text-[24px] font-extrabold">Conta</h1>
 
-      <section className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
+      <section className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-4">
         <Avatar nome={personal.nomeCompleto} cor="av1" />
         <div className="min-w-0 text-[15px] text-ink-2">
           <p className="truncate text-[17px] font-bold text-ink">{personal.nomeCompleto}</p>
@@ -146,7 +146,7 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
   return (
     <section className="flex flex-col gap-2" aria-label={titulo}>
       <h2 className="text-[13px] font-extrabold tracking-[0.06em] text-ink-3 uppercase">{titulo}</h2>
-      <nav className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">{children}</nav>
+      <nav className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">{children}</nav>
     </section>
   );
 }

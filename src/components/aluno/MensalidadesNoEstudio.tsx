@@ -32,7 +32,7 @@ export function MensalidadesNoEstudio({
   const nome = (c: MensalidadeNoEstudio) => (c.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade");
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Mensalidade">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Mensalidade">
       <h2 className="font-bold">Mensalidade</h2>
       {plano && (
         <p className="text-[15px] text-ink-2">
@@ -43,7 +43,7 @@ export function MensalidadesNoEstudio({
       {abertas.map((c) => {
         const atrasada = c.vencimento < hoje;
         return (
-          <div key={c.id} className={`flex flex-col gap-2 rounded-[12px] border p-3 ${atrasada && !c.avisou ? "border-bad bg-bad/5" : "border-line"}`}>
+          <div key={c.id} className={`flex flex-col gap-2 rounded-[16px] border p-3 ${atrasada && !c.avisou ? "border-bad bg-bad/5" : "border-line"}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className={`text-[15px] font-bold ${atrasada && !c.avisou ? "text-bad" : ""}`}>{nome(c)}</p>
@@ -71,7 +71,7 @@ export function MensalidadesNoEstudio({
                       router.refresh();
                     })
                   }
-                  className="rounded-[12px] border border-brand px-3 py-2.5 text-[15px] font-bold text-brand"
+                  className="rounded-full border border-brand px-3 py-2.5 text-[15px] font-bold text-brand"
                 >
                   {ocupado ? "Avisando…" : "Já paguei"}
                 </button>

@@ -28,7 +28,7 @@ export function ReenviarEmail({ email, voltar }: { email: string; voltar?: strin
             setEspera(60);
           })
         }
-        className="botao-macio-claro flex min-h-12 w-full items-center justify-center rounded-[12px] border border-line bg-surface px-4 text-[15px] font-bold disabled:opacity-60"
+        className="botao-macio-claro flex min-h-12 w-full items-center justify-center rounded-full border border-line bg-surface px-4 text-[15px] font-bold disabled:opacity-60"
       >
         {pendente ? "Enviando…" : espera > 0 ? `Reenviar e-mail (${espera} s)` : "Reenviar e-mail"}
       </button>

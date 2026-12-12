@@ -14,7 +14,7 @@ export function GanhosDoMes({ ganhos, mes }: { ganhos: Ganhos; mes: string }) {
   ].filter((l) => l.valor > 0);
   if (linhas.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Quanto você recebe no mês">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Quanto você recebe no mês">
       <h2 className="text-[17px] font-semibold">Quanto você recebe em {mes}</h2>
       <ul className="flex flex-col divide-y divide-line">
         {linhas.map((l) => (

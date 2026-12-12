@@ -61,7 +61,7 @@ export function AusenciasDoEstudio({
   const lista = fixo ? ausencias.filter((a) => a.personalId === fixo.personalId) : ausencias;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Férias e faltas">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Férias e faltas">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <h2 className="font-bold">Férias e faltas</h2>
@@ -163,7 +163,7 @@ function Janela({ fechar, children }: { fechar: () => void; children: React.Reac
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={fechar}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[20px]"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[24px]"
       >
         {children}
       </div>
@@ -306,7 +306,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
         <p className="text-ink-2">Nenhuma aula neste período. Nada para repor.</p>
       ) : (
         <>
-          <ul className="flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3 text-[15px]">
+          <ul className="flex flex-col gap-1.5 rounded-[16px] border border-line bg-surface p-3 text-[15px]">
             {aulas.map((a) => (
               <li key={a.id} className="flex gap-2">
                 <span className="min-w-0 flex-1 truncate">
@@ -351,7 +351,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
           )}
 
           {modo === "feito" && (
-            <div className="flex flex-col gap-2 rounded-[12px] bg-ok-soft p-3.5 text-[15px]">
+            <div className="flex flex-col gap-2 rounded-[16px] bg-ok-soft p-3.5 text-[15px]">
               <p className="font-bold text-ok">
                 {avisados.length > 0 ? `Aviso enviado pelo app para ${avisados.map((p) => p.nome.split(" ")[0]).join(", ")}.` : "Ninguém para avisar na equipe."}
               </p>

@@ -21,7 +21,7 @@ export function NovoTreino({ vinculoId, base }: { vinculoId: string; base: strin
             router.push(`${base}/${r.treino}`);
           })
         }
-        className="min-h-11 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand disabled:opacity-60"
+        className="min-h-11 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand disabled:opacity-60"
       >
         {pendente ? "Criando…" : "+ Novo treino"}
       </button>

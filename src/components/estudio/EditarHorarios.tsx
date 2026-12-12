@@ -11,7 +11,7 @@ import { NovosHorarios } from "./NovosHorarios";
 
 type Modo = "adicionar" | "remover" | "professor";
 const BOTAO_VERMELHO =
-  "flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white hover:brightness-110 disabled:opacity-60 sm:w-auto";
+  "flex min-h-12 w-full items-center justify-center rounded-[16px] bg-bad px-[18px] font-bold text-white hover:brightness-110 disabled:opacity-60 sm:w-auto";
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /**
@@ -70,7 +70,7 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
   };
 
   return (
-    <div className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-bad/60 bg-surface p-4">
+    <div className="flex flex-col gap-3.5 rounded-[24px] border-[1.5px] border-bad/60 bg-surface p-4">
       <div className="flex flex-wrap gap-2">
         <Chip ativo={!extras} onClick={() => setExtras(false)}>
           Toda semana
@@ -98,7 +98,7 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
                   type="button"
                   disabled={ocupado}
                   onClick={() => remover([x.id], `Remover a aula extra de ${x.modalidade}?`)}
-                  className="rounded-[12px] border border-line px-3 py-1.5 font-bold text-bad"
+                  className="rounded-full border border-line px-3 py-1.5 font-bold text-bad"
                 >
                   Remover
                 </button>
@@ -139,7 +139,7 @@ function Professor({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; a
   const nome = estudio.equipe.find((p) => p.personalId === professor)?.nome;
 
   return (
-    <div className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-brand bg-surface p-4">
+    <div className="flex flex-col gap-3.5 rounded-[24px] border-[1.5px] border-brand bg-surface p-4">
       <label className="flex flex-col gap-1 text-[15px] font-bold text-ink-2 sm:max-w-xs">
         Professor
         <select value={professor} onChange={(e) => setProfessor(e.target.value)} className={ESTILO_CAIXA}>

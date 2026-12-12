@@ -17,7 +17,7 @@ export default function TelaDeErro({ error, retry }: { error: unknown; retry: ()
       <button
         type="button"
         onClick={() => retry()}
-        className="min-h-12 w-full rounded-[12px] bg-brand text-[15px] font-bold text-brand-ink"
+        className="min-h-12 w-full rounded-full bg-brand text-[15px] font-bold text-brand-ink"
       >
         Tentar de novo
       </button>

@@ -42,7 +42,7 @@ export function GradeDeTurmas({
   const escolhidasIds = new Set(Object.values(escolhidas));
 
   return (
-    <div className="max-h-[60dvh] overflow-auto rounded-[12px] border border-line bg-surface">
+    <div className="max-h-[60dvh] overflow-auto rounded-[16px] border border-line bg-surface">
       <div className="grid" style={{ gridTemplateColumns: `40px repeat(${dias.length}, minmax(76px, 1fr))` }}>
         <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
         {dias.map((d) => (

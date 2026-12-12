@@ -30,7 +30,7 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
 
   if (enviadoPara)
     return (
-      <div className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+      <div className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
         <p className="font-bold">Confira seu e-mail</p>
         <p className="text-[15px] text-ink-2">
           Enviamos um link de confirmação para <b>{enviadoPara}</b>. Abra o link <b>neste mesmo navegador</b> e toque em Entrar na equipe.

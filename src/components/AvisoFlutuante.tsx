@@ -20,7 +20,7 @@ export function AvisoFlutuante({ children }: { children: React.ReactNode }) {
         type="button"
         role="status"
         onClick={() => setVisivel(false)}
-        className="aviso-flutuante pointer-events-auto flex max-w-md items-start gap-2.5 rounded-[12px] bg-ink px-4 py-3 text-left text-[15px] font-semibold text-app shadow-lg"
+        className="aviso-flutuante pointer-events-auto flex max-w-md items-start gap-2.5 rounded-[16px] bg-ink px-4 py-3 text-left text-[15px] font-semibold text-app shadow-lg"
       >
         <span aria-hidden="true" className="mt-px text-ok">
           ✓

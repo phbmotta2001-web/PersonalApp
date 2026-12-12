@@ -48,7 +48,7 @@ export function EditorDeTreino({
               setTextos({ ...textos, [d.valor]: e.target.value });
             }}
             placeholder="Ex.: peito e tríceps"
-            className="rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] font-normal text-ink outline-none focus:border-brand"
+            className="rounded-[16px] border border-line bg-surface px-3 py-2 text-[15px] font-normal text-ink outline-none focus:border-brand"
           />
         </label>
       ))}
@@ -82,7 +82,7 @@ export function EditorDeTreino({
               setAviso({ tipo: "ok", texto: "Treino salvo." });
             })
           }
-          className="min-h-11 self-start rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
+          className="min-h-11 self-start rounded-full bg-brand px-4 font-bold text-brand-ink"
         >
           {ocupado ? "Salvando…" : "Salvar treino"}
         </button>

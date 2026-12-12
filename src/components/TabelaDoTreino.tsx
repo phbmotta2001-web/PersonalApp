@@ -4,7 +4,7 @@ import { rotuloDescanso, textoDaCarga, textoDaProximaAula, type Exercicio } from
 /** Decisão 114: os exercícios de um dia, só para ler (séries, repetições, carga e descanso). */
 export function TabelaDoTreino({ exercicios }: { exercicios: Exercicio[] }) {
   return (
-    <ol className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+    <ol className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
       {exercicios.map((e, i) => (
         <li key={e.id ?? i} className="flex items-start gap-3 py-3">
           <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[13px] font-bold text-ink-2">{i + 1}</span>
@@ -33,7 +33,7 @@ export function TabelaDoTreino({ exercicios }: { exercicios: Exercicio[] }) {
 
 function Dado({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
-    <span className="flex flex-col rounded-[12px] bg-surface-2 px-2 py-1.5">
+    <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
       <span className="text-ink-3">{rotulo}</span>
       <b className="text-[15px] tabular-nums">{children}</b>
     </span>

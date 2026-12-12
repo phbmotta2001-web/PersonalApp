@@ -93,7 +93,7 @@ export function FormAlunoSemConta({
       </Campo>
 
       {menor && (
-        <fieldset className="flex flex-col gap-3 rounded-[20px] border border-gold bg-gold-soft p-3.5">
+        <fieldset className="flex flex-col gap-3 rounded-[24px] border border-gold bg-gold-soft p-3.5">
           <legend className="px-1 text-[15px] font-bold text-gold">Menor de idade: responsável</legend>
           <p className="text-[13px] text-ink-2">As cobranças e os avisos pelo WhatsApp vão para o responsável.</p>
           <Campo id="sc-resp" rotulo="Nome do responsável">

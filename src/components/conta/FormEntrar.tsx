@@ -39,7 +39,7 @@ export function FormEntrar() {
       {linkVencido && (
         // O link pode já ter sido usado (o Hotmail e o Outlook abrem os links sozinhos para conferir) e o
         // e-mail já estar confirmado: o aviso não fala em erro, só pede para entrar.
-        <p role="status" className="rounded-[12px] bg-info-soft px-3.5 py-2.5 text-[15px] text-info">
+        <p role="status" className="rounded-[16px] bg-info-soft px-3.5 py-2.5 text-[15px] text-info">
           Entre com seu e-mail e senha. Se o e-mail ainda não estiver confirmado, avisamos aqui e você pode pedir um novo link.
         </p>
       )}

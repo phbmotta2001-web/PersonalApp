@@ -59,7 +59,7 @@ export function RelatorioDoMesNaTela({ r }: { r: RelatorioDoMes }) {
           </ul>
         </Caixa>
       ) : (
-        <p className="rounded-[20px] border border-line bg-surface p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-3">
           Nenhum treino registrado em {nomeDoMes(r.mes, true)}. Os exercícios marcados no treino em andamento aparecem aqui.
         </p>
       )}
@@ -70,7 +70,7 @@ export function RelatorioDoMesNaTela({ r }: { r: RelatorioDoMes }) {
             {r.avaliacao.itens.map((i) => {
               const d = Math.round((i.depois - i.antes) * 10) / 10;
               return (
-                <li key={i.rotulo} className="flex flex-col rounded-[12px] bg-surface-2 px-3 py-2">
+                <li key={i.rotulo} className="flex flex-col rounded-[16px] bg-surface-2 px-3 py-2">
                   <span className="text-[13px] font-bold text-ink-3">{i.rotulo}</span>
                   <span className="text-[17px] font-extrabold tabular-nums">
                     {numeroBr(i.depois)}
@@ -96,7 +96,7 @@ export function RelatorioDoMesNaTela({ r }: { r: RelatorioDoMes }) {
 
 function Numero({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: string; detalhe: string | null; destaque?: boolean }) {
   return (
-    <div className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-3">
+    <div className="flex flex-col rounded-[24px] border border-line bg-surface px-4 py-3">
       <span className="text-[13px] font-bold text-ink-3">{rotulo}</span>
       <span className="font-display text-[24px] leading-tight font-extrabold tabular-nums">{valor}</span>
       {detalhe && <span className={`text-[13px] font-semibold ${destaque ? "text-ok" : "text-ink-3"}`}>{detalhe}</span>}
@@ -106,7 +106,7 @@ function Numero({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: s
 
 function Caixa({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
       <h2 className="text-[17px] font-bold">{titulo}</h2>
       {children}
     </section>

@@ -57,7 +57,7 @@ export function AvaliacaoFisica({
   const atual = indicadores.includes(grafico) ? grafico : (indicadores[0] ?? "peso");
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Avaliação física">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Avaliação física">
       <div className="flex items-center gap-2">
         <h3 className="flex-1 text-[17px] font-bold">{doAluno ? "Sua evolução" : "Avaliação física"}</h3>
         {!editando && (
@@ -68,7 +68,7 @@ export function AvaliacaoFisica({
       </div>
 
       {doAluno && pedido?.pedidaEm && !editando && (
-        <div className="flex flex-col gap-2 rounded-[12px] border-2 border-brand bg-surface-2 p-3">
+        <div className="flex flex-col gap-2 rounded-[16px] border-2 border-brand bg-surface-2 p-3">
           <p className="font-bold">Seu personal pediu uma avaliação</p>
           <p className="-mt-1 text-[15px] whitespace-pre-line text-ink-2">
             {pedido.texto ?? "Registre seu peso e, se puder, o % de gordura e as medidas."}
@@ -181,7 +181,7 @@ function PedidoAoAluno({ vinculoId, pedido, nome }: { vinculoId: string; pedido:
       router.refresh();
     });
   return (
-    <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
+    <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3 text-[15px]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 text-ink-2">
           {pedido.pedidaEm ? `Pedido em ${diaMes(pedido.pedidaEm)}: aguardando ${nome}.` : `${nome} também pode registrar pelo app.`}
@@ -216,14 +216,14 @@ function PedidoAoAluno({ vinculoId, pedido, nome }: { vinculoId: string; pedido:
             />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={ocupado} onClick={() => setEscrevendo(false)} className="min-h-11 rounded-[12px] border border-line font-semibold text-ink-2">
+            <button type="button" disabled={ocupado} onClick={() => setEscrevendo(false)} className="min-h-11 rounded-full border border-line font-semibold text-ink-2">
               Voltar
             </button>
             <button
               type="button"
               disabled={ocupado}
               onClick={() => fazer(() => pedirAvaliacao(vinculoId, texto), () => setEscrevendo(false))}
-              className="min-h-11 rounded-[12px] bg-brand font-bold text-brand-ink disabled:opacity-60"
+              className="min-h-11 rounded-full bg-brand font-bold text-brand-ink disabled:opacity-60"
             >
               {ocupado ? "Enviando…" : "Enviar pedido"}
             </button>
@@ -257,7 +257,7 @@ function Resumo({ lista, indicadores }: { lista: Avaliacao[]; indicadores: Indic
         const v = valorDe(ultimo, i)!;
         const dif = anterior ? Math.round((v - valorDe(anterior, i)!) * 10) / 10 : null;
         return (
-          <div key={i} className="flex flex-col rounded-[12px] bg-surface-2 px-3 py-2">
+          <div key={i} className="flex flex-col rounded-[16px] bg-surface-2 px-3 py-2">
             <span className="text-[13px] font-bold text-ink-3">{NOME[i]}</span>
             <span className="text-[17px] font-extrabold tabular-nums">
               {numeroBr(v)}
@@ -360,7 +360,7 @@ function FormAvaliacao({
     });
 
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] border-2 border-brand bg-surface-2 p-3">
+    <div className="flex flex-col gap-3 rounded-[16px] border-2 border-brand bg-surface-2 p-3">
       <p className="font-bold">{inicial ? `Avaliação de ${dataBr(inicial.data)}` : "Nova avaliação"}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className={ROTULO + " col-span-2 sm:col-span-1"}>

@@ -90,7 +90,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       )}
 
       {d.quem === "personal" && d.restricoes && (
-        <div className="flex items-start gap-2.5 rounded-[20px] bg-gold-soft p-3.5 text-gold">
+        <div className="flex items-start gap-2.5 rounded-[24px] bg-gold-soft p-3.5 text-gold">
           <Icone nome="escudo" className="mt-0.5 size-5 shrink-0" />
           <div className="text-[15px]">
             <p className="font-bold">Restrições e limitações</p>
@@ -99,7 +99,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5 rounded-[20px] bg-surface p-4 text-ink">
+      <div className="flex flex-col gap-1.5 rounded-[24px] bg-surface p-4 text-ink">
         <div className="flex items-center gap-2">
           <p className="flex flex-1 items-center gap-2 text-[15px] font-extrabold tracking-[0.04em] text-brand uppercase">
             <Icone nome="estrela" className="size-4" /> Treino de hoje
@@ -108,7 +108,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
           {d.quem === "personal" && d.link && d.dia != null && (
             <Link
               href={`${d.link}/treino/${d.dia}?de=aula`}
-              className="flex min-h-11 items-center rounded-[12px] border border-brand px-3 text-[15px] font-bold text-brand"
+              className="flex min-h-11 items-center rounded-full border border-brand px-3 text-[15px] font-bold text-brand"
             >
               Editar treino
             </Link>
@@ -145,7 +145,7 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       {d.link && (
         <Link
           href={d.link}
-          className="flex min-h-12 items-center justify-center rounded-[12px] bg-on-deep text-[15px] font-bold text-deep"
+          className="flex min-h-12 items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep"
         >
           {d.quem === "personal" ? "Abrir a ficha" : "Ver o treino da semana"}
         </Link>

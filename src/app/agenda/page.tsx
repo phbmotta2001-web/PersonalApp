@@ -170,7 +170,7 @@ async function Conteudo() {
 
   const temPendencia = pedidos.length + decidir.length + avisaram.length + atrasadas.length + recemChegados.length + relatoriosPorEnviar > 0;
   const precisaDeVoce = (
-      <section className={`${temPendencia ? "bg-gold-soft" : "order-1 border border-line bg-surface lg:order-none"} flex flex-col gap-1 rounded-[20px] p-4`} aria-label="Precisa de você">
+      <section className={`${temPendencia ? "bg-gold-soft" : "order-1 border border-line bg-surface lg:order-none"} flex flex-col gap-1 rounded-[24px] p-4`} aria-label="Precisa de você">
         <h2 className={`flex items-center gap-2 pb-2 text-[17px] font-bold ${temPendencia ? "text-gold" : ""}`}>
           {temPendencia && <Icone nome="sino" className="size-[18px]" />}
           Precisa de você
@@ -274,7 +274,7 @@ async function Conteudo() {
 
       {/* Fase 1: as contas nascem liberadas (sem conferência do CREF); só a suspensão avisa. */}
       {personal.situacao === "suspenso" && (
-        <section className="rounded-[20px] bg-gold-soft p-4 text-[15px] text-gold">
+        <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
           <p className="font-bold">Conta suspensa</p>
           <p className="mt-1">Fale com a equipe do P-Bell.</p>
         </section>
@@ -284,7 +284,7 @@ async function Conteudo() {
 
       <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       {/* Próxima aula em destaque. */}
-      <section className="flex flex-col gap-3 rounded-[20px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
+      <section className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
         {proxima ? (
           <>
             <div>
@@ -307,7 +307,7 @@ async function Conteudo() {
               {podeIniciar && <IniciarTreino aulaId={proxima.id} />}
               <Link
                 href={`/agenda/aula/${proxima.id}`}
-                className="flex min-h-12 items-center justify-center rounded-[12px] bg-on-deep text-[15px] font-bold text-deep"
+                className="flex min-h-12 items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep"
               >
                 Ver aula
               </Link>
@@ -316,14 +316,14 @@ async function Conteudo() {
                   href={linkWhatsapp(whatsappDe(proxima.vinculoId), `Oi, ${proxima.nome.split(" ")[0]}!`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-12 items-center justify-center gap-1.5 rounded-[12px] border border-on-deep/30 text-[15px] font-bold"
+                  className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-on-deep/30 text-[15px] font-bold"
                 >
                   <Icone nome="conversa" className="size-4" /> WhatsApp
                 </a>
               ) : (
                 <Link
                   href="/agenda/calendario"
-                  className="flex min-h-12 items-center justify-center rounded-[12px] border border-on-deep/30 text-[15px] font-bold"
+                  className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold"
                 >
                   Ver agenda
                 </Link>
@@ -338,7 +338,7 @@ async function Conteudo() {
             </div>
             <Link
               href="/agenda/calendario"
-              className="flex min-h-12 items-center justify-center rounded-[12px] border border-on-deep/30 text-[15px] font-bold"
+              className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold"
             >
               Ver agenda
             </Link>
@@ -347,7 +347,7 @@ async function Conteudo() {
       </section>
 
       {depois.length > 0 && (
-        <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Próximas aulas">
+        <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Próximas aulas">
           <div className="flex items-center gap-2 pb-1">
             <h2 className="flex-1 text-[17px] font-semibold">
               {depois.every((a) => emBrasilia(a.inicio).data === hoje) ? "Ainda hoje" : "Próximas aulas"}
@@ -383,13 +383,13 @@ async function Conteudo() {
       )}
 
       <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
-        <span className="flex flex-col gap-0.5 rounded-[20px] border border-line bg-surface p-3.5">
+        <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
-          <span className="font-display text-[24px] font-extrabold text-ok tabular-nums">{centavosParaReais(financeiro.recebido)}</span>
+          <span className="font-display text-[20px] font-extrabold whitespace-nowrap text-ok tabular-nums">{centavosParaReais(financeiro.recebido)}</span>
         </span>
-        <span className="flex flex-col gap-0.5 rounded-[20px] border border-line bg-surface p-3.5">
+        <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">A receber</span>
-          <span className="font-display text-[24px] font-extrabold tabular-nums">{centavosParaReais(financeiro.aReceber)}</span>
+          <span className="font-display text-[20px] font-extrabold whitespace-nowrap tabular-nums">{centavosParaReais(financeiro.aReceber)}</span>
         </span>
       </Link>
       </div>
@@ -398,7 +398,7 @@ async function Conteudo() {
       {!temPendencia && precisaDeVoce}
 
       {pendentes.length > 0 && (
-        <section className="order-1 flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3 lg:order-none" aria-label="Reposições pendentes">
+        <section className="order-1 flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3 lg:order-none" aria-label="Reposições pendentes">
           <h2 className="pb-1 text-[17px] font-semibold">
             Reposições pendentes
             <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-2">
@@ -429,14 +429,14 @@ async function Conteudo() {
                       href={linkWhatsapp(p.aluno!.whatsapp, mensagem)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-[12px] border border-line px-3 text-[15px] font-bold"
+                      className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[15px] font-bold"
                     >
                       <Icone nome="conversa" className="size-4" /> Lembrar
                     </a>
                   ) : (
                     <Link
                       href={`/agenda/alunos/${p.vinculoId}`}
-                      className="flex min-h-10 shrink-0 items-center rounded-[12px] border border-line px-3 text-[15px] font-bold"
+                      className="flex min-h-10 shrink-0 items-center rounded-full border border-line px-3 text-[15px] font-bold"
                     >
                       Ver
                     </Link>
@@ -449,7 +449,7 @@ async function Conteudo() {
       )}
 
       {aniversariosProximos.length > 0 && (
-        <section className="order-3 flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3 lg:order-none" aria-label="Aniversários do mês">
+        <section className="order-3 flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3 lg:order-none" aria-label="Aniversários do mês">
           <h2 className="flex items-center gap-2 pb-1 text-[17px] font-semibold">
             <Icone nome="estrela" className="size-[18px] text-gold" /> Aniversários
           </h2>
@@ -500,7 +500,7 @@ const FOLGA_DA_AULA = 30 * 60_000;
 
 function Pendencia({ href, icone, tom, children, extra }: { href: string; icone: NomeIcone; tom: string; children: React.ReactNode; extra?: React.ReactNode }) {
   return (
-    <li className="rounded-[12px] bg-surface px-3">
+    <li className="rounded-[16px] bg-surface px-3">
       <Link href={href} className="flex items-center gap-2.5 py-2.5 text-[15px]">
         <Icone nome={icone} className={`size-[18px] shrink-0 ${tom}`} />
         <span className="min-w-0 flex-1">{children}</span>

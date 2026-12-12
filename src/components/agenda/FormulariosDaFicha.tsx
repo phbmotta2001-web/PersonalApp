@@ -36,7 +36,7 @@ export function FormulariosDaFicha({
     `Olá, ${nome.split(" ")[0]}! Mandei o ParQ e a anamnese no app. Responda antes do treino, leva poucos minutos: ${window.location.origin}/aluno`;
 
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="ParQ e anamnese">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="ParQ e anamnese">
       <h3 className="text-[17px] font-bold">ParQ e anamnese</h3>
       {lista.length === 0 && <p className="text-[15px] text-ink-3">Ainda não enviados para este aluno.</p>}
       {lista.length > 0 && (

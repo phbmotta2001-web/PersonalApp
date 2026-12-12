@@ -95,7 +95,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     <>
 
       <div className="flex flex-col gap-5 px-[18px] pt-3 pb-6">
-        <div className="flex items-center gap-3 rounded-[20px] bg-deep p-4 text-on-deep">
+        <div className="flex items-center gap-3 rounded-[24px] bg-deep p-4 text-on-deep">
           <Avatar nome={p.nome} cor="av1" />
           <div className="min-w-0 flex-1">
             <p className="text-[17px] font-extrabold">{p.nome}</p>
@@ -111,13 +111,13 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           <Link
             key={q.id}
             href={`/aluno/questionario/${q.id}`}
-            className="flex items-center gap-3 rounded-[20px] border-2 border-gold bg-gold-soft p-4"
+            className="flex items-center gap-3 rounded-[24px] border-2 border-gold bg-gold-soft p-4"
           >
             <span className="flex-1">
               <span className="block text-[15px] font-bold text-gold">{q.titulo}</span>
               <span className="block text-[13px] text-ink-2">{primeiro} está esperando suas respostas. Leva uns 2 minutos.</span>
             </span>
-            <span className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Responder</span>
+            <span className="rounded-[16px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Responder</span>
           </Link>
         ))}
 
@@ -127,13 +127,13 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
           href={linkWhatsapp(p.whatsapp, `Oi, ${primeiro}!`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-bold"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[15px] font-bold"
         >
           <Icone nome="conversa" className="size-4" /> Mensagem no WhatsApp · {formatarWhatsapp(p.whatsapp)}
         </a>
 
         {suspensaDesde && (
-          <section className="flex flex-col gap-2 rounded-[20px] border-2 border-bad bg-bad/5 p-4" role="alert">
+          <section className="flex flex-col gap-2 rounded-[24px] border-2 border-bad bg-bad/5 p-4" role="alert">
             <p className="flex items-center gap-2 text-[17px] font-extrabold text-bad">
               <Icone nome="cadeado" className="size-5" /> Matrícula suspensa
             </p>
@@ -149,7 +149,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         )}
 
         {suspensaDesde ? null : matricula ? (
-          <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+          <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
             <div>
               <p className="text-[13px] font-semibold text-ink-3">{resumoDaModalidade(matricula)}</p>
               {matricula.modalidade === "online" ? (
@@ -167,7 +167,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
             </div>
           </section>
         ) : (
-          <section className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+          <section className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
             {primeiro} ainda não marcou seus horários fixos. Quando marcar, suas aulas aparecem aqui.
           </section>
         )}
@@ -176,7 +176,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         <EvolucaoDasCargas pontos={evolucao} />
         {/* Decisão 117: os relatórios do mês que o personal enviou. */}
         {meusRelatoriosAqui.length > 0 && (
-          <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Relatórios do mês">
+          <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Relatórios do mês">
             <h3 className="text-[17px] font-bold">Relatórios do mês</h3>
             <ul className="flex flex-col divide-y divide-line">
               {meusRelatoriosAqui.map((r) => (
@@ -196,7 +196,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         {!pedidoAvaliacao?.pedidaEm && <AvaliacaoFisica vinculoId={vinculo} lista={avaliacoes} hoje={hoje} quem="aluno" pedido={pedidoAvaliacao} />}
 
         {!suspensaDesde && (aulas.length > 0 || reposicoes.length > 0 || recusados.length > 0) && (
-          <section className="rounded-[20px] border border-line bg-surface p-4">
+          <section className="rounded-[24px] border border-line bg-surface p-4">
             <AulasDoAluno
               vinculoId={vinculo}
               nomePersonal={p.nome}
@@ -218,7 +218,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         )}
 
         {cobrancas.length > 0 && (
-          <section className="rounded-[20px] border border-line bg-surface p-4">
+          <section className="rounded-[24px] border border-line bg-surface p-4">
             <CobrancasDoAluno cobrancas={cobrancas} pix={pixPorCobranca} nomePersonal={p.nome} hoje={hoje} />
           </section>
         )}

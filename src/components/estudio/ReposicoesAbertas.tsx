@@ -50,7 +50,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
   };
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-[20px] border-2 border-bad/40 bg-bad/5 p-4" aria-label={`Substituição de ${nome}`}>
+    <section className="flex flex-col gap-2.5 rounded-[24px] border-2 border-bad/40 bg-bad/5 p-4" aria-label={`Substituição de ${nome}`}>
       <h2 className="font-bold">
         {nome} precisa de substituição · {aulas.length} {aulas.length === 1 ? "horário" : "horários"}
       </h2>
@@ -98,7 +98,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
                   router.refresh();
                 })
               }
-              className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink disabled:opacity-50"
+              className="min-h-12 flex-1 rounded-full bg-brand px-4 font-bold text-brand-ink disabled:opacity-50"
             >
               {ocupado ? "Confirmando…" : todas ? "Confirmar todos" : `Confirmar ${escolhidas.length}`}
             </button>
@@ -113,7 +113,7 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
                   router.refresh();
                 })
               }
-              className="min-h-12 rounded-[12px] border border-line bg-surface px-4 font-bold text-ink-2"
+              className="min-h-12 rounded-full border border-line bg-surface px-4 font-bold text-ink-2"
             >
               Recusar
             </button>

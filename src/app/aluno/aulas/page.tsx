@@ -49,14 +49,14 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
       <h1 className="text-[24px] font-extrabold">Minhas aulas</h1>
       {blocos.length === 0 && (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal.
         </p>
       )}
       {blocos.map(({ p, matricula, aulas, reposicoes, regras, recusados }) => {
         const primeiro = p.nome.split(" ")[0];
         return (
-          <section key={p.vinculoId} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label={`Aulas com ${primeiro}`}>
+          <section key={p.vinculoId} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label={`Aulas com ${primeiro}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <h2 className="text-[17px] font-bold">Com {primeiro}</h2>
@@ -75,7 +75,7 @@ async function Conteudo() {
             {suspensas[p.vinculoId] ? (
               <Link
                 href="/aluno/pagamentos"
-                className="flex items-center gap-2 rounded-[12px] border-2 border-bad bg-bad/5 p-3 text-[15px] text-bad"
+                className="flex items-center gap-2 rounded-[16px] border-2 border-bad bg-bad/5 p-3 text-[15px] text-bad"
               >
                 <Icone nome="cadeado" className="size-5 shrink-0" />
                 <span>

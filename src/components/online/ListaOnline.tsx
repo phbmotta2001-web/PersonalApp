@@ -28,7 +28,7 @@ export async function ListaOnline() {
     <div className="flex flex-col gap-3 px-[18px] pt-2 pb-6 lg:pt-5">
       <h2 className="hidden text-[24px] font-extrabold lg:block">Alunos online</h2>
       {alunos.length === 0 ? (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Nenhum aluno online ainda. Para incluir, abra a ficha do aluno em{" "}
           <Link href="/agenda/alunos" className="font-semibold text-brand">
             Alunos
@@ -36,7 +36,7 @@ export async function ListaOnline() {
           e, na matrícula, escolha <strong>Online</strong> ou <strong>Híbrido</strong>.
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 lg:border-0 lg:px-0">
+        <ul className="divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:border-0 lg:px-0">
           {alunos.map((a) => {
             const atrasado = comAtraso.includes(a.vinculoId);
             const ultimo = ultimoDe(a.vinculoId);
@@ -47,7 +47,7 @@ export async function ListaOnline() {
                 : { texto: "Aguardando resposta", cor: "bg-gold-soft text-gold" };
             return (
               <li key={a.vinculoId}>
-                <LinkDaLista href={`/agenda/online/${a.vinculoId}`} className="flex items-center gap-3 py-3 lg:rounded-[12px] lg:px-2">
+                <LinkDaLista href={`/agenda/online/${a.vinculoId}`} className="flex items-center gap-3 py-3 lg:rounded-[16px] lg:px-2">
                   <Avatar nome={a.nome} cor="av6" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">

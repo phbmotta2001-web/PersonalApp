@@ -80,7 +80,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/online/[vinculo
         <section className="flex flex-col gap-2" aria-label="Questionários pendentes">
           <h2 className="text-[17px] font-semibold">Aguardando resposta</h2>
           {pendentes.map((c) => (
-            <div key={c.id} className="flex items-center gap-3 rounded-[12px] border border-gold bg-gold-soft p-3">
+            <div key={c.id} className="flex items-center gap-3 rounded-[16px] border border-gold bg-gold-soft p-3">
               <span className="min-w-0 flex-1 text-[15px]">
                 <span className="block font-bold text-gold">{c.titulo}</span>
                 <span className="block text-[13px] text-ink-2">
@@ -100,7 +100,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/online/[vinculo
 
       {aluno.semConta ? (
         // Sem conta, o aluno não tem como abrir o questionário (precisa entrar no P-Bell).
-        <p className="rounded-[12px] border border-dashed border-line p-3 text-[15px] text-ink-3">
+        <p className="rounded-[16px] border border-dashed border-line p-3 text-[15px] text-ink-3">
           {primeiro} não usa o app, então não recebe questionários. Para isso, convide-o para ter conta (na ficha do aluno).
         </p>
       ) : (
@@ -121,7 +121,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/online/[vinculo
           <p className="text-[15px] text-ink-3">{primeiro} ainda não respondeu nenhum questionário.</p>
         ) : (
           respondidos.map((c) => (
-            <details key={c.id} className="rounded-[12px] border border-line bg-surface p-3">
+            <details key={c.id} className="rounded-[16px] border border-line bg-surface p-3">
               <summary className="cursor-pointer text-[15px] font-bold">
                 {c.titulo} <span className="font-normal text-ink-3">· respondido em {quando(c.respondidoEm!)}</span>
               </summary>
@@ -159,7 +159,7 @@ function Evolucao({ respondidos }: { respondidos: Checkin[] }) {
         });
         const maximo = q.tipo === "nota" ? 10 : Math.max(1, ...valores.map((v) => v ?? 0));
         return (
-          <div key={q.id} className="rounded-[12px] border border-line bg-surface p-3">
+          <div key={q.id} className="rounded-[16px] border border-line bg-surface p-3">
             <p className="text-[13px] text-ink-2">{q.texto}</p>
             <div className="mt-2 flex h-16 items-end gap-1.5">
               {valores.map((v, i) => (

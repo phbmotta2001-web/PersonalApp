@@ -340,7 +340,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
         </Bloco>
 
         {/* ── Saúde ── */}
-        <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface-2 p-4">
+        <section className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface-2 p-4">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 text-brand">
               <Icone nome="cadeado" />
@@ -375,7 +375,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
                         onClick={() =>
                           mudarSaude({ temRestricoes: o.valor, restricoes: o.valor ? saude.restricoes : "" })
                         }
-                        className={`flex min-h-12 items-center justify-center gap-2 rounded-[12px] border-[1.5px] bg-surface text-[15px] font-bold ${
+                        className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] bg-surface text-[15px] font-bold ${
                           ativo ? "border-brand text-ink" : "border-line text-ink-2"
                         }`}
                       >
@@ -511,7 +511,7 @@ function Bloco({ titulo, descricao, children }: { titulo: string; descricao: str
 
 function EmBreve({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[12px] border border-dashed border-line px-3.5 py-3">
+    <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-line px-3.5 py-3">
       <div className="flex-1">
         <p className="text-[15px] font-bold text-ink-2">{titulo}</p>
         <p className="text-[13px] text-ink-3">{texto}</p>
@@ -548,7 +548,7 @@ function TrocarEmail({ emailAtual }: { emailAtual: string }) {
             <button
               type="button"
               onClick={() => setAberto(true)}
-              className="shrink-0 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-semibold"
+              className="shrink-0 rounded-[16px] border border-line bg-surface px-3 text-[15px] font-semibold"
             >
               Trocar
             </button>
@@ -570,7 +570,7 @@ function TrocarEmail({ emailAtual }: { emailAtual: string }) {
             type="button"
             onClick={enviar}
             disabled={ocupado || !novo}
-            className="shrink-0 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink disabled:opacity-60"
+            className="shrink-0 rounded-[16px] bg-brand px-3 text-[15px] font-bold text-brand-ink disabled:opacity-60"
           >
             {ocupado ? "…" : "Enviar"}
           </button>
@@ -637,7 +637,7 @@ function RetirarConsentimento({ aoRetirar }: { aoRetirar: () => void }) {
         <button
           type="button"
           onClick={() => setConfirmando(false)}
-          className="flex-1 rounded-[12px] border border-line px-3 py-2.5 text-[15px] font-bold"
+          className="flex-1 rounded-full border border-line px-3 py-2.5 text-[15px] font-bold"
         >
           Manter
         </button>
@@ -651,7 +651,7 @@ function RetirarConsentimento({ aoRetirar }: { aoRetirar: () => void }) {
               else setErro(r.erro);
             })
           }
-          className="flex-1 rounded-[12px] bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
+          className="flex-1 rounded-full bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
         >
           {ocupado ? "Apagando…" : "Retirar e apagar"}
         </button>

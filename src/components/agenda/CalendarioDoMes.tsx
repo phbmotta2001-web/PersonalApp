@@ -62,7 +62,7 @@ export function CalendarioDoMes({
   const doDia = (d: string) => aulas.filter((a) => emBrasilia(a.inicio).data === d);
 
   return (
-    <section aria-label="Calendário do mês" className="rounded-[20px] border border-line bg-surface p-2">
+    <section aria-label="Calendário do mês" className="rounded-[24px] border border-line bg-surface p-2">
       <div className="grid grid-cols-7 pb-1 text-center text-[13px] font-semibold text-ink-3">
         {DIAS.map((d) => (
           <span key={d.valor}>{d.curto}</span>
@@ -81,7 +81,7 @@ export function CalendarioDoMes({
               scroll={false}
               aria-label={`${nomeDoDia(diaDaSemana(d))} ${Number(d.slice(8))}: ${lista.length} aula${lista.length === 1 ? "" : "s"}${(estudios[d] ?? []).map((e) => `, ${e.nome}`).join("")}`}
               aria-current={escolhido ? "date" : undefined}
-              className={`flex min-h-12 flex-col items-center gap-1 rounded-[12px] pt-1.5 pb-1 ${
+              className={`flex min-h-12 flex-col items-center gap-1 rounded-[16px] pt-1.5 pb-1 ${
                 escolhido ? "bg-ink text-app" : ehHoje ? "bg-brand-soft" : "hover:bg-surface-2"
               } ${d < hoje && !escolhido ? "text-ink-2" : ""}`}
             >

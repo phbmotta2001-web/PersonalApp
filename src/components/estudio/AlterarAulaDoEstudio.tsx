@@ -92,13 +92,13 @@ export function AlterarAulaDoEstudio({
     );
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-[20px] border-[1.5px] border-brand bg-surface p-4" aria-label="Alterar esta aula">
+    <section className="flex flex-col gap-3.5 rounded-[24px] border-[1.5px] border-brand bg-surface p-4" aria-label="Alterar esta aula">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-[15px] font-bold text-ink-2">Aplicar a</legend>
         {ALCANCES.map((a) => (
           <label
             key={a.valor}
-            className={`flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 ${alcance === a.valor ? "border-brand bg-brand-soft" : "border-line"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-[16px] border px-3 py-2.5 ${alcance === a.valor ? "border-brand bg-brand-soft" : "border-line"}`}
           >
             <input type="radio" name="alcance" checked={alcance === a.valor} onChange={() => setAlcance(a.valor)} className="mt-1 size-4" />
             <span>

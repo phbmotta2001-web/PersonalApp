@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ativarAlunoDaEquipe } from "@/data/equipe";
 
-const CARTAO = "flex flex-col gap-1 rounded-[20px] border border-line bg-surface p-4 hover:border-brand";
+const CARTAO = "flex flex-col gap-1 rounded-[24px] border border-line bg-surface p-4 hover:border-brand";
 
 /**
  * Atalhos da conta da equipe para testar cada área com o mesmo login: a agenda de personal,

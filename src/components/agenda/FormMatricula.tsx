@@ -31,7 +31,7 @@ import { Chip } from "../Chip";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 import { Icone } from "../Icone";
 
-const estiloSelect = "min-h-11 rounded-[12px] border border-line bg-surface px-2 text-[15px] tabular-nums";
+const estiloSelect = "min-h-11 rounded-[16px] border border-line bg-surface px-2 text-[15px] tabular-nums";
 
 /** Criar ou alterar a matrícula de um aluno: dias e horas fixos, duração, local, mensalidade e datas. */
 export function FormMatricula({
@@ -186,7 +186,7 @@ export function FormMatricula({
                   intervaloSemanas: m.valor === "hibrido" ? 2 : m.valor === "presencial" ? 1 : dados.intervaloSemanas,
                 })
               }
-              className={`min-h-11 rounded-[12px] border text-[15px] font-bold ${
+              className={`min-h-11 rounded-full border text-[15px] font-bold ${
                 dados.modalidade === m.valor ? "border-ink bg-ink text-app" : "border-line bg-surface"
               }`}
             >
@@ -242,7 +242,7 @@ export function FormMatricula({
                 aria-checked={ativo}
                 aria-label={d.nome}
                 onClick={() => marcarDia(d.valor)}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[12px] border text-[15px] font-bold ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[16px] border text-[15px] font-bold ${
                   ativo ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink-2"
                 }`}
               >
@@ -269,7 +269,7 @@ export function FormMatricula({
           <Aviso>Já {choques.length === 1 ? "é" : "são"} de outro aluno: {juntarComE(choques)}. Escolha outro horário.</Aviso>
         )}
         {fora.length > 0 && (
-          <p className="rounded-[12px] bg-gold-soft px-3.5 py-2.5 text-[15px] text-gold">
+          <p className="rounded-[16px] bg-gold-soft px-3.5 py-2.5 text-[15px] text-gold">
             Fora do seu horário de trabalho:{" "}
             {juntarComE(fora.map((h) => `${nomeDoDia(h.dia).toLowerCase()} às ${minParaHora(h.inicioMin)}`))}. Pode salvar assim
             mesmo.
@@ -303,7 +303,7 @@ export function FormMatricula({
       </Campo>
       )}
 
-      <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Mensalidade">
+      <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Mensalidade">
         <p className="text-[15px] font-bold text-ink-2">{online ? "Plano online" : "Mensalidade"}</p>
         {!presencial && (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Plano">
@@ -469,7 +469,7 @@ export function FormMatricula({
           </p>
         )}
         {dados.diaVencimento != null && (
-          <p className="-mt-1 rounded-[12px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+          <p className="-mt-1 rounded-[16px] bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
             {textoDosVencimentos(dados.inicio, dados.diaVencimento, ciclo, atual ? hoje : null, atual?.diaVencimento)}
           </p>
         )}
@@ -529,7 +529,7 @@ export function FormMatricula({
               <button
                 type="button"
                 onClick={() => setEncerrando(false)}
-                className="flex-1 rounded-[12px] border border-line px-3 py-2.5 text-[15px] font-bold"
+                className="flex-1 rounded-full border border-line px-3 py-2.5 text-[15px] font-bold"
               >
                 Manter
               </button>
@@ -544,7 +544,7 @@ export function FormMatricula({
                     router.refresh();
                   })
                 }
-                className="flex-1 rounded-[12px] bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
+                className="flex-1 rounded-full bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
               >
                 {ocupado ? "Encerrando…" : "Encerrar"}
               </button>

@@ -97,7 +97,7 @@ export function FormNovaAula({
                 const manter = lista.some((a) => a.vinculoId === nova.vinculoId) || (t.valor === "experimental" && semAluno);
                 mudar({ origem: t.valor, vinculoId: manter ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
               }}
-              className={`min-h-11 rounded-[12px] border text-[15px] font-bold ${
+              className={`min-h-11 rounded-full border text-[15px] font-bold ${
                 nova.origem === t.valor ? "border-ink bg-ink text-app" : "border-line bg-surface"
               }`}
             >
@@ -109,7 +109,7 @@ export function FormNovaAula({
       </fieldset>
 
       {nova.origem === "reposicao" && opcoes.length === 0 ? (
-        <p className="rounded-[12px] border border-dashed border-line p-3 text-[15px] text-ink-3">
+        <p className="rounded-[16px] border border-dashed border-line p-3 text-[15px] text-ink-3">
           Nenhum aluno tem reposição disponível agora. Reposições surgem quando uma aula é cancelada com antecedência.
         </p>
       ) : (

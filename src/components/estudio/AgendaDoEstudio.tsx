@@ -118,7 +118,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
                   href={link(data)}
                   scroll={false}
                   aria-current={ativo ? "date" : undefined}
-                  className={`flex flex-col items-center rounded-[12px] px-1 py-1.5 text-[13px] font-bold ${
+                  className={`flex flex-col items-center rounded-[16px] px-1 py-1.5 text-[13px] font-bold ${
                     ativo ? "bg-brand text-brand-ink" : data === hoje ? "bg-brand-soft text-brand" : fechado ? "text-ink-3/60" : "text-ink-2 hover:bg-surface-2"
                   }`}
                 >
@@ -155,7 +155,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       </div>
 
       {!definido && (
-        <p className="rounded-[12px] bg-gold-soft px-3.5 py-2.5 text-[15px] text-ink-2">
+        <p className="rounded-[16px] bg-gold-soft px-3.5 py-2.5 text-[15px] text-ink-2">
           Defina os dias e horários de funcionamento em{" "}
           <Link href={`/estudio/${estudio.id}?aba=ajustes`} className="font-semibold text-brand">
             Ajustes
@@ -174,7 +174,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       ) : definido && !aberto && aulas.length === 0 ? (
         <p className="text-ink-3">O estúdio não abre neste dia.</p>
       ) : (
-        <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-[20px] border border-line bg-surface">
+        <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-[24px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(150px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {colunas.map((c) => (
@@ -234,7 +234,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
                         key={a.id}
                         href={`/estudio/aula/${a.id}`}
                         title={`${emBrasilia(a.inicio).hora}–${emBrasilia(a.fim).hora} · ${a.tipo === "turno" ? "Turno" : "Turma"} ${a.modalidade}`}
-                        className={`absolute z-[5] overflow-hidden rounded-[12px] border-l-[3px] px-2 py-1 text-[13px] leading-tight font-bold shadow-sm hover:brightness-95 ${tom(a)}`}
+                        className={`absolute z-[5] overflow-hidden rounded-full border-l-[3px] px-2 py-1 text-[13px] leading-tight font-bold shadow-sm hover:brightness-95 ${tom(a)}`}
                         style={{
                           top: (ini - de) * PX_POR_MIN + 1,
                           height: (fim - ini) * PX_POR_MIN - 2,
@@ -342,7 +342,7 @@ function NovoHorario({
             router.refresh();
           });
         }}
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[20px]"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3.5 overflow-y-auto rounded-t-[24px] bg-app p-5 sm:rounded-[24px]"
         aria-label="Novo horário"
       >
         <div>
@@ -401,7 +401,7 @@ function NovoHorario({
 
 function Numero({ rotulo, valor, alerta = false }: { rotulo: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="rounded-[20px] border border-line bg-surface p-3">
+    <div className="rounded-[24px] border border-line bg-surface p-3">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`text-[20px] font-extrabold ${alerta ? "text-bad" : ""}`}>{valor}</p>
     </div>

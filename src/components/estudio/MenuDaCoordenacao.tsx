@@ -20,12 +20,12 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
   // Conta empresarial: só "Sair". Personal que coordena: volta para a área dele.
   const saida = empresa ? (
     <form action={sair}>
-      <button type="submit" className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
+      <button type="submit" className="rounded-full px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
         Sair
       </button>
     </form>
   ) : (
-    <Link href="/agenda/conta" className="rounded-[12px] px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
+    <Link href="/agenda/conta" className="rounded-full px-3 py-2 text-[15px] font-semibold text-on-estudio-2 hover:bg-white/10 hover:text-on-estudio">
       Sair do painel
     </Link>
   );
@@ -46,7 +46,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
               href={href(a.valor)}
               scroll={false}
               aria-current={ativa ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] font-semibold ${
+              className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-[15px] font-semibold ${
                 ativa ? "bg-white/15 text-on-estudio" : "hover:bg-white/8 hover:text-on-estudio"
               }`}
             >

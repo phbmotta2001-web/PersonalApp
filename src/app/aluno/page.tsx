@@ -184,7 +184,7 @@ async function Conteudo() {
             key={p.vinculoId}
             href="/aluno/pagamentos"
             role="alert"
-            className="flex items-center gap-3 rounded-[20px] border-2 border-bad bg-bad/5 p-4"
+            className="flex items-center gap-3 rounded-[24px] border-2 border-bad bg-bad/5 p-4"
           >
             <Icone nome="cadeado" className="size-6 shrink-0 text-bad" />
             <span className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ async function Conteudo() {
                 Sua matrícula com {p.nome.split(" ")[0]} venceu sem pagamento. Pague para liberar suas aulas.
               </span>
             </span>
-            <span className="rounded-[12px] bg-bad px-3 py-2 text-[15px] font-bold text-white">Pagar</span>
+            <span className="rounded-[16px] bg-bad px-3 py-2 text-[15px] font-bold text-white">Pagar</span>
           </Link>
         ))}
 
@@ -206,7 +206,7 @@ async function Conteudo() {
         <Link
           key={"rel" + r.vinculoId + r.mes}
           href={`/aluno/personal/${r.vinculoId}/relatorio/${r.mes}`}
-          className="relatorio-brilho flex items-center gap-3 rounded-[20px] bg-gradient-to-br from-brand to-deep p-4 text-on-deep shadow-lg"
+          className="relatorio-brilho flex items-center gap-3 rounded-[24px] bg-gradient-to-br from-brand to-deep p-4 text-on-deep shadow-lg"
         >
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-lime-ink">
             <Icone nome="estrela" className="size-6" />
@@ -217,14 +217,14 @@ async function Conteudo() {
               {nomeDoMes(r.mes, true).replace(/^./, (c) => c.toUpperCase())} · enviado por {nomeDe(r.vinculoId)}
             </span>
           </span>
-          <span className="rounded-[12px] bg-lime px-3 py-2 text-[15px] font-extrabold text-lime-ink">Ver</span>
+          <span className="rounded-[16px] bg-lime px-3 py-2 text-[15px] font-extrabold text-lime-ink">Ver</span>
         </Link>
       ))}
       {sugestoes.map((a) => (
         <Link
           key={a.id}
           href="/aluno/aulas"
-          className="flex items-center gap-3 rounded-[20px] border-2 border-gold bg-gold-soft p-4"
+          className="flex items-center gap-3 rounded-[24px] border-2 border-gold bg-gold-soft p-4"
         >
           <Icone nome="calendario" className="size-5 shrink-0 text-gold" />
           <span className="min-w-0 flex-1 text-[15px]">
@@ -245,7 +245,7 @@ async function Conteudo() {
         <Link
           key={q.id}
           href={`/aluno/questionario/${q.id}`}
-          className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4"
+          className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-4"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-info-soft text-info">
             <Icone nome="conversa" className="size-5" />
@@ -254,7 +254,7 @@ async function Conteudo() {
             <span className="block text-[15px] font-bold">{q.titulo}</span>
             <span className="block text-[13px] text-ink-3">{q.personal} está esperando suas respostas. Leva uns 2 minutos.</span>
           </span>
-          <span className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Responder</span>
+          <span className="rounded-[16px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Responder</span>
         </Link>
       ))}
 
@@ -263,7 +263,7 @@ async function Conteudo() {
         return (
           <section
             key={c.id}
-            className={`flex flex-col gap-2.5 rounded-[20px] border p-4 ${atrasada ? "border-bad bg-bad/5" : "border-line bg-surface"}`}
+            className={`flex flex-col gap-2.5 rounded-[24px] border p-4 ${atrasada ? "border-bad bg-bad/5" : "border-line bg-surface"}`}
             aria-label="Matrícula"
           >
             <p className="flex items-start gap-2 text-[15px]">
@@ -282,7 +282,7 @@ async function Conteudo() {
             ) : (
               <Link
                 href="/aluno/pagamentos"
-                className="botao-macio flex min-h-11 items-center justify-center rounded-[12px] bg-brand text-[15px] font-bold text-brand-ink"
+                className="botao-macio flex min-h-11 items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-ink"
               >
                 Pagar com Pix
               </Link>
@@ -296,7 +296,7 @@ async function Conteudo() {
       <AtivarNotificacoes texto="Receba o lembrete 1 hora antes da aula, as respostas do seu personal e o aviso de vencimento da matrícula." />
 
       {!perfilCompleto(conta) && (
-        <section className="rounded-[20px] bg-gold-soft p-4 text-[15px] text-gold">
+        <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
           <p className="font-bold">Complete seu perfil</p>
           <p className="mt-1">
             Falta {juntarComE(faltaNoPerfil(conta))}. Sem isso, você não consegue aceitar convites de personais.
@@ -312,7 +312,7 @@ async function Conteudo() {
       {fila.length > 0 && <FilaDeEspera lista={fila} />}
 
       {estudios.map(({ e, proxima: p, reposicoes, mensalidade }) => (
-        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-5 text-white">
+        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white">
           <span className="text-[15px] opacity-85">{e.nome}</span>
           <span className="font-display text-[24px] leading-tight font-extrabold">
             {p ? `${p.modalidade} · ${quando(p.inicio)}` : "Nenhuma aula sua nos próximos dias"}
@@ -339,7 +339,7 @@ async function Conteudo() {
       ))}
 
       {personais.length === 0 && estudios.length > 0 ? null : personais.length === 0 ? (
-        <section className="flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-line p-6 text-center">
+        <section className="flex flex-col items-center gap-2 rounded-[24px] border border-dashed border-line p-6 text-center">
           <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
             <Icone nome="calendario" />
           </span>
@@ -349,7 +349,7 @@ async function Conteudo() {
       ) : (
         <>
           {doEstudio ? (
-            <section className="flex flex-col gap-3 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Próxima aula">
+            <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Próxima aula">
               <div>
                 <p className="text-[15px] opacity-85">Sua próxima aula · {quando(doEstudio.aula.inicio)}</p>
                 <p className="font-display text-[30px] leading-tight font-extrabold">
@@ -363,13 +363,13 @@ async function Conteudo() {
               </div>
               <Link
                 href={`/aluno/estudio/${doEstudio.e.id}`}
-                className="flex min-h-12 items-center justify-center rounded-[12px] bg-surface text-[15px] font-bold text-estudio"
+                className="flex min-h-12 items-center justify-center rounded-full bg-surface text-[15px] font-bold text-estudio"
               >
                 Ver no estúdio · avisar falta
               </Link>
             </section>
           ) : (
-          <section className="flex flex-col gap-3 rounded-[20px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
+          <section className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
             {proxima ? (
               <>
                 <div>
@@ -390,13 +390,13 @@ async function Conteudo() {
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/aluno/aulas"
-                    className="flex min-h-12 items-center justify-center rounded-[12px] bg-on-deep text-[15px] font-bold text-deep"
+                    className="flex min-h-12 items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep"
                   >
                     Remarcar
                   </Link>
                   <Link
                     href="/aluno/aulas"
-                    className="flex min-h-12 items-center justify-center rounded-[12px] border border-on-deep/30 text-[15px] font-bold"
+                    className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold"
                   >
                     Cancelar
                   </Link>
@@ -416,7 +416,7 @@ async function Conteudo() {
               {personais.length > 1 ? "Seus personais" : "Seu personal"}
             </h2>
             {personais.map((p) => (
-              <div key={p.vinculoId} className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-3">
+              <div key={p.vinculoId} className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-3">
                 <Avatar nome={p.nome} cor={corPorId(p.vinculoId)} tamanho="pequeno" />
                 <Link href={`/aluno/personal/${p.vinculoId}`} className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-bold">{p.nome}</span>

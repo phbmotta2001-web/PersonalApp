@@ -38,7 +38,7 @@ async function Conteudo() {
           <li key={q.id}>
             <Link
               href={`/agenda/online/questionarios/${q.id}`}
-              className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-3.5 hover:border-brand"
+              className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-3.5 hover:border-brand"
             >
               <span className="grid size-9 place-items-center rounded-full bg-info-soft text-info">
                 <Icone nome="conversa" className="size-[18px]" />
@@ -56,7 +56,7 @@ async function Conteudo() {
       </ul>
       <Link
         href="/agenda/online/questionarios/novo"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-brand text-[15px] font-bold text-brand"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand"
       >
         <Icone nome="mais" className="size-4" /> Novo questionário
       </Link>

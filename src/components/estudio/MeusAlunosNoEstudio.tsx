@@ -25,7 +25,7 @@ export function MeusAlunosNoEstudio({
   const chip = (ativo: boolean) =>
     `rounded-full border px-3 py-1.5 text-[15px] font-semibold ${ativo ? "border-estudio bg-estudio dark:bg-estudio-fundo text-white" : "border-line bg-surface text-ink-2"}`;
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Alunos do estúdio">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Alunos do estúdio">
       <h2 className="text-[17px] font-semibold">Alunos do estúdio</h2>
       <div className="flex gap-1.5" role="group" aria-label="Quais alunos">
         <button type="button" aria-pressed={!verTodos} onClick={() => setVerTodos(false)} className={chip(!verTodos)}>
@@ -42,7 +42,7 @@ export function MeusAlunosNoEstudio({
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar pelo nome"
           aria-label="Buscar aluno pelo nome"
-          className="min-h-11 rounded-[12px] border border-line bg-surface px-3 text-[17px]"
+          className="min-h-11 rounded-[16px] border border-line bg-surface px-3 text-[17px]"
         />
       )}
       {lista.length === 0 ? (
@@ -52,7 +52,7 @@ export function MeusAlunosNoEstudio({
           {lista.map((a) => (
             <li
               key={a.id}
-              className={`flex flex-col gap-2 rounded-[12px] ${aberto === a.id ? "my-1.5 border-2 border-estudio bg-surface-2 p-3" : "border-b border-line px-1 py-2 last:border-b-0"}`}
+              className={`flex flex-col gap-2 rounded-[16px] ${aberto === a.id ? "my-1.5 border-2 border-estudio bg-surface-2 p-3" : "border-b border-line px-1 py-2 last:border-b-0"}`}
             >
               <div className="flex items-center gap-2">
               <button

@@ -33,7 +33,7 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
       <h1 className="text-[24px] font-extrabold">Meus treinos</h1>
       {comTreino.length === 0 && (
-        <p className="rounded-[20px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           {personais.length === 0
             ? "Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal."
             : "Seu personal ainda não montou seus treinos. Quando montar, eles aparecem aqui."}

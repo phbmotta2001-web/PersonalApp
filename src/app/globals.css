@@ -143,20 +143,20 @@
   --color-av4: var(--av4);
   --color-av5: var(--av5);
   --color-av6: var(--av6);
-  --font-sans: var(--font-figtree);
-  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-nunito);
 }
 
 body {
   background: var(--app);
   color: var(--ink);
-  font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -359,7 +359,7 @@ input[type="checkbox"]:checked {
 }
 .abertura-nome {
   display: flex;
-  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   font-weight: 800;
   font-size: 36px;
   letter-spacing: -0.01em;

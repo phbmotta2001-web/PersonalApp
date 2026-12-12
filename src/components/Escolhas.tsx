@@ -8,7 +8,7 @@ import { DIAS, agoraEmBrasilia, dataCurta, diaDaSemana, minParaHora, somarDias }
 // Data: atalhos (Hoje, Amanhã…) e um calendário do próprio app.
 
 const CAMPO =
-  "flex min-h-12 items-center justify-between gap-2 rounded-[12px] border border-line bg-surface px-3.5 text-left text-[17px] tabular-nums text-ink";
+  "flex min-h-12 items-center justify-between gap-2 rounded-[16px] border border-line bg-surface px-3.5 text-left text-[17px] tabular-nums text-ink";
 const CHIP = "min-h-10 rounded-full border px-3.5 text-[15px] font-semibold tabular-nums";
 const chipTom = (ativo: boolean) => (ativo ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink-2");
 
@@ -26,7 +26,7 @@ export function Folha({ titulo, fechar, children }: { titulo: string; fechar: ()
         aria-modal="true"
         aria-label={titulo}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85dvh] w-full max-w-md flex-col gap-3 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px]"
+        className="flex max-h-[85dvh] w-full max-w-md flex-col gap-3 rounded-t-[24px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[24px]"
       >
         <div className="flex items-center gap-2">
           <h2 className="flex-1 text-[17px] font-extrabold">{titulo}</h2>
@@ -146,7 +146,7 @@ function BotaoDaFolha({ marcado, desligado, onClick, children }: { marcado: bool
       aria-pressed={marcado}
       disabled={desligado}
       onClick={onClick}
-      className={`min-h-12 rounded-[12px] border px-2 py-1.5 disabled:opacity-35 ${marcado ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"}`}
+      className={`min-h-12 rounded-full border px-2 py-1.5 disabled:opacity-35 ${marcado ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-ink"}`}
     >
       {children}
     </button>

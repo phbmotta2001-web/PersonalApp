@@ -82,10 +82,10 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
 
   return (
     <div className="flex flex-col gap-6 px-[18px] pt-2 pb-6">
-      <form onSubmit={adicionar} noValidate className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4">
+      <form onSubmit={adicionar} noValidate className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-4">
         <h2 className="text-[17px] font-semibold">Novo bloqueio</h2>
 
-        <div role="radiogroup" aria-label="Tipo de bloqueio" className="grid grid-cols-2 gap-1.5 rounded-[12px] bg-surface-2 p-1">
+        <div role="radiogroup" aria-label="Tipo de bloqueio" className="grid grid-cols-2 gap-1.5 rounded-[16px] bg-surface-2 p-1">
           {[
             { valor: true, rotulo: "Dia inteiro" },
             { valor: false, rotulo: "Algumas horas" },
@@ -96,7 +96,7 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
               role="radio"
               aria-checked={novo.diaInteiro === o.valor}
               onClick={() => mudar({ diaInteiro: o.valor })}
-              className={`min-h-11 rounded-[12px] text-[15px] font-bold ${
+              className={`min-h-11 rounded-full text-[15px] font-bold ${
                 novo.diaInteiro === o.valor ? "bg-surface text-ink shadow-sm" : "text-ink-2"
               }`}
             >
@@ -154,7 +154,7 @@ export function Bloqueios({ bloqueios }: { bloqueios: Required<Bloqueio>[] }) {
         {bloqueios.length === 0 ? (
           <p className="text-[15px] text-ink-3">Nenhum bloqueio marcado.</p>
         ) : (
-          <ul className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+          <ul className="divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
             {bloqueios.map((b) => (
               <li key={b.id} className="flex items-center gap-3 py-3">
                 <span className="text-brand">

@@ -33,7 +33,7 @@ export function TransitoLivreDoEstudio({ estudioId, ligado }: { estudioId: strin
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Trânsito dos alunos">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Trânsito dos alunos">
       <InterruptorTransito
         ligado={valor}
         ocupado={ocupado}

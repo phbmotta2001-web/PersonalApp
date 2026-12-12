@@ -36,7 +36,7 @@ export function EnvioDoRelatorio({
   const noApp = !!enviadoEm;
 
   return (
-    <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Enviar o relatório">
+    <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Enviar o relatório">
       <h2 className="text-[17px] font-bold">Enviar ao aluno</h2>
       {semConta ? (
         <p className="text-[15px] text-ink-3">Este aluno não tem o app: dá para mandar o resumo pelo WhatsApp.</p>

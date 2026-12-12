@@ -106,7 +106,7 @@ export function Alunos({
   return (
     <div className="larga-conteudo flex flex-col gap-5 px-[18px] pt-2 pb-6">
       {novo && (
-        <section className="larga-estreito flex flex-col gap-3 rounded-[20px] border-[1.5px] border-brand bg-surface p-4">
+        <section className="larga-estreito flex flex-col gap-3 rounded-[24px] border-[1.5px] border-brand bg-surface p-4">
           <p className="font-bold">Convite criado para {novo.nome}</p>
           <p className="text-[15px] text-ink-3">
             Envie o link para o aluno. Ele vale por 14 dias e serve só para essa pessoa.
@@ -126,7 +126,7 @@ export function Alunos({
             setTentou(true);
             if (problemas.length === 0) convidar({ nome, whatsapp });
           }}
-          className="larga-estreito flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-4"
+          className="larga-estreito flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-4"
         >
           <h2 className="text-[17px] font-semibold">Convidar aluno</h2>
           <Campo id="cv-nome" rotulo="Nome do aluno" ajuda="Como você chama o aluno. Ele confirma o nome completo no cadastro.">
@@ -171,7 +171,7 @@ export function Alunos({
         </form>
       ) : (
         escolhendo && (
-          <section className="larga-estreito flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-4" aria-label="Novo aluno">
+          <section className="larga-estreito flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Novo aluno">
             <h2 className="text-[17px] font-semibold">Novo aluno</h2>
             <button
               type="button"
@@ -198,7 +198,7 @@ export function Alunos({
       <section className="flex flex-col gap-2.5" aria-label="Alunos ativos">
         {(ativos.length > 0 || estudios.length > 0) && (
           <>
-            <label className="flex min-h-11 items-center gap-2 rounded-[12px] border border-line bg-surface px-3.5 text-ink-3">
+            <label className="flex min-h-11 items-center gap-2 rounded-[16px] border border-line bg-surface px-3.5 text-ink-3">
               <Icone nome="busca" className="size-[18px]" />
               <span className="sr-only">Buscar aluno</span>
               <input
@@ -249,7 +249,7 @@ export function Alunos({
           doEstudioVisiveis.length === 0 ? (
             <p className="text-[15px] text-ink-3">{busca.trim() ? "Nenhum aluno com esse nome." : "Nenhum aluno nas suas turmas ainda."}</p>
           ) : (
-            <ul className="larga-grade larga-estudio divide-y divide-line rounded-[20px] border border-estudio/30 bg-estudio-soft/50 px-3.5" aria-label={`Alunos de ${doEstudio.estudio}`}>
+            <ul className="larga-grade larga-estudio divide-y divide-line rounded-[24px] border border-estudio/30 bg-estudio-soft/50 px-3.5" aria-label={`Alunos de ${doEstudio.estudio}`}>
               {doEstudioVisiveis.map((a) => (
                 <AlunoDoEstudioNaLista key={a.id} id={a.id} nome={a.nome} turmas={a.turmas.join(", ")} convite={a.comApp ? null : { whatsapp: a.whatsapp, estudio: doEstudio.estudio, jaUsa: a.jaUsaOApp }} />
               ))}
@@ -260,7 +260,7 @@ export function Alunos({
         ) : visiveis.length === 0 ? (
           <p className="text-[15px] text-ink-3">Nenhum aluno com esse filtro.</p>
         ) : (
-          <ul className="larga-grade divide-y divide-line rounded-[20px] border border-line bg-surface px-3.5">
+          <ul className="larga-grade divide-y divide-line rounded-[24px] border border-line bg-surface px-3.5">
             {visiveis.map((a) => {
               const d = detalhes[a.vinculoId];
               // Decisão 122: sem app (e maior de idade), o convite fica ao lado do nome.
@@ -270,7 +270,7 @@ export function Alunos({
                   <Link
                     href={`/agenda/alunos/${a.vinculoId}`}
                     aria-current={aberto === a.vinculoId ? "page" : undefined}
-                    className={`-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-[12px] px-2 py-2.5 lg:hover:bg-surface-2 ${aberto === a.vinculoId ? "lg:bg-brand-soft lg:hover:bg-brand-soft" : ""}`}
+                    className={`-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2.5 lg:hover:bg-surface-2 ${aberto === a.vinculoId ? "lg:bg-brand-soft lg:hover:bg-brand-soft" : ""}`}
                   >
                     <Avatar nome={a.nome} cor={corPorId(a.vinculoId)} tamanho="pequeno" />
                     <span className="min-w-0 flex-1">
@@ -310,7 +310,7 @@ export function Alunos({
           <h2 className="text-[17px] font-semibold">Convites aguardando ({aguardando.length})</h2>
           <ul className="larga-cartoes flex flex-col gap-2.5">
             {aguardando.map((a) => (
-              <li key={a.vinculoId} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
+              <li key={a.vinculoId} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-bold">{a.nome}</span>
                   <span className="text-[13px] text-ink-3">{prazoDoConvite(a.expiraEm)}</span>
@@ -332,7 +332,7 @@ export function Alunos({
       )}
 
       {!doEstudio && antigos.length > 0 && (
-        <details className="rounded-[20px] border border-line bg-surface px-4 py-3">
+        <details className="rounded-[24px] border border-line bg-surface px-4 py-3">
           <summary className="cursor-pointer text-[15px] font-bold">Convites vencidos e ex-alunos ({antigos.length})</summary>
           <ul className="mt-2 divide-y divide-line">
             {antigos.map((a) => (
@@ -379,7 +379,7 @@ export function BotoesDoLink({ nome, whatsapp, link }: { nome: string; whatsapp:
         href={linkWhatsapp(whatsapp, mensagemDoConvite(nome, link))}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-3 text-[15px] font-bold text-brand-ink"
       >
         <Icone nome="conversa" className="size-4" /> Enviar pelo WhatsApp
       </a>

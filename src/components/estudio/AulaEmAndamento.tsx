@@ -48,7 +48,7 @@ export function AulaEmAndamento({ aula, aulasDoDia = [] }: { aula: AulaParaChama
   const abriu = Date.parse(vendo.inicio) - 30 * 60_000 <= new Date().getTime();
   return (
     <section
-      className={`flex flex-col gap-3 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-5 text-white ${carregando ? "opacity-80" : ""}`}
+      className={`flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white ${carregando ? "opacity-80" : ""}`}
       aria-label={agora ? "Aula em andamento" : "Outra aula do dia"}
     >
       <div className="flex items-center gap-2">
@@ -63,12 +63,12 @@ export function AulaEmAndamento({ aula, aulasDoDia = [] }: { aula: AulaParaChama
       </div>
       <Chamada key={vendo.id} aula={vendo} podeMarcar={abriu} />
       {erro && (
-        <div className="rounded-[12px] bg-surface p-2">
+        <div className="rounded-[16px] bg-surface p-2">
           <Aviso tipo="erro">{erro}</Aviso>
         </div>
       )}
       {!agora && (
-        <button type="button" onClick={() => ir(aula.id)} className="min-h-11 rounded-[12px] bg-white/15 text-[15px] font-bold">
+        <button type="button" onClick={() => ir(aula.id)} className="min-h-11 rounded-full bg-white/15 text-[15px] font-bold">
           Voltar para a aula de agora
         </button>
       )}
@@ -109,9 +109,9 @@ function Chamada({ aula, podeMarcar }: { aula: AulaParaChamada; podeMarcar: bool
       </p>
 
       {aula.alunos.length === 0 ? (
-        <p className="rounded-[20px] bg-surface p-3.5 text-ink-2">Nenhum aluno nesta turma.</p>
+        <p className="rounded-[24px] bg-surface p-3.5 text-ink-2">Nenhum aluno nesta turma.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-[20px] bg-surface px-3.5 text-ink">
+        <ul className="flex flex-col divide-y divide-line rounded-[24px] bg-surface px-3.5 text-ink">
           {aula.alunos.map((a) => {
             const m = marcas[a.id];
             return (
@@ -144,7 +144,7 @@ function Chamada({ aula, podeMarcar }: { aula: AulaParaChamada; podeMarcar: bool
                   aria-pressed={m === "presente"}
                   aria-label={`${a.nome}: presente`}
                   onClick={() => marcar(a.id, "presente")}
-                  className={`flex h-11 items-center gap-1 rounded-[12px] border px-2.5 text-[15px] font-bold ${
+                  className={`flex h-11 items-center gap-1 rounded-full border px-2.5 text-[15px] font-bold ${
                     m === "presente" ? "border-transparent bg-ok text-surface" : "border-line text-ink-2"
                   }`}
                 >
@@ -155,7 +155,7 @@ function Chamada({ aula, podeMarcar }: { aula: AulaParaChamada; podeMarcar: bool
                   aria-pressed={m === "falta"}
                   aria-label={`${a.nome}: falta`}
                   onClick={() => marcar(a.id, "falta")}
-                  className={`flex h-11 items-center gap-1 rounded-[12px] border px-2.5 text-[15px] font-bold ${
+                  className={`flex h-11 items-center gap-1 rounded-full border px-2.5 text-[15px] font-bold ${
                     m === "falta" ? "border-transparent bg-bad text-white" : "border-line text-ink-2"
                   }`}
                 >
@@ -165,7 +165,7 @@ function Chamada({ aula, podeMarcar }: { aula: AulaParaChamada; podeMarcar: bool
                 )}
                 </div>
                 {aberto === a.id && (
-                  <div className="rounded-[12px] border-2 border-estudio bg-surface-2 p-3">
+                  <div className="rounded-[16px] border-2 border-estudio bg-surface-2 p-3">
                     <FichaDoAlunoEstudio alunoId={a.id} />
                   </div>
                 )}
@@ -175,7 +175,7 @@ function Chamada({ aula, podeMarcar }: { aula: AulaParaChamada; podeMarcar: bool
         </ul>
       )}
       {erro && (
-        <div className="rounded-[12px] bg-surface p-2">
+        <div className="rounded-[16px] bg-surface p-2">
           <Aviso tipo="erro">{erro}</Aviso>
         </div>
       )}

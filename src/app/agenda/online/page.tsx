@@ -40,7 +40,7 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-2 pb-2 lg:pb-6">
       <Link
         href="/agenda/online/questionarios"
-        className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-3.5 hover:border-brand"
+        className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-3.5 hover:border-brand"
       >
         <span className="grid size-9 place-items-center rounded-full bg-info-soft text-info">
           <Icone nome="conversa" className="size-[18px]" />
@@ -53,12 +53,12 @@ async function Conteudo() {
       </Link>
 
       {paraEnviar.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-[20px] border-2 border-gold bg-gold-soft p-3.5" aria-label="Para enviar">
+        <section className="flex flex-col gap-2 rounded-[24px] border-2 border-gold bg-gold-soft p-3.5" aria-label="Para enviar">
           <h2 className="text-[17px] font-bold text-gold">
             {paraEnviar.length === 1 ? "1 questionário para enviar" : `${paraEnviar.length} questionários para enviar`}
           </h2>
           {paraEnviar.map((c) => (
-            <div key={c.id} className="flex items-center gap-2 rounded-[12px] bg-surface p-2.5">
+            <div key={c.id} className="flex items-center gap-2 rounded-[16px] bg-surface p-2.5">
               <span className="min-w-0 flex-1 text-[15px]">
                 <span className="block truncate font-bold">{c.nome}</span>
                 <span className="block text-[13px] text-ink-3">{c.titulo}</span>

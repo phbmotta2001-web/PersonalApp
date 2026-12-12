@@ -11,7 +11,7 @@ import { confirmar } from "../Confirmacao";
 import { Icone } from "../Icone";
 
 const NIVEL = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" } as const;
-const CAIXA = "flex flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-3";
+const CAIXA = "flex flex-col gap-1.5 rounded-[16px] border border-line bg-surface p-3";
 const TITULO = "text-[13px] font-extrabold tracking-[0.05em] text-ink-3 uppercase";
 
 /**
@@ -165,7 +165,7 @@ function Caixa({
             setTexto(e.target.value);
           }}
           placeholder={exemplo}
-          className="rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] font-normal text-ink outline-none focus:border-brand"
+          className="rounded-[16px] border border-line bg-surface px-3 py-2 text-[15px] font-normal text-ink outline-none focus:border-brand"
         />
       </label>
       <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
@@ -182,7 +182,7 @@ function Caixa({
               setAviso({ tipo: "ok", texto: "Salvo. O perfil do aluno não muda." });
             })
           }
-          className="min-h-[40px] self-start rounded-[12px] bg-brand px-4 text-[15px] font-bold text-brand-ink"
+          className="min-h-[40px] self-start rounded-[16px] bg-brand px-4 text-[15px] font-bold text-brand-ink"
         >
           {ocupado ? "Salvando…" : "Salvar"}
         </button>

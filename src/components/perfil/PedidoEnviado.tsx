@@ -68,7 +68,7 @@ export function PedidoEnviado({
             </p>
           </div>
 
-          <ol className="rounded-[20px] border border-line bg-surface p-4">
+          <ol className="rounded-[24px] border border-line bg-surface p-4">
             {passos.map((p, i) => (
               <li key={p.titulo} className="relative flex gap-3 pb-4 last:pb-0">
                 {i < passos.length - 1 && (
@@ -92,7 +92,7 @@ export function PedidoEnviado({
             ))}
           </ol>
 
-          <div className="flex items-start gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
+          <div className="flex items-start gap-2.5 rounded-[16px] bg-surface-2 px-3.5 py-3 text-[15px] text-ink-2">
             <span className="mt-px text-brand">
               <Icone nome="cadeado" />
             </span>
@@ -110,13 +110,13 @@ export function PedidoEnviado({
           <div className="flex flex-col gap-2.5">
             <Link
               href="/"
-              className="flex min-h-12 items-center justify-center rounded-[12px] bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
+              className="flex min-h-12 items-center justify-center rounded-full bg-brand px-[18px] font-bold text-brand-ink hover:brightness-110"
             >
               Voltar ao início
             </Link>
             <Link
               href="/buscar"
-              className="flex min-h-12 items-center justify-center rounded-[12px] border border-line bg-surface px-[18px] font-bold"
+              className="flex min-h-12 items-center justify-center rounded-full border border-line bg-surface px-[18px] font-bold"
             >
               Ver outros personais
             </Link>

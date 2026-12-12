@@ -23,7 +23,7 @@ export function RegrasDosAlunos({ estudioId, faltaH, marcarH, validadeDias }: { 
   const opcoes = (lista: number[], atual: number) => (lista.includes(atual) ? lista : [...lista, atual].sort((a, b) => a - b));
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Faltas e reposições dos alunos">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Faltas e reposições dos alunos">
       <div>
         <h2 className="font-bold">Faltas e reposições dos alunos</h2>
         <p className="text-[13px] text-ink-3">Valem para o app do aluno e para quando o professor avisa a falta por ele.</p>

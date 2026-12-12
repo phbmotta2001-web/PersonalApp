@@ -9,7 +9,7 @@ export function HorarioDeFuncionamento({ valor, mudar }: { valor: Funcionamento;
   const abre = opcoesDeHora(0, 1410);
   const fecha = opcoesDeHora(30, 1440);
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-[12px] border border-line bg-surface px-3">
+    <ul className="flex flex-col divide-y divide-line rounded-[16px] border border-line bg-surface px-3">
       {DIAS.map((d) => {
         const h = valor[d.valor];
         return (

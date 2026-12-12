@@ -40,7 +40,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
   const serie = [...porDia.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([data, valor]) => ({ data, valor }));
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Evolução nos treinos">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Evolução nos treinos">
       <h3 className="text-[17px] font-bold">Evolução nos treinos</h3>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Exercício">
         {lista.map(([chave, x]) => (

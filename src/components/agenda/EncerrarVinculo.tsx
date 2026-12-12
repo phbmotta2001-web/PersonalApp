@@ -34,7 +34,7 @@ export function EncerrarVinculo({
       <p className="text-[15px] text-ink-2">{aviso}</p>
       <Aviso>{erro}</Aviso>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setConfirmando(false)} className="flex-1 rounded-[12px] border border-line px-3 py-2.5 text-[15px] font-bold">
+        <button type="button" onClick={() => setConfirmando(false)} className="flex-1 rounded-full border border-line px-3 py-2.5 text-[15px] font-bold">
           Manter
         </button>
         <button
@@ -48,7 +48,7 @@ export function EncerrarVinculo({
               router.refresh();
             })
           }
-          className="flex-1 rounded-[12px] bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
+          className="flex-1 rounded-full bg-bad px-3 py-2.5 text-[15px] font-bold text-white disabled:opacity-60"
         >
           {ocupado ? "Encerrando…" : "Encerrar"}
         </button>

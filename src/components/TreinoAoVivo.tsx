@@ -151,7 +151,7 @@ export function TreinoAoVivo({
 
           if (!aberto)
             return (
-              <li key={id} className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2">
+              <li key={id} className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-3 py-2">
                 <BotaoFeito feito={s.feito} nome={e.nome} pequeno onClick={() => alternarFeito(id)} />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-[15px] font-bold ${s.feito ? "text-ink-3 line-through" : ""}`}>
@@ -172,7 +172,7 @@ export function TreinoAoVivo({
             );
 
           return (
-            <li key={id} className={`flex flex-col gap-3 rounded-[20px] border-2 p-3.5 ${id === atual ? "border-brand" : "border-line"} bg-surface`}>
+            <li key={id} className={`flex flex-col gap-3 rounded-[24px] border-2 p-3.5 ${id === atual ? "border-brand" : "border-line"} bg-surface`}>
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   {id === atual && <p className="text-[13px] font-extrabold tracking-[0.05em] text-brand uppercase">Agora</p>}
@@ -180,7 +180,7 @@ export function TreinoAoVivo({
                     {i + 1}. {e.nome}
                   </p>
                   {resumoDoExercicio(e) && <p className="mt-0.5 text-[15px] text-ink-3">{resumoDoExercicio(e)}</p>}
-                  {e.obs && <p className="mt-1 rounded-[12px] bg-surface-2 px-2.5 py-1.5 text-[15px] text-ink-2">{e.obs}</p>}
+                  {e.obs && <p className="mt-1 rounded-[16px] bg-surface-2 px-2.5 py-1.5 text-[15px] text-ink-2">{e.obs}</p>}
                   {e.video && <VideoDoExercicio link={e.video} className="mt-1.5" />}
                 </div>
                 <button
@@ -243,7 +243,7 @@ export function TreinoAoVivo({
                 type="button"
                 onClick={() => alternarFeito(id)}
                 aria-pressed={s.feito}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-[12px] text-[17px] font-bold ${
+                className={`flex min-h-12 items-center justify-center gap-2 rounded-full text-[17px] font-bold ${
                   s.feito ? "border border-line text-ink-2" : "bg-ok text-surface"
                 }`}
               >
@@ -274,7 +274,7 @@ function BotaoFeito({ feito, nome, pequeno, onClick }: { feito: boolean; nome: s
       aria-checked={feito}
       aria-label={`${nome}: ${feito ? "feito" : "a fazer"}`}
       onClick={onClick}
-      className={`grid shrink-0 place-items-center rounded-[12px] border-2 font-extrabold ${pequeno ? "size-8 text-[15px]" : "size-9 text-[17px]"} ${
+      className={`grid shrink-0 place-items-center rounded-[16px] border-2 font-extrabold ${pequeno ? "size-8 text-[15px]" : "size-9 text-[17px]"} ${
         feito ? "border-ok bg-ok text-surface" : "border-line bg-surface text-transparent"
       }`}
     >
@@ -312,7 +312,7 @@ function Campo({
         onFocus={aoFocar}
         onChange={(ev) => aoMudar(ev.target.value)}
         onBlur={aoSair}
-        className={`min-h-12 w-full rounded-[12px] border pr-12 pl-3 text-[17px] font-bold text-ink tabular-nums outline-none transition-colors focus:border-brand ${
+        className={`min-h-12 w-full rounded-[16px] border pr-12 pl-3 text-[17px] font-bold text-ink tabular-nums outline-none transition-colors focus:border-brand ${
           alterado ? "border-gold/50 bg-gold-soft" : "border-line bg-surface"
         }`}
       />

@@ -39,7 +39,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/perfil">["
   return (
     <>
       {equipe && (
-        <Link href="/equipe" className="mx-[18px] mt-2 rounded-[12px] border border-line bg-surface px-4 py-3 text-[15px] font-bold text-brand">
+        <Link href="/equipe" className="mx-[18px] mt-2 rounded-full border border-line bg-surface px-4 py-3 text-[15px] font-bold text-brand">
           ← Voltar ao painel da equipe
         </Link>
       )}

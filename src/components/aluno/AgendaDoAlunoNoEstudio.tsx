@@ -194,7 +194,7 @@ export function AgendaDoAlunoNoEstudio({
         </li>
       </ul>
 
-      <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[20px] border border-line bg-surface">
+      <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface">
         <div className="grid" style={{ gridTemplateColumns: `44px repeat(${colunas.length}, minmax(92px, 1fr))` }}>
           <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
           {colunas.map((c) => (
@@ -343,7 +343,7 @@ export function AgendaDoAlunoNoEstudio({
                   type="button"
                   disabled={ocupado}
                   onClick={() => repor(a)}
-                  className="min-h-11 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
+                  className="min-h-11 rounded-full bg-brand px-3 text-[15px] font-bold text-brand-ink"
                 >
                   {ocupado ? "Entrando…" : "Repor nesta aula"}
                 </button>
@@ -352,7 +352,7 @@ export function AgendaDoAlunoNoEstudio({
             )}
             {a.livres != null &&
               (filaMinha ? (
-                <div className="flex flex-col gap-1.5 rounded-[12px] bg-info-soft p-2.5 text-[13px]">
+                <div className="flex flex-col gap-1.5 rounded-[16px] bg-info-soft p-2.5 text-[13px]">
                   {filaMinha.situacao === "oferecida" ? (
                     <>
                       <span className="font-bold text-info">
@@ -363,7 +363,7 @@ export function AgendaDoAlunoNoEstudio({
                         type="button"
                         disabled={ocupado}
                         onClick={() => entrar(a, true)}
-                        className="min-h-11 rounded-[12px] bg-brand px-3 text-[15px] font-bold text-brand-ink"
+                        className="min-h-11 rounded-full bg-brand px-3 text-[15px] font-bold text-brand-ink"
                       >
                         Entrar na turma
                       </button>
@@ -393,7 +393,7 @@ export function AgendaDoAlunoNoEstudio({
                       type="button"
                       disabled={ocupado}
                       onClick={() => entrar(a)}
-                      className="min-h-11 rounded-[12px] border border-brand bg-surface px-3 text-[15px] font-bold text-brand"
+                      className="min-h-11 rounded-full border border-brand bg-surface px-3 text-[15px] font-bold text-brand"
                     >
                       {trocar ? "Trocar de turma" : "Entrar nesta turma"}
                     </button>
@@ -402,7 +402,7 @@ export function AgendaDoAlunoNoEstudio({
                       type="button"
                       disabled={ocupado}
                       onClick={() => esperar(a)}
-                      className="min-h-11 rounded-[12px] border border-info bg-surface px-3 text-[15px] font-bold text-info"
+                      className="min-h-11 rounded-full border border-info bg-surface px-3 text-[15px] font-bold text-info"
                     >
                       Turma cheia: entrar na lista de espera
                     </button>
@@ -450,7 +450,7 @@ export function AgendaDoAlunoNoEstudio({
 /** Decisão 132: o que dá para fazer na turma tocada, embaixo da grade. */
 function TurmaEscolhida({ children }: { children: React.ReactNode }) {
   return (
-    <section id="turma-escolhida" className="flex scroll-mb-28 flex-col gap-3 rounded-[20px] border-2 border-brand bg-surface p-4" aria-label="Turma escolhida">
+    <section id="turma-escolhida" className="flex scroll-mb-28 flex-col gap-3 rounded-[24px] border-2 border-brand bg-surface p-4" aria-label="Turma escolhida">
       {children}
     </section>
   );

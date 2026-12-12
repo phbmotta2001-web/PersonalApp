@@ -99,7 +99,7 @@ export function FormHorarios({
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-5 px-[18px] pt-2 pb-6">
         {nuncaConfigurou && (
-          <p className="rounded-[12px] bg-brand-soft px-3.5 py-3 text-[15px] text-brand">
+          <p className="rounded-[16px] bg-brand-soft px-3.5 py-3 text-[15px] text-brand">
             Todos os dias começam ligados, das 06:00 às 21:00. Desligue os dias em que você não trabalha,
             ajuste os horários e salve.
           </p>
@@ -129,7 +129,7 @@ export function FormHorarios({
             const lista = doDia(d.valor);
             const ligado = lista.length > 0;
             return (
-              <li key={d.valor} className="rounded-[20px] border border-line bg-surface p-3.5">
+              <li key={d.valor} className="rounded-[24px] border border-line bg-surface p-3.5">
                 <div className="flex items-center gap-3">
                   <span className="flex-1 font-bold">{d.nome}</span>
                   <button
@@ -201,7 +201,7 @@ export function FormHorarios({
                           type="button"
                           disabled={destinos.length === 0}
                           onClick={aplicarCopia}
-                          className="self-start rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-50"
+                          className="self-start rounded-full bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink disabled:opacity-50"
                         >
                           Copiar
                         </button>

@@ -16,7 +16,7 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
   const [ocupado, iniciar] = useTransition();
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-label="Aula de reposição">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Aula de reposição">
       <div>
         <h2 className="font-bold">Aula de reposição</h2>
         <p className="text-[13px] text-ink-3">Quanto recebe o professor que vem repor a aula de quem está de férias ou faltou.</p>

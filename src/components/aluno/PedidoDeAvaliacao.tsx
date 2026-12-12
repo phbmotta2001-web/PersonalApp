@@ -15,7 +15,7 @@ export function PedidoDeAvaliacaoNoInicio({ vinculoId, personal, texto }: { vinc
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   return (
-    <div className="flex flex-col gap-3 rounded-[20px] border-2 border-gold bg-gold-soft p-4">
+    <div className="flex flex-col gap-3 rounded-[24px] border-2 border-gold bg-gold-soft p-4">
       <div className="flex items-start gap-3">
         <Icone nome="estrela" className="mt-0.5 size-5 shrink-0 text-gold" />
         <p className="min-w-0 flex-1 text-[15px]">
@@ -24,7 +24,7 @@ export function PedidoDeAvaliacaoNoInicio({ vinculoId, personal, texto }: { vinc
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Link href={`/aluno/personal/${vinculoId}`} className="flex min-h-11 items-center justify-center rounded-[12px] bg-brand text-[15px] font-bold text-brand-ink">
+        <Link href={`/aluno/personal/${vinculoId}`} className="flex min-h-11 items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-ink">
           Registrar no app
         </Link>
         <BotaoJaEnviei vinculoId={vinculoId} ocupado={ocupado} iniciar={iniciar} setErro={setErro} depois={() => router.refresh()} />
@@ -72,7 +72,7 @@ function BotaoJaEnviei({
           depois();
         })
       }
-      className="min-h-11 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-bold text-ink disabled:opacity-60"
+      className="min-h-11 rounded-full border border-line bg-surface px-3 text-[15px] font-bold text-ink disabled:opacity-60"
     >
       {ocupado ? "Marcando…" : "Já enviei"}
     </button>

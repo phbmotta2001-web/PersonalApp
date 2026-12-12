@@ -93,7 +93,7 @@ async function Conteudo({
             .map((a) => ({ id: a.id, inicio: a.inicio }))}
         />
       )}
-      <section className="flex flex-col gap-1 rounded-[20px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
+      <section className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
         <span className="text-[13px] opacity-85">{estudio.papel === "coordenacao" ? "Você coordena" : "Você é professor"}</span>
         <span className="font-display text-[24px] leading-tight font-extrabold">{estudio.nome}</span>
         <span className="text-[15px] opacity-85">
@@ -122,7 +122,7 @@ async function Conteudo({
       />
 
       {estudio.papel === "coordenacao" && (
-        <Link href={`/estudio/${id}`} className="rounded-[12px] border border-line bg-surface px-4 py-3 font-bold text-estudio">
+        <Link href={`/estudio/${id}`} className="rounded-full border border-line bg-surface px-4 py-3 font-bold text-estudio">
           Coordenação: turmas, professores e alunos ›
         </Link>
       )}
@@ -151,7 +151,7 @@ async function Conteudo({
         />
       )}
 
-      <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-surface px-4 py-3" aria-label="Equipe">
+      <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Equipe">
         <h2 className="pb-1 text-[17px] font-semibold">Equipe</h2>
         <ul className="flex flex-col divide-y divide-line">
           {estudio.equipe.map((m) => (

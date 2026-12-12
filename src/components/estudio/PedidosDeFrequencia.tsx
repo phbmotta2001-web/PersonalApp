@@ -29,7 +29,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
   return (
     <section className="flex flex-col gap-3" aria-label="Pedidos de mudança de turma">
       {lista.map((p) => (
-        <div key={p.id} className="flex flex-col gap-3 rounded-[20px] border-2 border-gold bg-gold-soft p-4">
+        <div key={p.id} className="flex flex-col gap-3 rounded-[24px] border-2 border-gold bg-gold-soft p-4">
           <div>
             <p className="text-[13px] font-bold tracking-wide text-gold uppercase">
               {coordenacao ? "Pedido de mudança de turma" : "Aguardando a coordenação"}
@@ -44,7 +44,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
                 type="button"
                 disabled={ocupado}
                 onClick={() => agir(() => decidirPedidoDeFrequencia(p.id, true))}
-                className="min-h-12 flex-1 rounded-[12px] bg-brand px-4 font-bold text-brand-ink"
+                className="min-h-12 flex-1 rounded-full bg-brand px-4 font-bold text-brand-ink"
               >
                 Aprovar
               </button>
@@ -54,7 +54,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
                 onClick={async () => {
                   if ((await confirmar(`Recusar o pedido de ${p.aluno}?`, { perigo: true }))) agir(() => decidirPedidoDeFrequencia(p.id, false));
                 }}
-                className="min-h-12 flex-1 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
+                className="min-h-12 flex-1 rounded-full border border-line bg-surface px-4 font-bold text-bad"
               >
                 Recusar
               </button>
@@ -63,7 +63,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
                   href={linkWhatsapp(p.whatsapp, `Olá, ${p.aluno.split(" ")[0]}! Sobre seu pedido em ${p.estudio}: ${oQue(p).toLowerCase()}.`)}
                   target="_blank"
                   rel="noreferrer"
-                  className="grid min-h-12 w-full place-items-center rounded-[12px] border border-line bg-surface px-4 font-bold text-brand"
+                  className="grid min-h-12 w-full place-items-center rounded-full border border-line bg-surface px-4 font-bold text-brand"
                 >
                   Entrar em contato
                 </a>
@@ -76,7 +76,7 @@ export function PedidosDeFrequencia({ lista, coordenacao }: { lista: PedidoDeFre
               onClick={async () => {
                 if ((await confirmar("Cancelar este pedido?"))) agir(() => cancelarPedidoDeFrequencia(p.id));
               }}
-              className="min-h-12 rounded-[12px] border border-line bg-surface px-4 font-bold text-bad"
+              className="min-h-12 rounded-full border border-line bg-surface px-4 font-bold text-bad"
             >
               Cancelar pedido
             </button>

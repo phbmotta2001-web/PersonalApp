@@ -39,7 +39,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
             type="button"
             disabled={ocupado}
             onClick={abrir}
-            className="flex min-h-12 items-center justify-center rounded-[12px] border-2 border-estudio bg-surface text-[15px] font-bold text-estudio"
+            className="flex min-h-12 items-center justify-center rounded-full border-2 border-estudio bg-surface text-[15px] font-bold text-estudio"
           >
             {ocupado ? "Carregando…" : `Marcar reposição aqui (${livres} ${livres === 1 ? "vaga" : "vagas"}) ›`}
           </button>
@@ -51,7 +51,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
   const mostrar = soMeus && temMeus ? lista.filter((a) => a.meu) : lista;
 
   return (
-    <section className="flex flex-col gap-2 rounded-[12px] border-2 border-estudio bg-surface p-3" aria-label="Marcar reposição">
+    <section className="flex flex-col gap-2 rounded-[16px] border-2 border-estudio bg-surface p-3" aria-label="Marcar reposição">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-[15px] font-extrabold">Quem vai repor aqui?</h2>
         <button type="button" onClick={() => setLista(null)} className="text-[15px] font-semibold text-ink-3">
@@ -101,7 +101,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
                     router.refresh();
                   })
                 }
-                className="shrink-0 rounded-[12px] bg-estudio px-3 py-1.5 text-[15px] font-bold text-white dark:bg-estudio-fundo"
+                className="shrink-0 rounded-full bg-estudio px-3 py-1.5 text-[15px] font-bold text-white dark:bg-estudio-fundo"
               >
                 Marcar
               </button>

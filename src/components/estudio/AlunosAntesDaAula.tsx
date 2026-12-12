@@ -9,7 +9,7 @@ import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 
-const BOTAO = "shrink-0 rounded-[12px] border px-2.5 py-1 text-[13px] font-semibold";
+const BOTAO = "shrink-0 rounded-[16px] border px-2.5 py-1 text-[13px] font-semibold";
 
 /**
  * Antes da chamada: a lista da aula. O professor avisa a falta de um aluno por ele ou, decisão 100,
@@ -49,7 +49,7 @@ export function AlunosAntesDaAula({
 
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-col divide-y divide-line rounded-[20px] border border-line bg-surface px-4">
+      <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
         {alunos.map((a) => {
           const r = rotulo(a);
           const daTurma = !a.reposicao && !a.experimental && !a.troca;
@@ -147,7 +147,7 @@ function TrocarHorario({
   const [ocupado, iniciar] = useTransition();
 
   return (
-    <div className="flex flex-col gap-2 rounded-[12px] bg-info-soft/60 p-3">
+    <div className="flex flex-col gap-2 rounded-[16px] bg-info-soft/60 p-3">
       <p className="text-[13px] text-ink-2">
         Só neste dia: nas outras semanas, {aluno.nome.split(" ")[0]} continua no horário dele. O professor da outra aula é avisado.
       </p>

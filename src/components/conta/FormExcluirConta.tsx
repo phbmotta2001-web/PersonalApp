@@ -52,7 +52,7 @@ export function FormExcluirConta() {
       <button
         type="submit"
         disabled={!senha || !entendi || ocupado}
-        className="flex min-h-12 w-full items-center justify-center rounded-[12px] bg-bad px-[18px] font-bold text-white disabled:opacity-50"
+        className="flex min-h-12 w-full items-center justify-center rounded-full bg-bad px-[18px] font-bold text-white disabled:opacity-50"
       >
         {ocupado ? "Excluindo…" : "Excluir minha conta"}
       </button>

@@ -23,7 +23,7 @@ export function IniciarTreino({ aulaId }: { aulaId: string }) {
             router.refresh();
           })
         }
-        className="flex min-h-12 items-center justify-center gap-2 rounded-[12px] bg-lime text-[15px] font-extrabold text-lime-ink disabled:opacity-60"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime text-[15px] font-extrabold text-lime-ink disabled:opacity-60"
       >
         ▶ {pendente ? "Começando…" : "Iniciar treino agora"}
       </button>
@@ -51,7 +51,7 @@ export function IniciarAulaComTreino({ vinculoId, treino, nome }: { vinculoId: s
             router.push("/agenda");
           });
         }}
-        className="flex min-h-11 items-center gap-1.5 rounded-[12px] bg-lime px-3 text-[13px] font-extrabold text-lime-ink disabled:opacity-60"
+        className="flex min-h-11 items-center gap-1.5 rounded-full bg-lime px-3 text-[13px] font-extrabold text-lime-ink disabled:opacity-60"
       >
         ▶ {pendente ? "Começando…" : "Iniciar"}
       </button>
@@ -77,7 +77,7 @@ export function EncerrarTreino({ aulaId }: { aulaId: string }) {
             router.refresh();
           });
         }}
-        className="flex min-h-12 items-center justify-center rounded-[12px] border border-on-deep/30 text-[15px] font-bold disabled:opacity-60"
+        className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold disabled:opacity-60"
       >
         {pendente ? "Finalizando…" : "Finalizar aula"}
       </button>
@@ -144,7 +144,7 @@ export function TrocarTreino({
             router.refresh();
           });
         }}
-        className="min-h-11 rounded-[12px] border border-line bg-surface px-3 text-[15px] font-semibold text-ink"
+        className="min-h-11 rounded-[16px] border border-line bg-surface px-3 text-[15px] font-semibold text-ink"
       >
         {(escolhido == null || !dias.some((d) => d.dia === escolhido)) && <option value="">Escolha o treino</option>}
         {dias.map((d) => (
