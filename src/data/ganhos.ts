@@ -4,7 +4,8 @@
 // consultoria online, aulas avulsas — e o total.
 
 import { mensalidadesPrevistas } from "@/lib/cobranca";
-import { usuarioAtual } from "@/lib/supabase/servidor";
+import { criarClienteSupabase, usuarioAtual } from "@/lib/supabase/servidor";
+import type { Resposta } from "./conta";
 
 export interface GanhoDeEstudio {
   estudioId: string;
@@ -12,9 +13,13 @@ export interface GanhoDeEstudio {
   /** Pago (se a coordenação já marcou) ou a previsão do mês. */
   valor: number;
   pago: boolean;
+  /** Decisão 145: a previsão do estúdio (para sugerir no "Recebi"). */
+  previsao: number;
 }
 
 export interface GanhosDoMes {
+  /** "AAAA-MM-01" */
+  mes: string;
   estudios: GanhoDeEstudio[];
   personal: number;
   online: number;
@@ -24,7 +29,7 @@ export interface GanhosDoMes {
 
 /** Ganhos do mês de "hoje" ("AAAA-MM-DD"): cobranças do mês (pagas ou em aberto), mensalidades a gerar e os estúdios. */
 export async function ganhosDoMes(hoje: string): Promise<GanhosDoMes> {
-  const zero: GanhosDoMes = { estudios: [], personal: 0, online: 0, avulsas: 0, total: 0 };
+  const zero: GanhosDoMes = { mes: "", estudios: [], personal: 0, online: 0, avulsas: 0, total: 0 };
   const { supabase, id } = await usuarioAtual();
   if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(hoje)) return zero;
   const [a, m] = hoje.split("-").map(Number);
@@ -89,9 +94,20 @@ export async function ganhosDoMes(hoje: string): Promise<GanhosDoMes> {
       nome: e.nome,
       valor: e.pago_em ? (e.valor_pago_centavos ?? 0) : (e.previsao_centavos ?? 0),
       pago: e.pago_em != null,
+      previsao: e.previsao_centavos ?? 0,
     }))
-    .filter((e) => e.valor > 0);
+    .filter((e) => e.valor > 0 || e.previsao > 0);
 
   const total = personal + online + avulsas + lista.reduce((s, e) => s + e.valor, 0);
-  return { estudios: lista, personal, online, avulsas, total };
+  return { mes: inicio, estudios: lista, personal, online, avulsas, total };
+}
+
+/** Decisão 145: o professor confirma o que recebeu do estúdio no mês (null desfaz). */
+export async function confirmarGanhoDoEstudio(estudioId: string, mes: string, valorCentavos: number | null): Promise<Resposta> {
+  if (valorCentavos != null && (!Number.isInteger(valorCentavos) || valorCentavos < 0)) return { ok: false, erro: "Confira o valor." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("confirmar_meu_pagamento_estudio", { p_estudio: estudioId, p_mes: mes, p_valor_centavos: valorCentavos });
+  if (!error) return { ok: true };
+  const m = error.message ?? "";
+  return { ok: false, erro: /Você não faz|Escolha um mês|Confira o valor/.test(m) ? m : "Não foi possível confirmar (falta atualizar o banco: migração 93)." };
 }

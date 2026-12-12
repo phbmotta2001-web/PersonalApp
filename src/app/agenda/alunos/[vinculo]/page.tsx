@@ -13,6 +13,7 @@ import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { aulasDoMes, reposicoesDisponiveis } from "@/data/aulas";
+import { ReposicoesDoAluno } from "@/components/agenda/ReposicoesDoAluno";
 import { lerRegras } from "@/data/aulas";
 import { listarCobrancas } from "@/data/cobrancas";
 import { listarPausas } from "@/data/pausas";
@@ -269,6 +270,9 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
           detalhe={reposicoes[0] ? `a 1ª vale até ${dataCurta(reposicoes[0].validoAte)}` : undefined}
         />
       </section>
+
+      {/* Decisão 145: cada reposição com um "x" (combinou outra coisa com o aluno). */}
+      <ReposicoesDoAluno lista={reposicoes} />
 
       {cobrancas.length > 0 && (
         <section className="flex flex-col gap-1.5" aria-label="Cobranças">

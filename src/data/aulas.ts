@@ -383,3 +383,10 @@ export async function pedidosPendentes(): Promise<PedidoPendente[]> {
     remarcacao: a.aula_original_id != null,
   }));
 }
+
+/** Decisão 145: o personal tira uma reposição do aluno (combinou outra coisa com ele). */
+export async function removerReposicaoDoAluno(creditoId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("remover_credito_reposicao", { p_credito: creditoId });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível remover (falta atualizar o banco: migração 93).") } : { ok: true };
+}
