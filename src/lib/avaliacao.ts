@@ -32,6 +32,8 @@ export interface PedidoDeAvaliacao {
   repetirMeses: number | null;
   /** "AAAA-MM-DD" do próximo pedido automático. */
   proxima: string | null;
+  /** Decisão 143: o que o personal pediu (null: registrar peso e medidas no app). */
+  texto: string | null;
 }
 
 /** "82,4" → 82.4; vazio → null; inválido → NaN. */

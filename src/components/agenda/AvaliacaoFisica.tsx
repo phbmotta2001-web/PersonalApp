@@ -5,6 +5,7 @@ import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { apagarAvaliacao, pedirAvaliacao, programarAvaliacao, salvarAvaliacao } from "@/data/avaliacoes";
+import { JaEnviei } from "../aluno/PedidoDeAvaliacao";
 import { lerNumero, MEDIDAS, numeroBr, type AvaliacaoFisica as Avaliacao, type Medida, type PedidoDeAvaliacao } from "@/lib/avaliacao";
 import { dataCurta } from "@/lib/expediente";
 import { Chip } from "../Chip";
@@ -69,10 +70,14 @@ export function AvaliacaoFisica({
       {doAluno && pedido?.pedidaEm && !editando && (
         <div className="flex flex-col gap-2 rounded-[12px] border-2 border-brand bg-surface-2 p-3">
           <p className="font-bold">Seu personal pediu uma avaliação</p>
-          <p className="-mt-1 text-[15px] text-ink-2">Registre seu peso e, se puder, o % de gordura e as medidas.</p>
+          <p className="-mt-1 text-[15px] whitespace-pre-line text-ink-2">
+            {pedido.texto ?? "Registre seu peso e, se puder, o % de gordura e as medidas."}
+          </p>
           <button type="button" onClick={() => setEditando("nova")} className={ESTILO_BOTAO_PRINCIPAL + " sm:self-start"}>
             Registrar agora
           </button>
+          {/* Decisão 143: mandou de outro jeito (fotos, exame…): marca e o personal é avisado. */}
+          <JaEnviei vinculoId={vinculoId} />
         </div>
       )}
 
@@ -165,23 +170,66 @@ function PedidoAoAluno({ vinculoId, pedido, nome }: { vinculoId: string; pedido:
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
-  const fazer = (acao: () => Promise<{ ok: true } | { ok: false; erro: string }>) =>
+  const [escrevendo, setEscrevendo] = useState(false);
+  const [texto, setTexto] = useState("");
+  const fazer = (acao: () => Promise<{ ok: true } | { ok: false; erro: string }>, depois?: () => void) =>
     iniciar(async () => {
       setErro(null);
       const r = await acao();
       if (!r.ok) return setErro(r.erro);
+      depois?.();
       router.refresh();
     });
   return (
     <div className="flex flex-col gap-2 rounded-[12px] bg-surface-2 p-3 text-[15px]">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 text-ink-2">
-          {pedido.pedidaEm ? `Pedido em ${diaMes(pedido.pedidaEm)}: aguardando ${nome} registrar.` : `${nome} também pode registrar pelo app.`}
+          {pedido.pedidaEm ? `Pedido em ${diaMes(pedido.pedidaEm)}: aguardando ${nome}.` : `${nome} também pode registrar pelo app.`}
+          {pedido.pedidaEm && pedido.texto && <span className="block whitespace-pre-line text-ink">“{pedido.texto}”</span>}
         </span>
-        <button type="button" disabled={ocupado} onClick={() => fazer(() => pedirAvaliacao(vinculoId))} className="font-bold text-brand">
-          {pedido.pedidaEm ? "Pedir de novo" : "Pedir ao aluno"}
-        </button>
+        {!escrevendo && (
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => {
+              setTexto("");
+              setEscrevendo(true);
+            }}
+            className="font-bold text-brand"
+          >
+            {pedido.pedidaEm ? "Pedir de novo" : "Pedir ao aluno"}
+          </button>
+        )}
       </div>
+      {/* Decisão 143: o personal escreve o que quer (opcional); vai na notificação ao aluno. */}
+      {escrevendo && (
+        <div className="flex flex-col gap-2">
+          <label className={ROTULO}>
+            O que você quer? (opcional)
+            <textarea
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              maxLength={300}
+              rows={3}
+              placeholder="Ex.: fotos de frente e de lado e o peso em jejum"
+              className={ESTILO_CAIXA + " py-2 font-normal"}
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={ocupado} onClick={() => setEscrevendo(false)} className="min-h-11 rounded-[12px] border border-line font-semibold text-ink-2">
+              Voltar
+            </button>
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => fazer(() => pedirAvaliacao(vinculoId, texto), () => setEscrevendo(false))}
+              className="min-h-11 rounded-[12px] bg-brand font-bold text-brand-ink disabled:opacity-60"
+            >
+              {ocupado ? "Enviando…" : "Enviar pedido"}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 font-bold text-ink-2">Pedir sempre:</span>
         {REPETIR.map((o) => (

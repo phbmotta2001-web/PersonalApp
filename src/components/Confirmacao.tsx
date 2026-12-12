@@ -24,7 +24,14 @@ export function confirmar(pergunta: string, opcoes: { botao?: string; perigo?: b
   const titulo = i >= 0 ? pergunta.slice(0, i + 1) : pergunta;
   const texto = i >= 0 ? pergunta.slice(i + 1).trim() : "";
   if (!abrir) return Promise.resolve(window.confirm(pergunta));
-  return new Promise((responder) => abrir!({ titulo, texto, botao: opcoes.botao ?? "Confirmar", perigo: opcoes.perigo ?? false, responder }));
+  // Abre fora da ação em andamento: chamada dentro de um startTransition, a folha só apareceria
+  // quando a ação terminasse — e a ação espera a resposta (o botão parecia não funcionar).
+  return new Promise((responder) =>
+    setTimeout(() => {
+      if (abrir) abrir({ titulo, texto, botao: opcoes.botao ?? "Confirmar", perigo: opcoes.perigo ?? false, responder });
+      else responder(window.confirm(pergunta));
+    }, 0),
+  );
 }
 
 /** Fica no layout: mostra a confirmação pedida por `confirmar`. */

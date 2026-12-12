@@ -975,6 +975,11 @@ export interface AulaNaAgendaDoEstudio {
   alunos: number;
   /** Quem vai, só o primeiro nome (os da turma menos quem avisou falta, mais quem vem repor). */
   nomes: string[];
+  /**
+   * Decisão 143: os nomes para a grade, com o tipo de cada um. "reposicao": veio repor;
+   * "pausa": da turma, mas com a matrícula pausada (férias, trancada) neste dia; não conta nas vagas.
+   */
+  quem: { nome: string; tipo: "turma" | "reposicao" | "pausa" }[];
   professorId: string | null;
   chamadaEm: string | null;
   cancelada: boolean;
@@ -1014,24 +1019,35 @@ export async function aulasDoEstudio(estudioId: string, de: string, ate: string)
   // Quem vai de fato: os da turma, menos quem avisou falta, mais quem vem repor.
   const faltam = new Map<string, Set<string>>();
   const repoem = new Map<string, string[]>();
+  const pausados = new Map<string, string[]>();
+  const reposicao = new Set<string>();
   const ids = (aulas ?? []).map((a) => a.id);
   for (let k = 0; k < ids.length; k += 300) {
     const { data: presencas } = await supabase
       .from("presencas")
-      .select("aula_turma_id, estudio_aluno_id, situacao, origem")
+      .select("aula_turma_id, estudio_aluno_id, situacao, origem, pausa_id")
       .in("aula_turma_id", ids.slice(k, k + 300));
     for (const p of presencas ?? []) {
       if (p.situacao === "falta_avisada") {
         if (p.origem === "fixa") faltam.set(p.aula_turma_id, (faltam.get(p.aula_turma_id) ?? new Set()).add(p.estudio_aluno_id));
-      } else if (p.origem !== "fixa") repoem.set(p.aula_turma_id, [...(repoem.get(p.aula_turma_id) ?? []), p.estudio_aluno_id]);
+        if (p.origem === "fixa" && p.pausa_id) pausados.set(p.aula_turma_id, [...(pausados.get(p.aula_turma_id) ?? []), p.estudio_aluno_id]);
+      } else if (p.origem !== "fixa") {
+        repoem.set(p.aula_turma_id, [...(repoem.get(p.aula_turma_id) ?? []), p.estudio_aluno_id]);
+        if (p.origem === "reposicao") reposicao.add(p.aula_turma_id + ":" + p.estudio_aluno_id);
+      }
     }
   }
   return (aulas ?? []).map((a) => {
     const t = a.turmas as unknown as { modalidade: string; vagas: number | null; tipo: string; avulsa: string | null } | null;
     const vao = [...(daTurma.get(a.turma_id) ?? []).filter((x) => !faltam.get(a.id)?.has(x)), ...(repoem.get(a.id) ?? [])];
     const nomes = vao.map((x) => nomeDe.get(x) ?? "Aluno");
+    const quem = [
+      ...vao.map((x) => ({ nome: nomeDe.get(x) ?? "Aluno", tipo: (reposicao.has(a.id + ":" + x) ? "reposicao" : "turma") as "turma" | "reposicao" })),
+      ...(pausados.get(a.id) ?? []).map((x) => ({ nome: nomeDe.get(x) ?? "Aluno", tipo: "pausa" as const })),
+    ];
     return {
       nomes,
+      quem,
       fila: (filas ?? []).filter((f) => f.turma_id === a.turma_id).map((f) => nomeDe.get(f.estudio_aluno_id) ?? "Aluno"),
       extra: t?.avulsa != null,
       tipo: (t?.tipo === "turno" ? "turno" : "turma") as TipoDeHorario,

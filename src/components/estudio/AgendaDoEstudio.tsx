@@ -259,9 +259,10 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
                           </span>
                         )}
                         {!a.cancelada &&
-                          a.nomes.map((n, k) => (
-                            <span key={k} className="block truncate text-[11px] leading-[13px] font-medium opacity-85">
-                              {n}
+                          a.quem.map((n, k) => (
+                            // Decisão 143: reposição em azul; matrícula pausada (férias, trancada) em dourado.
+                            <span key={k} className={`block truncate text-[11px] leading-[13px] ${n.tipo === "reposicao" ? "font-bold text-info" : n.tipo === "pausa" ? "text-gold italic" : "font-medium opacity-85"}`}>
+                              {n.nome}
                             </span>
                           ))}
                       </Link>
@@ -277,6 +278,8 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-3">
         <Legenda cor="bg-bad">Sem professor</Legenda>
         <Legenda cor="bg-info">Lista de espera</Legenda>
+        <span className="font-bold text-info">Nome em azul: reposição</span>
+        <span className="text-gold italic">Nome em dourado: matrícula pausada</span>
         <span>Toque num horário livre para criar uma aula com o professor. Repete toda semana.</span>
       </p>
 

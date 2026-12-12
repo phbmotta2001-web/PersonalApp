@@ -194,6 +194,16 @@ export async function iniciarTreino(aulaId: string): Promise<Resposta> {
   return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível começar o treino.") } : { ok: true };
 }
 
+/**
+ * Decisão 143: começa a aula agora com este treino. Usa a aula do aluno que começa em até 2 horas;
+ * se não tem, cria uma aula avulsa a partir de agora.
+ */
+export async function iniciarAulaAgora(vinculoId: string, treino: number): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("iniciar_aula_agora", { p_vinculo: vinculoId, p_treino: treino });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível começar a aula (falta atualizar o banco: migração 92).") } : { ok: true };
+}
+
 export async function encerrarTreino(aulaId: string): Promise<Resposta> {
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("encerrar_treino", { p_aula: aulaId });

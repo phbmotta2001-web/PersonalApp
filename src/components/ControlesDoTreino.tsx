@@ -3,7 +3,7 @@
 import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarTreino } from "@/data/treino";
+import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarAulaAgora, iniciarTreino } from "@/data/treino";
 
 // Decisão 117: o personal começa o treino antes da hora, encerra antes do fim e troca o treino da aula.
 
@@ -28,6 +28,34 @@ export function IniciarTreino({ aulaId }: { aulaId: string }) {
         ▶ {pendente ? "Começando…" : "Iniciar treino agora"}
       </button>
       {erro && <p className="text-[15px] font-semibold text-on-deep">{erro}</p>}
+    </div>
+  );
+}
+
+/** Decisão 143: na ficha, ao lado de cada treino, começa a aula agora com ele e abre o Início. */
+export function IniciarAulaComTreino({ vinculoId, treino, nome }: { vinculoId: string; treino: number; nome: string }) {
+  const router = useRouter();
+  const [pendente, iniciar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  return (
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={pendente}
+        onClick={async () => {
+          setErro(null);
+          if (!(await confirmar(`Começar a aula agora com ${nome}? Se o aluno tem aula daqui a pouco, ela começa já. Se não, uma aula avulsa entra na agenda de hoje.`, { botao: "Começar agora" }))) return;
+          iniciar(async () => {
+            const r = await iniciarAulaAgora(vinculoId, treino);
+            if (!r.ok) return setErro(r.erro);
+            router.push("/agenda");
+          });
+        }}
+        className="flex min-h-11 items-center gap-1.5 rounded-[12px] bg-lime px-3 text-[13px] font-extrabold text-lime-ink disabled:opacity-60"
+      >
+        ▶ {pendente ? "Começando…" : "Iniciar"}
+      </button>
+      {erro && <p className="max-w-[220px] text-right text-[13px] font-semibold text-bad">{erro}</p>}
     </div>
   );
 }

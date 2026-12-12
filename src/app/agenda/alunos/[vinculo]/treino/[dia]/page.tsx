@@ -14,18 +14,26 @@ export const metadata: Metadata = {
 };
 
 // Decisões 114 e 136: um treino do aluno (nome, dias da semana, o que será trabalhado e os exercícios).
-export default function PaginaTreinoDoDia({ params }: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">) {
+export default function PaginaTreinoDoDia({ params, searchParams }: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <Suspense fallback={<Carregando />}>
-        <Conteudo params={params} />
+        <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">["params"] }) {
+async function Conteudo({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">["params"];
+  searchParams: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">["searchParams"];
+}) {
   const { vinculo, dia: diaTexto } = await params;
+  // Decisão 143: aberto pelo painel da aula em andamento, volta para o Início.
+  const daAula = (await searchParams).de === "aula";
   await exigirPersonal(`/agenda/alunos/${vinculo}/treino/${diaTexto}`);
   const dia = Number(diaTexto);
   const [aluno, matricula, treino, nomes] = await Promise.all([
@@ -35,6 +43,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
     meusNomesDeExercicios(),
   ]);
   const ficha = `/agenda/alunos/${vinculo}`;
+  const volta = daAula ? "/agenda" : ficha;
   // Decisão 136: o número do treino (Treino A, B…), não mais o dia da semana.
   const este = treino.treinos.find((t) => t.n === dia);
   const diasDeAula = [...new Set(matricula?.horarios.map((h) => h.dia) ?? [])];
@@ -53,7 +62,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
   return (
     <>
       <Cabecalho titulo={este.nome}>
-        <BotaoVoltar reserva={ficha} className="hover:bg-surface-2" />
+        <BotaoVoltar reserva={volta} className="hover:bg-surface-2" />
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
         <p className="text-[15px] text-ink-3">{aluno.nomeCompleto}</p>
@@ -67,7 +76,8 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/alunos/[vinculo
           focoInicial={treino.focos[dia] ?? ""}
           exerciciosIniciais={treino.exercicios[dia] ?? []}
           nomes={nomes}
-          voltar={ficha}
+          voltar={volta}
+          voltarAoSalvar={daAula}
         />
       </div>
     </>

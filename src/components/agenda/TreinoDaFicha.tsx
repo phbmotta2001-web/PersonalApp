@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { diasDoTreinoEmTexto, type TreinoCompleto } from "@/lib/treino";
+import { IniciarAulaComTreino } from "../ControlesDoTreino";
 import { Icone } from "../Icone";
 import { NovoTreino } from "./NovoTreino";
 
@@ -39,8 +40,8 @@ export function TreinoDaFicha({
           {lista.map((t) => {
             const n = treino.exercicios[t.n]?.length ?? 0;
             return (
-              <li key={t.n}>
-                <Link href={`${base}/${t.n}`} className="flex items-center gap-3 py-2.5">
+              <li key={t.n} className="flex items-center gap-2">
+                <Link href={`${base}/${t.n}`} className="flex min-w-0 flex-1 items-center gap-3 py-2.5">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold">{t.nome}</span>
                     <span className="block text-[13px] font-semibold text-ink-3">{diasDoTreinoEmTexto(t.dias)}</span>
@@ -54,6 +55,8 @@ export function TreinoDaFicha({
                     ›
                   </span>
                 </Link>
+                {/* Decisão 143: começa a aula agora com este treino. */}
+                {quem === "personal" && vinculoId && <IniciarAulaComTreino vinculoId={vinculoId} treino={t.n} nome={t.nome} />}
               </li>
             );
           })}

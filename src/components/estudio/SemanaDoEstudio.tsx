@@ -84,6 +84,15 @@ export function SemanaDoEstudio({
         </span>
         <span className="font-semibold text-info">Lista de espera</span>
       </li>
+      {/* Decisão 143: as cores dos nomes dos alunos. */}
+      <li className="flex items-center gap-2 text-[15px]">
+        <span className="w-4 shrink-0 text-center text-[13px] font-bold text-info">Aa</span>
+        <span className="font-bold text-info">Reposição</span>
+      </li>
+      <li className="flex items-center gap-2 text-[15px]">
+        <span className="w-4 shrink-0 text-center text-[13px] text-gold italic">Aa</span>
+        <span className="font-semibold text-gold italic">Matrícula pausada</span>
+      </li>
     </ul>
   );
 
@@ -240,9 +249,10 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
                           </span>
                         )}
                         {!a.cancelada &&
-                          a.nomes.map((n, k) => (
-                            <span key={k} className="block truncate text-[10.5px] leading-[12px] text-ink-2">
-                              {n}
+                          a.quem.map((n, k) => (
+                            // Decisão 143: reposição em azul; matrícula pausada (férias, trancada) em dourado.
+                            <span key={k} className={`block truncate text-[10.5px] leading-[12px] ${n.tipo === "reposicao" ? "font-bold text-info" : n.tipo === "pausa" ? "text-gold italic" : "text-ink-2"}`}>
+                              {n.nome}
                             </span>
                           ))}
                       </Link>

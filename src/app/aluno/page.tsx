@@ -25,6 +25,7 @@ import { ComunicadosDoAluno } from "@/components/aluno/ComunicadosDoAluno";
 import { meusComunicados } from "@/data/comunicados";
 import { minhasMensalidadesNoEstudio } from "@/data/mensalidade-estudio";
 import { pedidoDeAvaliacao } from "@/data/avaliacoes";
+import { PedidoDeAvaliacaoNoInicio } from "@/components/aluno/PedidoDeAvaliacao";
 import { cobrancasDoAluno } from "@/data/cobrancas";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
@@ -148,7 +149,7 @@ async function Conteudo() {
     .filter((c) => c.situacao === "aberta" && c.vencimento <= somarDias(hoje, 7))
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
   // Decisão 107: o personal pediu a avaliação física e o aluno ainda não registrou.
-  const avaliacoesPedidas = porPersonal.filter((x) => x.avaliacao?.pedidaEm && !suspensas[x.p.vinculoId]).map((x) => x.p);
+  const avaliacoesPedidas = porPersonal.filter((x) => x.avaliacao?.pedidaEm && !suspensas[x.p.vinculoId]).map((x) => ({ ...x.p, texto: x.avaliacao?.texto ?? null }));
   const questionarios = porPersonal.flatMap((x) => x.questionarios.map((q) => ({ ...q, personal: x.p.nome.split(" ")[0] })));
 
   // "Começa em 25 min", "Hoje às 18:00", "Amanhã às 07:00", "qui, 23/10 às 07:00"
@@ -235,19 +236,9 @@ async function Conteudo() {
         </Link>
       ))}
 
+      {/* Decisão 143: com o que o personal pediu; sai quando o aluno registra ou marca "Já enviei". */}
       {avaliacoesPedidas.map((p) => (
-        <Link
-          key={"av" + p.vinculoId}
-          href={`/aluno/personal/${p.vinculoId}`}
-          className="flex items-center gap-3 rounded-[20px] border-2 border-gold bg-gold-soft p-4"
-        >
-          <Icone nome="estrela" className="size-5 shrink-0 text-gold" />
-          <span className="min-w-0 flex-1 text-[15px]">
-            <strong className="text-gold">{p.nome.split(" ")[0]} pediu sua avaliação física</strong>
-            <span className="block text-ink-2">Registre seu peso e suas medidas</span>
-          </span>
-          <span className="rounded-[12px] bg-brand px-3 py-2 text-[15px] font-bold text-brand-ink">Registrar</span>
-        </Link>
+        <PedidoDeAvaliacaoNoInicio key={"av" + p.vinculoId} vinculoId={p.vinculoId} personal={p.nome.split(" ")[0]} texto={p.texto} />
       ))}
     {formularios.length > 0 && <FormulariosPendentes lista={formularios} />}
       {questionarios.map((q) => (

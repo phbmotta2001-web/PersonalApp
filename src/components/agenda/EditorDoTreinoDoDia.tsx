@@ -66,6 +66,7 @@ export function EditorDoTreinoDoDia({
   exerciciosIniciais,
   nomes = [],
   voltar,
+  voltarAoSalvar = false,
 }: {
   vinculoId: string;
   /** Número do treino. */
@@ -82,6 +83,8 @@ export function EditorDoTreinoDoDia({
   /** Nomes de exercícios que o personal já usa, para sugerir. */
   nomes?: string[];
   voltar: string;
+  /** Decisão 143: aberto durante a aula, volta para ela depois de salvar. */
+  voltarAoSalvar?: boolean;
 }) {
   const router = useRouter();
   const [nome, setNome] = useState(nomeInicial);
@@ -159,6 +162,11 @@ export function EditorDoTreinoDoDia({
       }
       const r = await salvarTreinoDoDia(vinculoId, dia, foco, ex);
       if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
+      if (voltarAoSalvar) {
+        router.push(voltar);
+        router.refresh();
+        return;
+      }
       // Lê o que ficou salvo: os exercícios novos ganham id e entram os valores vindos das aulas.
       const salvos = (await treinoCompleto(vinculoId)).exercicios[dia];
       if (salvos?.length === ex.length) setLinhas(salvos.length ? salvos.map(paraLinha) : [linhaVazia()]);

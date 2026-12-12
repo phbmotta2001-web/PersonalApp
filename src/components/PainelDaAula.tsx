@@ -100,9 +100,20 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
       )}
 
       <div className="flex flex-col gap-1.5 rounded-[20px] bg-surface p-4 text-ink">
-        <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-[0.04em] text-brand uppercase">
-          <Icone nome="estrela" className="size-4" /> Treino de hoje
-        </p>
+        <div className="flex items-center gap-2">
+          <p className="flex flex-1 items-center gap-2 text-[15px] font-extrabold tracking-[0.04em] text-brand uppercase">
+            <Icone nome="estrela" className="size-4" /> Treino de hoje
+          </p>
+          {/* Decisão 143: mudar o treino durante a aula; ao salvar, volta para cá. */}
+          {d.quem === "personal" && d.link && d.dia != null && (
+            <Link
+              href={`${d.link}/treino/${d.dia}?de=aula`}
+              className="flex min-h-11 items-center rounded-[12px] border border-brand px-3 text-[15px] font-bold text-brand"
+            >
+              Editar treino
+            </Link>
+          )}
+        </div>
         {d.foco && <p className="font-display text-[24px] leading-tight font-extrabold">{d.foco}</p>}
         {d.nomeDoTreino && <p className="text-[15px] font-bold text-ink-3">{d.nomeDoTreino}</p>}
         {d.quem === "personal" && d.aulaId && d.diasComTreino && d.diasComTreino.length > 0 && (

@@ -58,18 +58,32 @@ export async function pedidoDeAvaliacao(vinculoId: string): Promise<PedidoDeAval
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase
     .from("vinculos")
-    .select("avaliacao_pedida_em, avaliacao_repetir_meses, avaliacao_proxima")
+    .select("avaliacao_pedida_em, avaliacao_repetir_meses, avaliacao_proxima, avaliacao_pedido_texto")
     .eq("id", vinculoId)
     .maybeSingle();
   if (error || !data) return null;
-  return { pedidaEm: data.avaliacao_pedida_em, repetirMeses: data.avaliacao_repetir_meses, proxima: data.avaliacao_proxima };
+  return {
+    pedidaEm: data.avaliacao_pedida_em,
+    repetirMeses: data.avaliacao_repetir_meses,
+    proxima: data.avaliacao_proxima,
+    texto: data.avaliacao_pedido_texto ?? null,
+  };
 }
 
-/** O personal pede agora (o aluno recebe uma notificação no celular). */
-export async function pedirAvaliacao(vinculoId: string): Promise<Resposta> {
+/** O personal pede agora (o aluno recebe uma notificação no celular). Decisão 143: com o que ele quer. */
+export async function pedirAvaliacao(vinculoId: string, texto = ""): Promise<Resposta> {
+  const t = texto.trim();
+  if (t.length > 300) return { ok: false, erro: "Use até 300 caracteres no pedido." };
   const supabase = await criarClienteSupabase();
-  const { error } = await supabase.rpc("pedir_avaliacao_fisica", { p_vinculo: vinculoId });
-  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível pedir a avaliação.") } : { ok: true };
+  const { error } = await supabase.rpc("pedir_avaliacao_fisica", { p_vinculo: vinculoId, p_texto: t || null });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível pedir a avaliação (falta atualizar o banco: migração 92).") } : { ok: true };
+}
+
+/** Decisão 143: o aluno marca que enviou o que o personal pediu (o personal é avisado). */
+export async function marcarAvaliacaoEnviada(vinculoId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("avaliacao_enviada", { p_vinculo: vinculoId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível marcar (falta atualizar o banco: migração 92).") } : { ok: true };
 }
 
 /** Pedido automático a cada 1, 2 ou 3 meses (0 desliga). */
