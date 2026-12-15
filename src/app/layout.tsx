@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { Abertura } from "@/components/Abertura";
+import { AvisoNavegadorAntigo } from "@/components/AvisoNavegadorAntigo";
 import { RegistrarApp } from "@/components/RegistrarApp";
 import { ConfirmacaoNaTela } from "@/components/Confirmacao";
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Abertura />
+        <AvisoNavegadorAntigo />
         {children}
         <RegistrarApp />
         <ConfirmacaoNaTela />

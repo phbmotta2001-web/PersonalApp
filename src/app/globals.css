@@ -566,3 +566,20 @@ input[type="checkbox"]:checked {
 @media (prefers-reduced-motion: reduce) {
   .aviso-flutuante { animation: none; }
 }
+
+/* Decisão 146: aviso para navegador antigo (o teste fica em AvisoNavegadorAntigo.tsx). */
+.aviso-navegador-antigo {
+  display: none;
+}
+.navegador-antigo .aviso-navegador-antigo {
+  display: block;
+  position: relative;
+  z-index: 60;
+  margin: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff4d6;
+  color: #4a3500;
+  font-size: 15px;
+  line-height: 1.35;
+}

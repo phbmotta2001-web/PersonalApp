@@ -4,6 +4,7 @@
 // Roda só no servidor. Gravar passa pelas funções do banco, que conferem o papel de quem
 // está logado (coordenação ou professor). Nada aqui toca na agenda particular do personal.
 
+import { redirect } from "next/navigation";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 import { funcionamentoParaBanco, problemasDoFuncionamento, type Funcionamento } from "@/lib/funcionamento";
 import type { Resposta } from "./conta";
@@ -569,6 +570,14 @@ export async function aceitarConviteEstudio(codigo: string): Promise<{ ok: true;
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase.rpc("aceitar_convite_estudio", { p_codigo: codigo });
   return error || !data ? { ok: false, erro: doBanco(error?.message, "Não foi possível entrar no estúdio.") } : { ok: true, id: data as string };
+}
+
+/** Decisão 146: aceitar o convite sem o JavaScript do app (o formulário vai direto ao servidor). */
+export async function aceitarConviteEstudioPeloFormulario(_antes: string | null, form: FormData): Promise<string | null> {
+  const codigo = form.get("codigo");
+  const r = await aceitarConviteEstudio(typeof codigo === "string" ? codigo : "");
+  if (!r.ok) return r.erro;
+  redirect(`/agenda/estudio/${r.id}`);
 }
 
 export async function removerDaEquipe(estudioId: string, personalId: string): Promise<Resposta> {

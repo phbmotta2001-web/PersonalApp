@@ -17,7 +17,7 @@ import { VERSAO_TERMOS } from "@/lib/textos-legais";
 import { frase } from "@/lib/formato";
 import { problemasDoCadastroEmpresa, type DadosCadastroEmpresa } from "@/lib/empresa";
 import type { Funcionamento } from "@/lib/funcionamento";
-import { problemasDoCadastroPersonal, soDigitos, type DadosCadastroPersonal } from "@/lib/personal";
+import { problemasDoCadastroPersonal, soDigitos, type DadosCadastroPersonal, type EstadoCadastroProfessor } from "@/lib/personal";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 
 export type Resposta = { ok: true } | { ok: false; erro: string };
@@ -141,6 +141,33 @@ export async function cadastrarProfessorDoEstudio(
   const { data: estudio, error: erroConvite } = await supabase.rpc("aceitar_convite_estudio", { p_codigo: codigo });
   if (erroConvite) console.error("Convite do estúdio não aceito no cadastro:", erroConvite.message);
   return { ok: true, logado: true, estudio: (estudio as string | null) ?? undefined };
+}
+
+/**
+ * Decisão 146: o mesmo cadastro do professor, para quando o botão é tocado antes de o app
+ * carregar (ou num navegador antigo, que não roda o app): o formulário vai direto ao servidor e
+ * a página volta com o resultado, em vez de recarregar em branco.
+ */
+export async function cadastrarProfessorPeloFormulario(_antes: EstadoCadastroProfessor | null, form: FormData): Promise<EstadoCadastroProfessor> {
+  const texto = (nome: string) => {
+    const v = form.get(nome);
+    return typeof v === "string" ? v : "";
+  };
+  const dados: DadosCadastroPersonal = {
+    email: texto("email"),
+    senha: texto("senha"),
+    nomeCompleto: texto("nome"),
+    whatsapp: texto("whatsapp"),
+    cref: "",
+    crefUf: "",
+    aceitouTermo: form.get("confidencialidade") != null,
+  };
+  const valores = { ...dados, senha: "" };
+  if (TERMOS_PUBLICADOS && form.get("termos") == null) return { erro: "Marque que aceita os Termos de Uso e a Política de Privacidade.", valores };
+  const r = await cadastrarProfessorDoEstudio(dados, texto("codigo"));
+  if (!r.ok) return { erro: r.erro, valores };
+  if (!r.logado) return { enviadoPara: dados.email.trim() };
+  redirect(r.estudio ? `/agenda/estudio/${r.estudio}` : "/agenda");
 }
 
 /**

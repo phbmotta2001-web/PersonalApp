@@ -10,6 +10,7 @@ export function AceiteDosTermos({
   mudar,
   profissional,
   faltou,
+  nome,
 }: {
   marcado: boolean;
   mudar: (v: boolean) => void;
@@ -17,11 +18,14 @@ export function AceiteDosTermos({
   profissional: boolean;
   /** Tentou seguir sem marcar. */
   faltou: boolean;
+  /** Nome do campo, para o formulário funcionar antes de o app carregar (decisão 146). */
+  nome?: string;
 }) {
   return (
     <label className={`flex items-start gap-3 rounded-2xl border bg-surface p-3.5 ${faltou ? "border-2 border-bad" : "border-line"}`}>
       <input
         type="checkbox"
+        name={nome}
         checked={marcado}
         onChange={(e) => mudar(e.target.checked)}
         className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"

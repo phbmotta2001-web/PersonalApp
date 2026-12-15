@@ -2,8 +2,8 @@
 
 import { ReenviarEmail } from "@/components/conta/ReenviarEmail";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { cadastrarProfessorDoEstudio } from "@/data/conta";
+import { useActionState, useState, useTransition } from "react";
+import { cadastrarProfessorDoEstudio, cadastrarProfessorPeloFormulario } from "@/data/conta";
 import { TEXTO_TERMO_CONFIDENCIALIDADE } from "@/lib/consentimento";
 import { frase } from "@/lib/formato";
 import { problemasDoCadastroPersonal, type DadosCadastroPersonal } from "@/lib/personal";
@@ -15,12 +15,15 @@ const VAZIO: DadosCadastroPersonal = { email: "", senha: "", nomeCompleto: "", w
 /** Cadastro curto de quem foi convidado pelo estúdio: cria a conta e já entra na equipe. */
 export function FormCadastroProfessor({ codigo, termos = false }: { codigo: string; termos?: boolean }) {
   const router = useRouter();
-  const [dados, setDados] = useState(VAZIO);
+  // Decisão 146: se o botão for tocado antes de o app carregar (ou num navegador antigo), o
+  // formulário vai direto ao servidor e a página volta com o resultado, em vez de em branco.
+  const [semJs, acaoSemJs] = useActionState(cadastrarProfessorPeloFormulario, null);
+  const [dados, setDados] = useState(semJs?.valores ?? VAZIO);
   const [tentou, setTentou] = useState(false);
   // Decisão 109: sem marcar os termos, não cria a conta.
   const [aceite, setAceite] = useState(!termos);
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviadoPara, setEnviadoPara] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(semJs?.erro ?? null);
+  const [enviadoPara, setEnviadoPara] = useState<string | null>(semJs?.enviadoPara ?? null);
   const [enviando, iniciar] = useTransition();
   const problemas = problemasDoCadastroPersonal(dados);
   const mudar = (parte: Partial<DadosCadastroPersonal>) => {
@@ -43,6 +46,7 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
   return (
     <form
       noValidate
+      action={acaoSemJs}
       onSubmit={(e) => {
         e.preventDefault();
         setTentou(true);
@@ -61,12 +65,14 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
       }}
       className="flex flex-col gap-4"
     >
+      <input type="hidden" name="codigo" value={codigo} />
       <Campo id="pr-nome" rotulo="Seu nome completo">
-        <input id="pr-nome" autoComplete="name" maxLength={120} value={dados.nomeCompleto} onChange={(e) => mudar({ nomeCompleto: e.target.value })} className={ESTILO_CAIXA} />
+        <input id="pr-nome" name="nome" autoComplete="name" maxLength={120} value={dados.nomeCompleto} onChange={(e) => mudar({ nomeCompleto: e.target.value })} className={ESTILO_CAIXA} />
       </Campo>
       <Campo id="pr-whatsapp" rotulo="WhatsApp" ajuda="Com DDD.">
         <input
           id="pr-whatsapp"
+          name="whatsapp"
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
@@ -77,14 +83,15 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
         />
       </Campo>
       <Campo id="pr-email" rotulo="E-mail">
-        <input id="pr-email" type="email" autoComplete="email" value={dados.email} onChange={(e) => mudar({ email: e.target.value })} className={ESTILO_CAIXA} />
+        <input id="pr-email" name="email" type="email" autoComplete="email" value={dados.email} onChange={(e) => mudar({ email: e.target.value })} className={ESTILO_CAIXA} />
       </Campo>
       <Campo id="pr-senha" rotulo="Senha" ajuda="Pelo menos 8 caracteres.">
-        <input id="pr-senha" type="password" autoComplete="new-password" value={dados.senha} onChange={(e) => mudar({ senha: e.target.value })} className={ESTILO_CAIXA} />
+        <input id="pr-senha" name="senha" type="password" autoComplete="new-password" value={dados.senha} onChange={(e) => mudar({ senha: e.target.value })} className={ESTILO_CAIXA} />
       </Campo>
       <label className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-3.5">
         <input
           type="checkbox"
+          name="confidencialidade"
           checked={dados.aceitouTermo}
           onChange={(e) => mudar({ aceitouTermo: e.target.checked })}
           className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
@@ -95,7 +102,7 @@ export function FormCadastroProfessor({ codigo, termos = false }: { codigo: stri
         </span>
       </label>
       <Aviso>{erro ?? (tentou && problemas.length > 0 ? frase(problemas) : null)}</Aviso>
-      {termos && <AceiteDosTermos marcado={aceite} mudar={setAceite} profissional={true} faltou={tentou && !aceite} />}
+      {termos && <AceiteDosTermos marcado={aceite} mudar={setAceite} profissional={true} faltou={tentou && !aceite} nome="termos" />}
       <button type="submit" disabled={enviando} className={ESTILO_BOTAO_PRINCIPAL}>
         {enviando ? "Criando conta…" : "Criar conta e entrar na equipe"}
       </button>

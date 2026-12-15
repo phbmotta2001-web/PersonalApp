@@ -74,3 +74,13 @@ export function problemasDoCadastroPersonal(d: Partial<DadosCadastroPersonal> | 
   if (d?.aceitouTermo !== true) problemas.push("aceite o termo de confidencialidade");
   return problemas;
 }
+
+/**
+ * Decisão 146: resposta do cadastro do professor quando o formulário é enviado sem o JavaScript
+ * do app (navegador antigo ou página ainda carregando). A página volta pronta do servidor.
+ */
+export interface EstadoCadastroProfessor {
+  erro?: string;
+  enviadoPara?: string;
+  valores?: DadosCadastroPersonal;
+}
