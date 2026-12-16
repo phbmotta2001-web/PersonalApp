@@ -256,12 +256,25 @@ export async function reposicoesDisponiveis(vinculoId: string): Promise<Reposica
   const hoje = agoraEmBrasilia().data;
   const { data } = await supabase
     .from("creditos_reposicao")
-    .select("id, valido_ate")
+    .select("id, valido_ate, aula_origem_id")
     .eq("vinculo_id", vinculoId)
     .is("usado_em_aula_id", null)
     .gte("valido_ate", hoje)
     .order("valido_ate");
-  return (data ?? []).map((c) => ({ id: c.id, validoAte: c.valido_ate }));
+  const liberadas = await soDeAulasPassadas(supabase, data ?? []);
+  return liberadas.map((c) => ({ id: c.id, validoAte: c.valido_ate }));
+}
+
+/** Decisão 148: deixa só as reposições cuja aula perdida já passou (desmarcar uma aula futura guarda a reposição para depois). */
+async function soDeAulasPassadas<T extends { aula_origem_id: string }>(supabase: Awaited<ReturnType<typeof criarClienteSupabase>>, creditos: T[]): Promise<T[]> {
+  if (creditos.length === 0) return creditos;
+  const { data } = await supabase.from("aulas").select("id, inicio").in("id", creditos.map((c) => c.aula_origem_id));
+  const inicioDe = new Map((data ?? []).map((a) => [a.id, a.inicio as string]));
+  const agora = Date.now();
+  return creditos.filter((c) => {
+    const ini = inicioDe.get(c.aula_origem_id);
+    return !ini || new Date(ini).getTime() <= agora;
+  });
 }
 
 /** Reposições disponíveis de todos os alunos do personal, por vínculo. */
@@ -276,14 +289,20 @@ export async function reposicoesPorAluno(): Promise<Record<string, Reposicao[]>>
     .is("usado_em_aula_id", null)
     .gte("valido_ate", hoje)
     .order("valido_ate");
-  const creditos = data ?? [];
-  const { data: perdidas } = creditos.length
+  const todos = data ?? [];
+  const { data: perdidas } = todos.length
     ? await supabase
         .from("aulas")
         .select("id, inicio")
-        .in("id", creditos.map((c) => c.aula_origem_id))
+        .in("id", todos.map((c) => c.aula_origem_id))
     : { data: [] };
   const inicioDe = new Map((perdidas ?? []).map((a) => [a.id, a.inicio as string]));
+  // Decisão 148: só conta a reposição depois que a aula perdida passou.
+  const agora = Date.now();
+  const creditos = todos.filter((c) => {
+    const ini = inicioDe.get(c.aula_origem_id);
+    return !ini || new Date(ini).getTime() <= agora;
+  });
   const r: Record<string, Reposicao[]> = {};
   for (const c of creditos)
     (r[c.vinculo_id] ??= []).push({ id: c.id, validoAte: c.valido_ate, aulaPerdida: inicioDe.get(c.aula_origem_id) });
