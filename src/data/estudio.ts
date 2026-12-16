@@ -154,6 +154,8 @@ export interface AlunoDoEstudio {
   turmas: string[];
   /** Exceção à tabela, em centavos. */
   valorMensal: number | null;
+  /** Decisão 151: com valor diferente, o percentual do professor é sobre o valor da tabela. */
+  comissaoCheia: boolean;
   diaVencimento: number | null;
   /** Plano do aluno: 1 (mensal), 3, 6 ou 12 meses, e o mês em que começou ("AAAA-MM-01"). */
   planoMeses: number;
@@ -225,7 +227,7 @@ export async function lerEstudio(estudioId: string): Promise<EstudioCompleto | n
       .order("inicio_min"),
     supabase
       .from("estudio_alunos")
-      .select("id, nome, whatsapp, aluno_id, valor_mensal_centavos, dia_vencimento, plano_meses, plano_inicio, taxa_pendente")
+      .select("id, nome, whatsapp, aluno_id, valor_mensal_centavos, comissao_sobre_cheio, dia_vencimento, plano_meses, plano_inicio, taxa_pendente")
       .eq("estudio_id", estudioId)
       .eq("situacao", "ativo")
       .order("nome"),
@@ -321,6 +323,7 @@ export async function lerEstudio(estudioId: string): Promise<EstudioCompleto | n
       jaUsaOApp: jaUsam.has(a.id),
       turmas: doAluno(a.id),
       valorMensal: a.valor_mensal_centavos,
+      comissaoCheia: a.comissao_sobre_cheio === true,
       diaVencimento: a.dia_vencimento,
       planoMeses: a.plano_meses ?? 1,
       planoInicio: a.plano_inicio ?? null,

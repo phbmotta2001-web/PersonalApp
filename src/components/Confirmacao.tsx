@@ -10,7 +10,9 @@ interface Pedido {
   texto: string;
   botao: string;
   perigo: boolean;
-  responder: (sim: boolean) => void;
+  /** Decisão 151: segunda opção (pergunta com duas respostas). */
+  outro?: string;
+  responder: (sim: boolean | "outro") => void;
 }
 
 let abrir: ((p: Pedido) => void) | null = null;
@@ -28,8 +30,21 @@ export function confirmar(pergunta: string, opcoes: { botao?: string; perigo?: b
   // quando a ação terminasse — e a ação espera a resposta (o botão parecia não funcionar).
   return new Promise((responder) =>
     setTimeout(() => {
-      if (abrir) abrir({ titulo, texto, botao: opcoes.botao ?? "Confirmar", perigo: opcoes.perigo ?? false, responder });
+      if (abrir) abrir({ titulo, texto, botao: opcoes.botao ?? "Confirmar", perigo: opcoes.perigo ?? false, responder: (r) => responder(r === true) });
       else responder(window.confirm(pergunta));
+    }, 0),
+  );
+}
+
+/**
+ * Decisão 151: pergunta com duas respostas. Devolve 0 (primeira), 1 (segunda) ou null (voltou).
+ */
+export function escolher(titulo: string, texto: string, opcoes: [string, string]): Promise<0 | 1 | null> {
+  if (!abrir) return Promise.resolve(window.confirm(`${titulo}\n\nOK: ${opcoes[0]}\nCancelar: ${opcoes[1]}`) ? 0 : 1);
+  return new Promise((resolver) =>
+    setTimeout(() => {
+      if (!abrir) return resolver(null);
+      abrir({ titulo, texto, botao: opcoes[0], outro: opcoes[1], perigo: false, responder: (r) => resolver(r === "outro" ? 1 : r ? 0 : null) });
     }, 0),
   );
 }
@@ -50,7 +65,7 @@ export function ConfirmacaoNaTela() {
     return () => window.removeEventListener("keydown", tecla);
   });
   if (!pedido) return null;
-  function responder(sim: boolean) {
+  function responder(sim: boolean | "outro") {
     pedido?.responder(sim);
     setPedido(null);
   }
@@ -73,6 +88,11 @@ export function ConfirmacaoNaTela() {
         >
           {pedido.botao}
         </button>
+        {pedido.outro && (
+          <button type="button" onClick={() => responder("outro")} className="min-h-12 rounded-full border border-line text-[17px] font-bold">
+            {pedido.outro}
+          </button>
+        )}
         <button type="button" onClick={() => responder(false)} className="min-h-11 text-[15px] font-semibold text-ink-2">
           Voltar
         </button>

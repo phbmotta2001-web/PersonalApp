@@ -116,11 +116,17 @@ export async function salvarPlanoAluno(alunoId: string, meses: number, inicio: s
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar o plano.") } : { ok: true };
 }
 
-export async function salvarMensalidadeAluno(alunoId: string, valorCentavos: number | null, dia: number | null): Promise<Resposta> {
+/** Decisão 151: comissaoSobreCheio = percentual do professor sobre o valor da tabela (vazio: mantém). */
+export async function salvarMensalidadeAluno(alunoId: string, valorCentavos: number | null, dia: number | null, comissaoSobreCheio?: boolean): Promise<Resposta> {
   if (!centavosOk(valorCentavos)) return { ok: false, erro: "Confira o valor." };
   if (dia != null && (!Number.isInteger(dia) || dia < 1 || dia > 28)) return { ok: false, erro: "Vencimento: dia 1 a 28." };
   const supabase = await criarClienteSupabase();
-  const { error } = await supabase.rpc("salvar_mensalidade_aluno", { p_aluno: alunoId, p_valor_centavos: valorCentavos, p_dia: dia });
+  const { error } = await supabase.rpc("salvar_mensalidade_aluno", {
+    p_aluno: alunoId,
+    p_valor_centavos: valorCentavos,
+    p_dia: dia,
+    ...(comissaoSobreCheio === undefined ? {} : { p_comissao_sobre_cheio: comissaoSobreCheio }),
+  });
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar a mensalidade.") } : { ok: true };
 }
 

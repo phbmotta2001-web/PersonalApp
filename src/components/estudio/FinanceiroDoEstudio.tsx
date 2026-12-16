@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { escolher } from "@/components/Confirmacao";
 import { salvarFuncionamento, type AlunoDoEstudio, type EstudioCompleto, type MembroDaEquipe, type ModeloDePagamento, type ValoresDePagamento } from "@/data/estudio";
 import { FUNCIONAMENTO_PADRAO } from "@/lib/funcionamento";
 import { HorarioDeFuncionamento } from "./HorarioDeFuncionamento";
@@ -476,6 +477,7 @@ export function MensalidadeDoAluno({ estudio, aluno }: { estudio: EstudioComplet
   const unico = estudio.config.planos.find((p) => p.meses === plano)?.pagamento === "unico";
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const porPercentual = estudio.config.pagamentoModelo === "percentual";
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-2.5">
       <p className="text-[15px] font-bold text-ink-2">
@@ -526,20 +528,36 @@ export function MensalidadeDoAluno({ estudio, aluno }: { estudio: EstudioComplet
           Cobrar taxa de matrícula ({centavosParaReais(taxaDoEstudio)}) junto com a próxima mensalidade
         </label>
       )}
+      {porPercentual && aluno.valorMensal != null && valor === aluno.valorMensal && (
+        <p className="text-[13px] text-ink-3">
+          Comissão do professor sobre o {aluno.comissaoCheia ? "valor cheio" : "valor alterado"}.
+        </p>
+      )}
       <Aviso tipo={aviso?.tipo ?? "erro"}>{aviso?.texto}</Aviso>
       <button
         type="button"
         disabled={ocupado}
-        onClick={() =>
+        onClick={async () => {
+          if (valor != null && Number.isNaN(valor)) return setAviso({ tipo: "erro", texto: "Confira o valor." });
+          // Decisão 151: valor diferente no estúdio que paga por percentual: sobre qual valor é a comissão?
+          let cheio: boolean | undefined;
+          if (porPercentual && valor != null && daTabela != null && valor !== daTabela && valor !== aluno.valorMensal) {
+            const r = await escolher(
+              "Comissão do professor sobre qual valor?",
+              `O percentual do professor sobre este aluno será calculado sobre o valor alterado (${centavosParaReais(valor)}) ou sobre o valor cheio da tabela (${centavosParaReais(daTabela)})?`,
+              [`Valor alterado (${centavosParaReais(valor)})`, `Valor cheio (${centavosParaReais(daTabela)})`],
+            );
+            if (r == null) return;
+            cheio = r === 1;
+          }
           iniciar(async () => {
-            if (valor != null && Number.isNaN(valor)) return setAviso({ tipo: "erro", texto: "Confira o valor." });
             const p = await salvarPlanoAluno(aluno.id, plano, plano > 1 ? `${inicio}-01` : null, taxaDoEstudio != null && taxa);
             if (!p.ok) return setAviso({ tipo: "erro", texto: p.erro });
-            const r = await salvarMensalidadeAluno(aluno.id, valor, dia);
+            const r = await salvarMensalidadeAluno(aluno.id, valor, dia, cheio);
             setAviso(r.ok ? { tipo: "ok", texto: "Mensalidade salva." } : { tipo: "erro", texto: r.erro });
             if (r.ok) router.refresh();
-          })
-        }
+          });
+        }}
         className="self-start rounded-full bg-brand px-3 py-1.5 text-[15px] font-bold text-brand-ink"
       >
         {ocupado ? "Salvando…" : aluno.diaVencimento ? "Salvar mensalidade" : "Começar a cobrar"}
