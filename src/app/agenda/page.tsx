@@ -13,9 +13,9 @@ import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
 import { lerFichaDoAluno } from "@/data/convites";
-import { relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { pedidosDeAlteracaoTreino, relatoriosDoMes, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
 import { mesAnterior, nomeDoMes as nomeDoMesDoRelatorio } from "@/lib/relatorio";
-import { IniciarTreino, NaoEnviarRelatorio } from "@/components/ControlesDoTreino";
+import { IniciarTreino, NaoEnviarRelatorio, ResolverAlteracao } from "@/components/ControlesDoTreino";
 import { treinoDoDiaDaSemana } from "@/lib/treino";
 import { rotuloNivel } from "@/lib/aluno";
 import { aulasParaDecidir, pedidosPendentes, reposicoesPorAluno } from "@/data/aulas";
@@ -97,10 +97,11 @@ async function Conteudo() {
   // Decisão 117: nos 7 primeiros dias do mês, os relatórios do mês que acabou ainda não enviados.
   const mesDoRelatorio = mesAnterior(hoje.slice(0, 7));
   const inicioDoMes = Number(hoje.slice(8, 10)) <= 7;
-  const [concluidas, pedidosDeTurma, relatorios] = await Promise.all([
+  const [concluidas, pedidosDeTurma, relatorios, alteracoes] = await Promise.all([
     experimentaisConcluidas(),
     pedidosDeFrequencia(),
     inicioDoMes ? relatoriosDoMes(mesDoRelatorio) : Promise.resolve([]),
+    pedidosDeAlteracaoTreino(),
   ]);
   // Decisão 133: um aviso por aluno, cada um com "Não enviar" (o relatório continua na tela dos relatórios).
   const relatoriosParaEnviar = relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm && !r.naoEnviar);
@@ -166,7 +167,7 @@ async function Conteudo() {
     return textoDaAula(inicio, null);
   };
 
-  const temPendencia = pedidos.length + decidir.length + avisaram.length + atrasadas.length + recemChegados.length + relatoriosPorEnviar > 0;
+  const temPendencia = alteracoes.length + pedidos.length + decidir.length + avisaram.length + atrasadas.length + recemChegados.length + relatoriosPorEnviar > 0;
   const precisaDeVoce = (
       <section className={`${temPendencia ? "bg-gold-soft" : "order-1 border border-line bg-surface lg:order-none"} flex flex-col gap-1 rounded-[24px] p-4`} aria-label="Precisa de você">
         <h2 className={`flex items-center gap-2 pb-2 text-[17px] font-bold ${temPendencia ? "text-gold" : ""}`}>
@@ -182,6 +183,19 @@ async function Conteudo() {
             {recemChegados.map((a) => (
               <Pendencia key={a.vinculoId} href={`/agenda/alunos/${a.vinculoId}/matricula`} icone="calendario" tom="text-brand">
                 <strong>{a.nome.split(" ")[0]}</strong> completou o cadastro: inclua na sua agenda
+              </Pendencia>
+            ))}
+            {/* Decisão 150: o aluno pediu alteração no treino; sai quando o personal marca "Já resolvi". */}
+            {alteracoes.map((p) => (
+              <Pendencia
+                key={`${p.vinculoId}:${p.treino}`}
+                href={`/agenda/alunos/${p.vinculoId}/treino/${p.treino}`}
+                icone="estrela"
+                tom="text-brand"
+                extra={<ResolverAlteracao vinculoId={p.vinculoId} treino={p.treino} />}
+              >
+                <strong>{p.aluno}</strong> pediu alteração no {p.nome}
+                {p.texto ? `: “${p.texto}”` : ""}
               </Pendencia>
             ))}
             {pedidos.map((p) => (
@@ -533,6 +547,7 @@ async function painelDaAula(a: { id: string; inicio: string; fim: string; local:
     foco: dia == null ? null : (treino.focos[dia] ?? null),
     exercicios: dia == null ? [] : (treino.exercicios[dia] ?? []),
     registros: daAula.registros,
+    iniciadoEm: daAula.iniciado,
     dia,
     nomeDoTreino: dia == null ? null : (treino.treinos.find((t) => t.n === dia)?.nome ?? null),
     diaPadrao,

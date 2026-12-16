@@ -216,3 +216,13 @@ export function lerNumero(texto: string): number | null {
   const n = Number(t);
   return Number.isFinite(n) ? n : NaN;
 }
+
+/** Decisão 150: tempo de treino. "0:00" → "12:34" → "1:02:03" */
+const doisDigitos = (n: number) => String(n).padStart(2, "0");
+
+export function tempoDeTreino(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}:${doisDigitos(m)}:${doisDigitos(s % 60)}` : `${m}:${doisDigitos(s % 60)}`;
+}

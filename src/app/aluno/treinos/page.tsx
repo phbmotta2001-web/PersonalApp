@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { TreinoDaFicha } from "@/components/agenda/TreinoDaFicha";
+import { IniciarTreinoSozinho, SolicitarAlteracao } from "@/components/aluno/BotoesDoTreino";
 import { Carregando } from "@/components/Formulario";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
-import { treinoCompleto } from "@/data/treino";
+import { treinoCompleto, treinosFeitosSozinho } from "@/data/treino";
+import { diasDoTreinoEmTexto } from "@/lib/treino";
 
 export const metadata: Metadata = {
   title: "Meus treinos",
@@ -20,12 +22,16 @@ export default function PaginaTreinosDoAluno() {
   );
 }
 
-// Decisão 136: aba "Treinos" do aluno: os treinos que cada personal montou, com os dias da semana.
+// Decisão 136: aba "Treinos" do aluno. Decisão 150: cada treino num cartão grande, todos do mesmo
+// tamanho, com "Iniciar treino" (o aluno treina sozinho), "Ver treino" e "Solicitar alteração".
 async function Conteudo() {
   await exigirAluno("/aluno/treinos");
   const personais = await listarMeusPersonais();
-  const blocos = await Promise.all(personais.map(async (p) => ({ p, treino: await treinoCompleto(p.vinculoId) })));
+  const blocos = await Promise.all(
+    personais.map(async (p) => ({ p, treino: await treinoCompleto(p.vinculoId), feitos: await treinosFeitosSozinho(p.vinculoId) })),
+  );
   const comTreino = blocos.filter((b) => b.treino.treinos.length > 0);
+  const variosPersonais = comTreino.length > 1;
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
@@ -37,15 +43,38 @@ async function Conteudo() {
             : "Seu personal ainda não montou seus treinos. Quando montar, eles aparecem aqui."}
         </p>
       )}
-      {comTreino.map(({ p, treino }) => (
-        <TreinoDaFicha
-          key={p.vinculoId}
-          treino={treino}
-          base={`/aluno/personal/${p.vinculoId}/treino`}
-          quem="aluno"
-          titulo={comTreino.length > 1 ? `Com ${p.nome.split(" ")[0]}` : undefined}
-        />
-      ))}
+      {comTreino.flatMap(({ p, treino, feitos }) =>
+        [...treino.treinos]
+          .sort((a, b) => a.n - b.n)
+          .map((t) => {
+            const n = treino.exercicios[t.n]?.length ?? 0;
+            const aberto = feitos.find((f) => f.aberto && f.treino === t.n);
+            const detalhe = [t.nome, t.dias.length > 0 ? diasDoTreinoEmTexto(t.dias) : null, `${n} ${n === 1 ? "exercício" : "exercícios"}`]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <section key={`${p.vinculoId}:${t.n}`} className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label={t.nome}>
+                <div>
+                  <p className="truncate text-[15px] text-on-deep-2">
+                    {detalhe}
+                    {variosPersonais && ` · com ${p.nome.split(" ")[0]}`}
+                  </p>
+                  <p className="line-clamp-2 min-h-[2.5em] font-display text-[28px] leading-tight font-extrabold">{t.foco || t.nome}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <IniciarTreinoSozinho vinculoId={p.vinculoId} treino={t.n} continuar={!!aberto} vazio={n === 0} />
+                  <Link
+                    href={`/aluno/personal/${p.vinculoId}/treino/${t.n}`}
+                    className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold"
+                  >
+                    Ver treino
+                  </Link>
+                  <SolicitarAlteracao vinculoId={p.vinculoId} treino={t.n} nome={t.nome} />
+                </div>
+              </section>
+            );
+          }),
+      )}
     </div>
   );
 }

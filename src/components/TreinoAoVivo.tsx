@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { registrarSeries, treinoDaAula } from "@/data/treino";
+import { registrarSeries, registrarSeriesSozinho, treinoDaAula, treinoSozinho } from "@/data/treino";
 import { VideoDoExercicio } from "./VideoDoExercicio";
 import { lerNumero, resumoDoExercicio, rotuloDaMedida, seriesDaProximaAula, textoDaCarga, type Exercicio, type RegistroDoExercicio, type SerieFeita } from "@/lib/treino";
 
@@ -48,8 +48,12 @@ export function TreinoAoVivo({
   exercicios,
   registros,
   dia,
+  sozinho = false,
 }: {
+  /** A aula (ou, com "sozinho", o treino que o aluno faz sozinho). */
   aulaId: string;
+  /** Decisão 150: treino feito sozinho pelo aluno (sem aula). */
+  sozinho?: boolean;
   exercicios: Exercicio[];
   registros: RegistroDoExercicio[];
   /** O dia do treino escolhido para a aula (para perceber quando o personal troca). */
@@ -80,7 +84,7 @@ export function TreinoAoVivo({
   useEffect(() => {
     const t = window.setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      const novo = await treinoDaAula(aulaId);
+      const novo = await (sozinho ? treinoSozinho : treinoDaAula)(aulaId);
       if (novo.encerrado || novo.dia !== dia) return router.refresh();
       setEstado((antes) => {
         const prox = { ...antes };
@@ -93,7 +97,7 @@ export function TreinoAoVivo({
       });
     }, 8_000);
     return () => window.clearInterval(t);
-  }, [aulaId, dia, router]);
+  }, [aulaId, dia, router, sozinho]);
 
   const salvar = async (id: string, s: Estado) => {
     const series = s.series.map((l) => ({ carga: lerNumero(l.carga), reps: lerNumero(l.reps) }));
@@ -101,7 +105,7 @@ export function TreinoAoVivo({
       return setErro("Use só números na carga e nas repetições (como 40 ou 12,5).");
     }
     marcarMudanca(mudouEm.current, id);
-    const r = await registrarSeries(aulaId, id, s.feito, series);
+    const r = await (sozinho ? registrarSeriesSozinho : registrarSeries)(aulaId, id, s.feito, series);
     marcarMudanca(mudouEm.current, id);
     setErro(r.ok ? null : r.erro);
   };

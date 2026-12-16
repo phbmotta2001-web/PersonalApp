@@ -121,6 +121,7 @@ async function Conteudo() {
       foco: dia == null ? null : (treino.focos[dia] ?? null),
       exercicios: dia == null ? [] : (treino.exercicios[dia] ?? []),
       registros: daAula.registros,
+      iniciadoEm: daAula.iniciado,
       dia,
       nomeDoTreino: dia == null ? null : (treino.treinos.find((t) => t.n === dia)?.nome ?? null),
       diaGuardado: daAula.dia,

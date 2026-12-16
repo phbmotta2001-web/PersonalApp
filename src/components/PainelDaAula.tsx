@@ -4,6 +4,7 @@ import type { AvaliacaoFisica } from "@/lib/avaliacao";
 import { dataCurta, emBrasilia } from "@/lib/expediente";
 import type { Exercicio, RegistroDoExercicio } from "@/lib/treino";
 import { EncerrarTreino, TrocarTreino } from "./ControlesDoTreino";
+import { Cronometro } from "./Cronometro";
 import { TreinoAoVivo } from "./TreinoAoVivo";
 
 // Decisão 113: durante a aula particular, um painel grande no alto do Início, com o perfil do
@@ -34,6 +35,8 @@ export interface DadosDoPainel {
   /** O que está guardado na aula (vazio = o ligado ao dia da semana). */
   diaGuardado?: number | null;
   diasComTreino?: { dia: number; nome: string; foco: string | null }[];
+  /** Decisão 150: quando o treino começou (o cronômetro conta a partir daí). */
+  iniciadoEm?: string | null;
   /** Personal: a ficha do aluno. Aluno: a página do personal (treino da semana). */
   link?: string;
 }
@@ -68,6 +71,9 @@ export function PainelDaAula({ d }: { d: DadosDoPainel }) {
         </p>
         {d.local && <p className="mt-1 text-[15px] text-on-deep-2">{d.local}</p>}
       </div>
+
+      {/* Decisão 150: o tempo de treino, desde "Iniciar treino" (ou desde o início da aula). */}
+      <Cronometro desde={d.iniciadoEm ?? d.inicio} />
 
       {(perfil.length > 0 || d.objetivo) && (
         <div className="flex flex-col gap-2">

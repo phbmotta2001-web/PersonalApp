@@ -301,3 +301,120 @@ export async function marcarRelatorioVisto(vinculoId: string, mes: string): Prom
   const supabase = await criarClienteSupabase();
   await supabase.rpc("marcar_relatorio_visto", { p_vinculo: vinculoId, p_mes: `${mes}-01` });
 }
+
+// ─── Decisão 150: treino feito sozinho pelo aluno e pedido de alteração ────────────
+
+export interface TreinoFeitoSozinho {
+  id: string;
+  treino: number;
+  nome: string;
+  iniciado: string;
+  encerrado: string | null;
+  feitos: number;
+  aberto: boolean;
+}
+
+/** O treino feito sozinho: mesmo formato do treino da aula. */
+export async function treinoSozinho(sessaoId: string): Promise<TreinoDaAula> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("treino_sozinho", { p_sessao: sessaoId });
+  const vazio: TreinoDaAula = { dia: null, iniciado: null, encerrado: null, registros: [] };
+  if (error || !data) return vazio;
+  const d = data as { dia: number | null; iniciado: string | null; encerrado: string | null; registros: { exercicio: string; feito: boolean; series: unknown; base?: unknown }[] };
+  return {
+    dia: d.dia ?? null,
+    iniciado: d.iniciado ?? null,
+    encerrado: d.encerrado ?? null,
+    registros: (d.registros ?? []).filter((r) => r.exercicio).map((r) => ({ exercicioId: r.exercicio, feito: r.feito, series: lerSeries(r.series), base: lerSeries(r.base) })),
+  };
+}
+
+export async function iniciarTreinoSozinho(vinculoId: string, treino: number): Promise<Resposta & { sessao?: string }> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("iniciar_treino_sozinho", { p_vinculo: vinculoId, p_treino: treino });
+  if (error || !data) return { ok: false, erro: error?.message?.includes("Treino não encontrado") ? "Treino não encontrado." : "Não foi possível começar o treino (falta atualizar o banco: migração 96)." };
+  return { ok: true, sessao: data as string };
+}
+
+export async function encerrarTreinoSozinho(sessaoId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("encerrar_treino_sozinho", { p_sessao: sessaoId });
+  return error ? { ok: false, erro: "Não foi possível finalizar o treino." } : { ok: true };
+}
+
+export async function registrarSeriesSozinho(sessaoId: string, exercicioId: string, feito: boolean, series: SerieFeita[]): Promise<Resposta> {
+  if (series.length > 20) return { ok: false, erro: "Use no máximo 20 séries." };
+  if (series.some((s) => s.carga != null && (Number.isNaN(s.carga) || s.carga < 0 || s.carga > 2000))) return { ok: false, erro: "Confira a carga." };
+  if (series.some((s) => s.reps != null && (!Number.isInteger(s.reps) || s.reps < 0 || s.reps > 3600))) return { ok: false, erro: "Confira as repetições." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("registrar_series_sozinho", {
+    p_sessao: sessaoId,
+    p_exercicio: exercicioId,
+    p_feito: feito,
+    p_series: series.map((s) => ({ c: s.carga, r: s.reps })),
+  });
+  if (!error) return { ok: true };
+  const m = error.message ?? "";
+  return { ok: false, erro: /finalizado|Confira|séries|Exercício/.test(m) ? m : "Não foi possível registrar." };
+}
+
+/** Os últimos treinos que o aluno fez sozinho (para a ficha, e para o aluno continuar o aberto). */
+export async function treinosFeitosSozinho(vinculoId: string): Promise<TreinoFeitoSozinho[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("treinos_sozinho_do_vinculo", { p_vinculo: vinculoId });
+  if (error || !data) return [];
+  return (data as { id: string; treino_dia: number; nome: string | null; iniciado_em: string; encerrado_em: string | null; feitos: number; aberto: boolean }[]).map((t) => ({
+    id: t.id,
+    treino: t.treino_dia,
+    nome: t.nome ?? "Treino",
+    iniciado: t.iniciado_em,
+    encerrado: t.encerrado_em,
+    feitos: t.feitos,
+    aberto: t.aberto,
+  }));
+}
+
+export async function pedirAlteracaoTreino(vinculoId: string, treino: number, texto: string): Promise<Resposta> {
+  if (texto.trim().length > 300) return { ok: false, erro: "Use até 300 caracteres no pedido." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("pedir_alteracao_treino", { p_vinculo: vinculoId, p_treino: treino, p_texto: texto.trim() || null });
+  return error ? { ok: false, erro: "Não foi possível enviar o pedido (falta atualizar o banco: migração 96)." } : { ok: true };
+}
+
+export async function resolverAlteracaoTreino(vinculoId: string, treino: number): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("resolver_alteracao_treino", { p_vinculo: vinculoId, p_treino: treino });
+  return error ? { ok: false, erro: "Não foi possível marcar como resolvido." } : { ok: true };
+}
+
+export interface PedidoDeAlteracao {
+  vinculoId: string;
+  treino: number;
+  nome: string;
+  texto: string | null;
+  pedidoEm: string;
+  aluno: string;
+}
+
+/** Pedidos de alteração abertos (para o "Precisa de você" do personal). */
+export async function pedidosDeAlteracaoTreino(): Promise<PedidoDeAlteracao[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("pedidos_de_alteracao_treino");
+  if (error || !data) return [];
+  return (data as { vinculo_id: string; treino_dia: number; nome: string | null; texto: string | null; pedido_em: string; aluno: string | null }[]).map((p) => ({
+    vinculoId: p.vinculo_id,
+    treino: p.treino_dia,
+    nome: p.nome ?? "Treino",
+    texto: p.texto,
+    pedidoEm: p.pedido_em,
+    aluno: p.aluno ?? "Aluno",
+  }));
+}
+
+/** Decisão 150: de quem é e qual é o treino feito sozinho (para a tela do treino). */
+export async function lerTreinoFeitoSozinho(sessaoId: string): Promise<{ vinculoId: string; treino: number; nome: string; iniciado: string; encerrado: string | null } | null> {
+  const supabase = await criarClienteSupabase();
+  const { data } = await supabase.from("treinos_sozinho").select("vinculo_id, treino_dia, nome, iniciado_em, encerrado_em").eq("id", sessaoId).maybeSingle();
+  if (!data) return null;
+  return { vinculoId: data.vinculo_id, treino: data.treino_dia, nome: data.nome ?? "Treino", iniciado: data.iniciado_em, encerrado: data.encerrado_em };
+}
