@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sair } from "@/data/conta";
 import { Icone, type NomeIcone } from "../Icone";
+import { PilulaDasAbas } from "../PilulaDasAbas";
 import type { Aba } from "./GestaoDoEstudio";
 
 // Decisão 62: o painel da coordenação é só do estúdio (administração, financeiro e agenda),
@@ -72,11 +73,13 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
         aria-label="Coordenação"
         className="fixed inset-x-0 bottom-0 z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-6">
+        <ul className="relative mx-auto grid max-w-lg grid-cols-6">
+          {/* Decisão 147: a pílula desliza até a aba escolhida. */}
+          <PilulaDasAbas indice={ABAS_DA_COORDENACAO.findIndex((a) => a.valor === aba)} total={ABAS_DA_COORDENACAO.length} chave="coordenacao" cor="clara" />
           {ABAS_DA_COORDENACAO.map((a) => {
             const ativa = a.valor === aba;
             return (
-              <li key={a.valor}>
+              <li key={a.valor} className="relative">
                 <Link
                   href={href(a.valor)}
                   scroll={false}
@@ -85,7 +88,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
                     ativa ? "font-bold text-on-estudio" : "font-semibold"
                   }`}
                 >
-                  <span className={`grid h-7 w-11 place-items-center rounded-full ${ativa ? "bg-white/18" : ""}`}>
+                  <span className="grid h-7 w-11 place-items-center">
                     <Icone nome={a.icone} className="size-6" />
                   </span>
                   {a.curto}

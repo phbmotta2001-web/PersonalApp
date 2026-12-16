@@ -583,3 +583,29 @@ input[type="checkbox"]:checked {
   font-size: 15px;
   line-height: 1.35;
 }
+
+/* Decisão 147: pílula que desliza até a aba tocada (PilulaDasAbas.tsx). */
+.pilula-aba {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  padding: 0 5px;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.34, 1.25, 0.5, 1);
+  will-change: transform;
+}
+.pilula-aba > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--brand) 13%, transparent);
+}
+.pilula-aba-clara > span {
+  background: rgb(255 255 255 / 0.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pilula-aba {
+    transition: none;
+  }
+}
