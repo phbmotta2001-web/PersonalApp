@@ -50,7 +50,7 @@ function Barra({ caminho, soEstudio }: { caminho: string; soEstudio: boolean }) 
   return (
     <nav
       aria-label="Principal"
-      className={`${teclado ? "hidden" : ""} fixed inset-x-0 bottom-0 z-20 border-t lg:hidden border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
+      className={`${teclado ? "hidden" : ""} barra-fixa z-20 border-t lg:hidden border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
       <ul className="relative mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }}>
         <PilulaDasAbas indice={indice} total={abas.length} chave={soEstudio ? "personal-estudio" : "personal"} />

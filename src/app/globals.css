@@ -147,6 +147,24 @@
   --font-display: var(--font-nunito);
 }
 
+/* Decisão 152: sem o "quique" da rolagem no começo e no fim da página. No iPhone ele levava a
+   barra de abas junto e às vezes a deixava solta no meio da tela. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* Decisão 152: barra de baixo presa na tela, numa camada própria (não se solta ao rolar). */
+.barra-fixa {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
 body {
   background: var(--app);
   color: var(--ink);

@@ -71,7 +71,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
       {/* Celular: barra de abas */}
       <nav
         aria-label="Coordenação"
-        className="fixed inset-x-0 bottom-0 z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
+        className="barra-fixa z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
       >
         <ul className="relative mx-auto grid max-w-lg grid-cols-6">
           {/* Decisão 147: a pílula desliza até a aba escolhida. */}

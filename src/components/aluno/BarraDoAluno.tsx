@@ -56,7 +56,7 @@ function Barra({ caminho }: { caminho: string }) {
   return (
     <nav
       aria-label="Principal"
-      className={`${teclado ? "hidden" : ""} fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
+      className={`${teclado ? "hidden" : ""} barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
       <ul className="relative mx-auto grid max-w-md grid-cols-5">
         <PilulaDasAbas indice={indice} total={ABAS.length} chave="aluno" />
