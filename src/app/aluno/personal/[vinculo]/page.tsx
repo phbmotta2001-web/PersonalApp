@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EncerrarVinculo } from "@/components/agenda/EncerrarVinculo";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Avatar } from "@/components/Avatar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
@@ -39,7 +38,6 @@ export default function PaginaMeuPersonal({ params }: PageProps<"/aluno/personal
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

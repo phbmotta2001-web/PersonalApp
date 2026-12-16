@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BarraDoPersonal } from "@/components/agenda/BarraDoPersonal";
 import { Icone } from "@/components/Icone";
 
 export const metadata: Metadata = {
@@ -19,7 +18,6 @@ export default function PaginaAlunos() {
         <p className="text-[15px]">Ou use &quot;Novo aluno&quot; para convidar ou cadastrar.</p>
       </div>
       <div className="pb-32 lg:hidden" />
-      <BarraDoPersonal />
     </>
   );
 }

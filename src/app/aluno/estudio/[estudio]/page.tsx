@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AgendaDoAlunoNoEstudio } from "@/components/aluno/AgendaDoAlunoNoEstudio";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { agendaDoAlunoNoEstudio, meusEstudiosComoAluno, meuTreinoNoEstudio, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
@@ -30,7 +29,6 @@ export default function PaginaEstudioDoAluno({ params, searchParams }: PageProps
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

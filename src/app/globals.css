@@ -609,3 +609,14 @@ input[type="checkbox"]:checked {
     transition: none;
   }
 }
+
+/* Decisão 147: "Carregando…" só aparece se a tela demorar mais de meio segundo. */
+.carregando-calmo {
+  opacity: 0;
+  animation: pbell-carregando-aparece 0.3s ease 0.5s forwards;
+}
+@keyframes pbell-carregando-aparece {
+  to {
+    opacity: 1;
+  }
+}

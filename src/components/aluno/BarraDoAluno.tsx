@@ -18,6 +18,9 @@ const ABAS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/perfil", rotulo: "Perfil", icone: "usuario" },
 ];
 
+// Decisão 147: as telas que mostram a barra (antes cada uma a desenhava; agora o layout).
+const TELAS_COM_BARRA = /^\/(perfil|aluno(\/(aulas|pagamentos|treinos|estudio\/[^/]+|personal\/[^/]+(\/relatorio\/[^/]+)?))?)$/;
+
 /** Barra fixa embaixo com as abas do aluno. */
 export function BarraDoAluno() {
   return (
@@ -33,15 +36,23 @@ function BarraNoCaminho() {
 
 function Barra({ caminho }: { caminho: string }) {
   const teclado = useTecladoAberto();
-  // Decisão 147: a pílula vai para a aba tocada na hora, antes de a tela nova chegar.
-  const [tocada, setTocada] = useState<{ href: string; em: string } | null>(null);
   const eAtiva = (href: string) =>
     href === "/aluno"
       ? caminho === "/aluno" || (caminho.startsWith("/aluno/personal") && !caminho.includes("/treino/"))
       : href === "/aluno/treinos"
         ? caminho.startsWith(href) || (caminho.startsWith("/aluno/personal") && caminho.includes("/treino/"))
         : caminho.startsWith(href);
-  const indice = tocada?.em === caminho ? ABAS.findIndex((a) => a.href === tocada.href) : ABAS.findIndex((a) => eAtiva(a.href));
+  // Decisão 147: a pílula vai para a última aba tocada na hora e fica lá até a tela dela chegar,
+  // mesmo com vários toques rápidos (as telas tocadas antes podem chegar no meio do caminho).
+  const [toques, setToques] = useState<{ lista: string[]; em: string } | null>(null);
+  const ultimo = toques?.lista[toques.lista.length - 1];
+  // Chegou na última aba tocada: a fila acaba (assim o "voltar" do celular não fica preso nela).
+  if (toques && ultimo && eAtiva(ultimo)) setToques(null);
+  const pendente = !!toques && !!ultimo && !eAtiva(ultimo) && (caminho === toques.em || toques.lista.some(eAtiva));
+  const indice = pendente ? ABAS.findIndex((a) => a.href === ultimo) : ABAS.findIndex((a) => eAtiva(a.href));
+  const tocar = (href: string) => setToques(pendente && toques ? { em: toques.em, lista: [...toques.lista, href] } : { em: caminho, lista: [href] });
+  // A barra fica no layout da área: some nos formulários, questionários e no treino do dia.
+  if (caminho && !TELAS_COM_BARRA.test(caminho)) return null;
   return (
     <nav
       aria-label="Principal"
@@ -55,7 +66,7 @@ function Barra({ caminho }: { caminho: string }) {
             <li key={a.href} className="relative">
               <Link
                 href={a.href}
-                onClick={() => setTocada({ href: a.href, em: caminho })}
+                onClick={() => tocar(a.href)}
                 aria-current={ativa ? "page" : undefined}
                 className={`aba-macia flex min-h-[64px] flex-col items-center justify-center gap-1 pt-2.5 pb-2 text-[15px] ${
                   ativa ? "font-bold text-brand" : "font-semibold text-ink-3"

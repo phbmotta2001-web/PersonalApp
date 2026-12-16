@@ -52,7 +52,8 @@ export function Aviso({ tipo = "erro", fixo = false, children }: { tipo?: "erro"
 }
 
 export function Carregando() {
-  return <p className="px-[18px] py-6 text-[15px] text-ink-3">Carregando…</p>;
+  // Decisão 147: só aparece se a tela demorar (sem piscar o texto a cada troca de aba).
+  return <p className="carregando-calmo px-[18px] py-6 text-[15px] text-ink-3">Carregando…</p>;
 }
 
 export function Cabecalho({ titulo, children }: { titulo: string; children?: React.ReactNode }) {

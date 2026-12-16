@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AulasDoAluno } from "@/components/aluno/AulasDoAluno";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { regrasParaAluno } from "@/data/aluno-aulas";
@@ -22,7 +21,6 @@ export default function PaginaAulasDoAluno() {
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

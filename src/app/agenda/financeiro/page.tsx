@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarraDoPersonal } from "@/components/agenda/BarraDoPersonal";
 import { ConfirmarRecebimento } from "@/components/agenda/ConfirmarRecebimento";
 import { Avatar, corPorId } from "@/components/Avatar";
 import { Carregando } from "@/components/Formulario";
@@ -30,7 +29,6 @@ export default function PaginaFinanceiro() {
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-      <BarraDoPersonal />
     </div>
   );
 }

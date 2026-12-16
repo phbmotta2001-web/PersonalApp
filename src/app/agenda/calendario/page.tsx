@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { Carregando } from "@/components/Formulario";
 import { CalendarioDoMes, mesValido, paraCalendario, somarMes } from "@/components/agenda/CalendarioDoMes";
 import { Icone } from "@/components/Icone";
-import { BarraDoPersonal } from "@/components/agenda/BarraDoPersonal";
 import { aniversariantesDoMes } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { soNoEstudio } from "@/data/so-estudio";
@@ -443,8 +442,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
           <Icone nome="mais" className="size-4" /> Aula
         </Link>
       )}
-
-      <BarraDoPersonal />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { MarcarRelatorioVisto } from "@/components/aluno/MarcarRelatorioVisto";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
@@ -26,7 +25,6 @@ export default function PaginaRelatorioDoAluno({ params }: PageProps<"/aluno/per
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

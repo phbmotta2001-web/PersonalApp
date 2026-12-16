@@ -5,7 +5,6 @@ import { lerMatricula } from "@/data/matriculas";
 import { meuPlanoNoEstudio } from "@/data/mensalidade-estudio";
 import { dataCompleta, fimDaMatricula, fimDoPlano, NOME_DO_PLANO } from "@/lib/plano";
 import { Suspense } from "react";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { CobrancasDoAluno } from "@/components/aluno/CobrancasDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { cobrancasDoAluno, pixDaCobranca, pixParaAluno } from "@/data/cobrancas";
@@ -23,7 +22,6 @@ export default function PaginaPagamentosDoAluno() {
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

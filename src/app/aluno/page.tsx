@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
 import { Avatar, corPorId } from "@/components/Avatar";
 import { InstalarApp } from "@/components/InstalarApp";
@@ -48,7 +47,6 @@ export default function PaginaAluno() {
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-      <BarraDoAluno />
     </div>
   );
 }

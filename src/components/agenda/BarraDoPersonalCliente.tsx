@@ -35,10 +35,18 @@ function BarraNoCaminho({ soEstudio }: { soEstudio: boolean }) {
 function Barra({ caminho, soEstudio }: { caminho: string; soEstudio: boolean }) {
   const teclado = useTecladoAberto();
   const abas = soEstudio ? ABAS.filter((a) => DO_ESTUDIO.includes(a.href)) : ABAS;
-  // Decisão 147: a pílula vai para a aba tocada na hora, antes de a tela nova chegar.
-  const [tocada, setTocada] = useState<{ href: string; em: string } | null>(null);
-  const eAtiva = (href: string) => (href === "/agenda" ? caminho === "/agenda" : caminho.startsWith(href));
-  const indice = tocada?.em === caminho ? abas.findIndex((a) => a.href === tocada.href) : abas.findIndex((a) => eAtiva(a.href));
+  const eAtiva = (href: string) => caminho === href;
+  // Decisão 147: a pílula vai para a última aba tocada na hora e fica lá até a tela dela chegar,
+  // mesmo com vários toques rápidos (as telas tocadas antes podem chegar no meio do caminho).
+  const [toques, setToques] = useState<{ lista: string[]; em: string } | null>(null);
+  const ultimo = toques?.lista[toques.lista.length - 1];
+  // Chegou na última aba tocada: a fila acaba (assim o "voltar" do celular não fica preso nela).
+  if (toques && ultimo && eAtiva(ultimo)) setToques(null);
+  const pendente = !!toques && !!ultimo && !eAtiva(ultimo) && (caminho === toques.em || toques.lista.some(eAtiva));
+  const indice = pendente ? abas.findIndex((a) => a.href === ultimo) : abas.findIndex((a) => eAtiva(a.href));
+  const tocar = (href: string) => setToques(pendente && toques ? { em: toques.em, lista: [...toques.lista, href] } : { em: caminho, lista: [href] });
+  // A barra fica no layout da área: aparece só nas telas das abas (não nas fichas e formulários).
+  if (!abas.some((a) => a.href === caminho)) return null;
   return (
     <nav
       aria-label="Principal"
@@ -52,7 +60,7 @@ function Barra({ caminho, soEstudio }: { caminho: string; soEstudio: boolean }) 
             <li key={a.href} className="relative">
               <Link
                 href={a.href}
-                onClick={() => setTocada({ href: a.href, em: caminho })}
+                onClick={() => tocar(a.href)}
                 aria-current={ativa ? "page" : undefined}
                 className={`aba-macia flex min-h-[64px] flex-col items-center justify-center gap-1 pt-2.5 pb-2 text-[13px] ${
                   ativa ? "font-bold text-brand" : "font-semibold text-ink-3"
