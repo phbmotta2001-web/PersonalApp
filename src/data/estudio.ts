@@ -1034,11 +1034,11 @@ export async function aulasDoEstudio(estudioId: string, de: string, ate: string)
   const pausados = new Map<string, string[]>();
   const reposicao = new Set<string>();
   const ids = (aulas ?? []).map((a) => a.id);
-  for (let k = 0; k < ids.length; k += 300) {
+  for (let k = 0; k < ids.length; k += 100) {
     const { data: presencas } = await supabase
       .from("presencas")
       .select("aula_turma_id, estudio_aluno_id, situacao, origem, pausa_id")
-      .in("aula_turma_id", ids.slice(k, k + 300));
+      .in("aula_turma_id", ids.slice(k, k + 100));
     for (const p of presencas ?? []) {
       if (p.situacao === "falta_avisada") {
         if (p.origem === "fixa") faltam.set(p.aula_turma_id, (faltam.get(p.aula_turma_id) ?? new Set()).add(p.estudio_aluno_id));

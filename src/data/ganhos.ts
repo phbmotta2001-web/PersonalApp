@@ -5,6 +5,7 @@
 
 import { mensalidadesPrevistas } from "@/lib/cobranca";
 import { criarClienteSupabase, usuarioAtual } from "@/lib/supabase/servidor";
+import { ultimasMensalidades } from "@/lib/supabase/vencimentos";
 import type { Resposta } from "./conta";
 
 export interface GanhoDeEstudio {
@@ -52,7 +53,7 @@ export async function ganhosDoMes(hoje: string): Promise<GanhosDoMes> {
       .eq("situacao", "ativa")
       .not("valor_centavos", "is", null)
       .not("dia_vencimento", "is", null),
-    supabase.from("cobrancas").select("matricula_id, vencimento").eq("personal_id", id).eq("tipo", "mensalidade"),
+    ultimasMensalidades(supabase, id),
     supabase.rpc("meus_ganhos_estudios", { p_mes: inicio }),
   ]);
 

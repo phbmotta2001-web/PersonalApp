@@ -495,7 +495,14 @@ export function MensalidadeDoAluno({ estudio, aluno }: { estudio: EstudioComplet
       {plano > 1 && (
         <label className={ROTULO + " sm:w-1/2"}>
           Começou em
-          <input type="month" value={inicio} onChange={(e) => setInicio(e.target.value)} className={ESTILO_CAIXA} />
+          {/* Decisão 153: lista de meses (o campo de mês não existe no Safari do Mac nem no Firefox). */}
+          <select value={inicio} onChange={(e) => setInicio(e.target.value)} className={ESTILO_CAIXA}>
+            {mesesParaEscolher(mesAtual, inicio).map((m) => (
+              <option key={m} value={m}>
+                {nomeDoMes(m)}
+              </option>
+            ))}
+          </select>
         </label>
       )}
       {plano > 1 && /^\d{4}-\d{2}$/.test(inicio) && (
@@ -565,6 +572,17 @@ export function MensalidadeDoAluno({ estudio, aluno }: { estudio: EstudioComplet
     </div>
   );
 }
+
+/** "AAAA-MM": dos últimos 2 anos até 2 meses à frente (e o mês já salvo, se estiver fora disso). */
+function mesesParaEscolher(atual: string, salvo: string): string[] {
+  const lista: string[] = [];
+  for (let n = 2; n >= -24; n--) lista.push(mudarMes(atual, n));
+  if (/^\d{4}-\d{2}$/.test(salvo) && !lista.includes(salvo)) lista.push(salvo);
+  return lista.sort().reverse();
+}
+
+/** "2026-12" → "dezembro de 2026" */
+const nomeDoMes = (m: string) => `${NOMES_MES[Number(m.slice(5, 7)) - 1]} de ${m.slice(0, 4)}`;
 
 // ─── Financeiro do mês ───────────────────────────────────────────────────────
 

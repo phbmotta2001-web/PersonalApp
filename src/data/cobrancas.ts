@@ -9,6 +9,7 @@ import { reaisParaCentavos } from "@/lib/matricula";
 import { pixCopiaECola, problemasDoPix, type DadosPix, type TipoChavePix } from "@/lib/pix";
 import { frase } from "@/lib/formato";
 import { criarClienteSupabase, usuarioAtual } from "@/lib/supabase/servidor";
+import { ultimasMensalidades } from "@/lib/supabase/vencimentos";
 import type { Resposta } from "./conta";
 import { listarMeusAlunos } from "./convites";
 
@@ -133,7 +134,7 @@ export async function financeiroDoMes(
       .eq("situacao", "ativa")
       .not("valor_centavos", "is", null)
       .not("dia_vencimento", "is", null),
-    supabase.from("cobrancas").select("matricula_id, vencimento").eq("personal_id", id).eq("tipo", "mensalidade"),
+    ultimasMensalidades(supabase, id),
   ]);
   const ultimo = new Map<string, string>();
   for (const c of mensalidades ?? [])
