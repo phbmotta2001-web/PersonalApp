@@ -8,7 +8,8 @@ import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { TreinoAoVivo } from "@/components/TreinoAoVivo";
 import { exigirAluno } from "@/data/exigir-aluno";
-import { lerTreinoFeitoSozinho, treinoCompleto, treinoSozinho } from "@/data/treino";
+import { ComoFoiOTreino } from "@/components/aluno/ComoFoiOTreino";
+import { lerTreinoFeitoSozinho, respostaDoTreinoSozinho, treinoCompleto, treinoSozinho } from "@/data/treino";
 
 export const metadata: Metadata = {
   title: "Treino",
@@ -31,7 +32,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/treinos/sozinho/
   await exigirAluno(`/aluno/treinos/sozinho/${sessao}`);
   const s = await lerTreinoFeitoSozinho(sessao);
   if (!s) notFound();
-  const [treino, feito] = await Promise.all([treinoCompleto(s.vinculoId), treinoSozinho(sessao)]);
+  const [treino, feito, resposta] = await Promise.all([treinoCompleto(s.vinculoId), treinoSozinho(sessao), respostaDoTreinoSozinho(sessao)]);
   const exercicios = treino.exercicios[s.treino] ?? [];
   const foco = treino.focos[s.treino] ?? null;
   const acabou = s.encerrado != null;
@@ -51,6 +52,8 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/treinos/sozinho/
           <p className="font-display text-[30px] leading-tight font-extrabold">{foco || s.nome}</p>
         </div>
         <Cronometro desde={s.iniciado} ate={s.encerrado} />
+        {/* Decisão 155: ao finalizar, "Como foi o treino?" (uma vez). */}
+        {acabou && !resposta && <ComoFoiOTreino alvo={{ sessao }} />}
         <div className="flex flex-col gap-1.5 rounded-[24px] bg-surface p-4 text-ink">
           <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-[0.04em] text-brand uppercase">
             <Icone nome="estrela" className="size-4" /> Exercícios

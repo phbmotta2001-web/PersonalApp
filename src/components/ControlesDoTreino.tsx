@@ -3,7 +3,7 @@
 import { confirmar } from "@/components/Confirmacao";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { encerrarTreino, naoEnviarRelatorio, escolherTreinoDaAula, iniciarAulaAgora, iniciarTreino, resolverAlteracaoTreino } from "@/data/treino";
+import { encerrarTreino, jaViDor, naoEnviarRelatorio, escolherTreinoDaAula, iniciarAulaAgora, iniciarTreino, resolverAlteracaoTreino } from "@/data/treino";
 
 // Decisão 117: o personal começa o treino antes da hora, encerra antes do fim e troca o treino da aula.
 
@@ -180,6 +180,32 @@ export function ResolverAlteracao({ vinculoId, treino }: { vinculoId: string; tr
         className="self-start text-[13px] font-semibold text-ink-3 underline disabled:opacity-60"
       >
         {pendente ? "Marcando…" : "Já resolvi"}
+      </button>
+      {erro && <p className="text-[13px] font-semibold text-bad">{erro}</p>}
+    </div>
+  );
+}
+
+/** Decisão 155: o personal viu a dor que o aluno relatou (sai do "Precisa de você"). */
+export function JaViDor({ respostaId }: { respostaId: string }) {
+  const router = useRouter();
+  const [pendente, marcar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        disabled={pendente}
+        onClick={() =>
+          marcar(async () => {
+            const r = await jaViDor(respostaId);
+            if (!r.ok) return setErro(r.erro);
+            router.refresh();
+          })
+        }
+        className="self-start text-[13px] font-semibold text-ink-3 underline disabled:opacity-60"
+      >
+        {pendente ? "Marcando…" : "Já vi"}
       </button>
       {erro && <p className="text-[13px] font-semibold text-bad">{erro}</p>}
     </div>

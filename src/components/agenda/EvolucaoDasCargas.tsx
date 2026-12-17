@@ -8,7 +8,9 @@ import { Grafico } from "./AvaliacaoFisica";
  * Decisão 114: a evolução de cada exercício nas aulas (carga, ou repetições quando o exercício
  * não tem carga). Os dados vêm do que personal e aluno registram no "treino em andamento".
  */
-export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+export function EvolucaoDasCargas({ pontos, destaque = false }: { pontos: PontoDeTreino[]; /** Decisão 155: título próprio fora e o ganho em destaque. */ destaque?: boolean }) {
   // Um exercício por id (ou pelo nome, se saiu da ficha); o mais recente primeiro.
   const grupos = new Map<string, { nome: string; pontos: PontoDeTreino[] }>();
   for (const p of pontos) {
@@ -41,7 +43,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Evolução nos treinos">
-      <h3 className="text-[17px] font-bold">Evolução nos treinos</h3>
+      {!destaque && <h3 className="text-[17px] font-bold">Evolução nos treinos</h3>}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Exercício">
         {lista.map(([chave, x]) => (
           <button
@@ -57,6 +59,16 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
           </button>
         ))}
       </div>
+      {destaque && serie.length >= 2 && (
+        <p className="text-[15px]">
+          <strong className={`font-display text-[22px] font-extrabold ${serie[serie.length - 1].valor > serie[0].valor ? "text-ok" : ""}`}>
+            {serie[serie.length - 1].valor > serie[0].valor ? "+" : ""}
+            {(serie[serie.length - 1].valor - serie[0].valor).toLocaleString("pt-BR")}
+            {sufixo}
+          </strong>{" "}
+          <span className="text-ink-3">desde {MESES[Number(serie[0].data.slice(5, 7)) - 1]}</span>
+        </p>
+      )}
       {serie.length >= 2 ? (
         <Grafico pontos={serie} unidade={sufixo} />
       ) : (
@@ -67,7 +79,7 @@ export function EvolucaoDasCargas({ pontos }: { pontos: PontoDeTreino[] }) {
         </p>
       )}
       <p className="text-[13px] text-ink-3">
-        {porCarga ? "Maior carga" : ultimo.medida === "segundos" ? "Maior tempo" : "Repetições"} registrada em cada aula · {g.pontos.length} {g.pontos.length === 1 ? "registro" : "registros"}
+        {porCarga ? "Maior carga" : ultimo.medida === "segundos" ? "Maior tempo" : "Repetições"} registrada em cada treino · {g.pontos.length} {g.pontos.length === 1 ? "registro" : "registros"}
       </p>
     </section>
   );

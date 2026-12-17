@@ -8,7 +8,7 @@ import { EncerrarVinculo } from "@/components/agenda/EncerrarVinculo";
 import { SuspensaoAutomatica } from "@/components/agenda/SuspensaoAutomatica";
 import { EvolucaoDasCargas } from "@/components/agenda/EvolucaoDasCargas";
 import { TreinoDaFicha } from "@/components/agenda/TreinoDaFicha";
-import { TreinosFeitosSozinho } from "@/components/agenda/TreinosFeitosSozinho";
+import { TreinosFeitosLista } from "@/components/TreinosFeitosLista";
 import { Avatar } from "@/components/Avatar";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
@@ -20,7 +20,7 @@ import { listarCobrancas } from "@/data/cobrancas";
 import { listarPausas } from "@/data/pausas";
 import { lerFichaDoAluno } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
-import { evolucaoDoTreino, treinoCompleto, treinosFeitosSozinho } from "@/data/treino";
+import { evolucaoDoTreino, treinoCompleto, treinosFeitos } from "@/data/treino";
 import { lerMatricula, matriculasSuspensas, proximaAulaPorAluno } from "@/data/matriculas";
 import { rotuloGenero, rotuloNivel } from "@/lib/aluno";
 import { resumoDoMes } from "@/lib/aula";
@@ -57,7 +57,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   const { vinculo } = await params;
   await exigirPersonal(`/agenda/alunos/${vinculo}`);
   const hojeBr = agoraEmBrasilia().data;
-  const [a, matricula, proximas, reposicoes, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, sozinho] = await Promise.all([
+  const [a, matricula, proximas, reposicoes, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos] = await Promise.all([
     lerFichaDoAluno(vinculo),
     lerMatricula(vinculo),
     proximaAulaPorAluno(),
@@ -74,7 +74,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
     formulariosDoVinculo(vinculo),
     pedidoDeAvaliacao(vinculo),
     assinaturaDoContrato(vinculo),
-    treinosFeitosSozinho(vinculo),
+    treinosFeitos(vinculo),
   ]);
   const fimDoPlanoAtual = matricula ? fimDaMatricula(matricula, hojeBr) : null;
   const suspensaDesde = suspensas[vinculo];
@@ -145,8 +145,8 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
 
       {/* Decisão 136: os treinos do aluno (com os dias da semana de cada um) e a evolução nas aulas. */}
       <TreinoDaFicha treino={treino} base={`/agenda/alunos/${vinculo}/treino`} quem="personal" vinculoId={vinculo} />
-      {/* Decisão 150: os treinos que o aluno fez sozinho pelo app. */}
-      <TreinosFeitosSozinho lista={sozinho} total={(n) => treino.exercicios[n]?.length ?? 0} />
+      {/* Decisões 150 e 155: aulas e treinos feitos sozinho, com o tempo e como o aluno disse que foi. */}
+      <TreinosFeitosLista itens={feitos.lista} hoje={hojeBr} quem="personal" titulo="Treinos feitos" />
       <EvolucaoDasCargas pontos={evolucao} />
       {/* Decisão 117: relatório do mês (gráficos, total levantado e medidas), para ver e enviar ao aluno. */}
       <Link

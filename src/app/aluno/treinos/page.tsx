@@ -5,8 +5,13 @@ import { IniciarTreinoSozinho, SolicitarAlteracao } from "@/components/aluno/Bot
 import { Carregando } from "@/components/Formulario";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
-import { treinoCompleto, treinosFeitosSozinho } from "@/data/treino";
+import { EvolucaoDasCargas } from "@/components/agenda/EvolucaoDasCargas";
+import { duracaoCurta, TreinosFeitosLista } from "@/components/TreinosFeitosLista";
+import { evolucaoDoTreino, treinoCompleto, treinosFeitos, treinosFeitosSozinho } from "@/data/treino";
+import { agoraEmBrasilia } from "@/lib/expediente";
 import { diasDoTreinoEmTexto } from "@/lib/treino";
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 export const metadata: Metadata = {
   title: "Meus treinos",
@@ -28,8 +33,28 @@ async function Conteudo() {
   await exigirAluno("/aluno/treinos");
   const personais = await listarMeusPersonais();
   const blocos = await Promise.all(
-    personais.map(async (p) => ({ p, treino: await treinoCompleto(p.vinculoId), feitos: await treinosFeitosSozinho(p.vinculoId) })),
+    personais.map(async (p) => {
+      const [treino, feitos, historico, pontos] = await Promise.all([
+        treinoCompleto(p.vinculoId),
+        treinosFeitosSozinho(p.vinculoId),
+        treinosFeitos(p.vinculoId),
+        evolucaoDoTreino(p.vinculoId),
+      ]);
+      return { p, treino, feitos, historico, pontos };
+    }),
   );
+  // Decisão 155: a evolução e os treinos feitos de todos os personais, juntos.
+  const hoje = agoraEmBrasilia().data;
+  const mesAtual = MESES[Number(hoje.slice(5, 7)) - 1];
+  const mesPassado = MESES[(Number(hoje.slice(5, 7)) + 10) % 12];
+  const noMes = blocos.reduce((s, b) => s + b.historico.mes, 0);
+  const noAnterior = blocos.reduce((s, b) => s + b.historico.anterior, 0);
+  const minutos = blocos.reduce((s, b) => s + b.historico.minutos, 0);
+  const historico = blocos
+    .flatMap((b) => b.historico.lista.map((t) => ({ ...t, personal: b.p.nome.split(" ")[0] })))
+    .sort((a, b) => b.quando.localeCompare(a.quando));
+  const pontos = blocos.flatMap((b) => b.pontos).sort((a, b) => a.data.localeCompare(b.data));
+  const comparacao = noMes - noAnterior;
   const comTreino = blocos.filter((b) => b.treino.treinos.length > 0);
   const variosPersonais = comTreino.length > 1;
 
@@ -74,6 +99,30 @@ async function Conteudo() {
               </section>
             );
           }),
+      )}
+
+      {historico.length > 0 && (
+        <>
+          <h2 className="pt-3 text-[20px] font-extrabold">Minha evolução</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
+              <span className="text-[13px] text-ink-3">Treinos em {mesAtual}</span>
+              <span className="font-display text-[26px] leading-tight font-extrabold">{noMes}</span>
+              <span className={`text-[13px] font-semibold ${comparacao > 0 ? "text-ok" : "text-ink-3"}`}>
+                {comparacao > 0 ? `+${comparacao} que em ${mesPassado}` : comparacao < 0 ? `${noAnterior} em ${mesPassado}` : `igual a ${mesPassado}`}
+              </span>
+            </div>
+            <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
+              <span className="text-[13px] text-ink-3">Tempo treinando</span>
+              <span className="font-display text-[26px] leading-tight font-extrabold">{minutos > 0 ? duracaoCurta(minutos) : "0 min"}</span>
+              <span className="text-[13px] font-semibold text-ink-3">em {mesAtual}</span>
+            </div>
+          </div>
+          <EvolucaoDasCargas pontos={pontos} destaque />
+
+          <h2 className="pt-3 text-[20px] font-extrabold">Treinos feitos</h2>
+          <TreinosFeitosLista itens={historico} hoje={hoje} quem="aluno" />
+        </>
       )}
     </div>
   );

@@ -7,7 +7,8 @@ import { InstalarApp } from "@/components/InstalarApp";
 import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
-import { meusRelatorios, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { aulasParaResponder, meusRelatorios, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { ComoFoiOTreino } from "@/components/aluno/ComoFoiOTreino";
 import { treinoDoDiaDaSemana } from "@/lib/treino";
 import { nomeDoMes } from "@/lib/relatorio";
 import { regrasPendentes } from "@/data/aluno-aulas";
@@ -57,7 +58,7 @@ async function Conteudo() {
   const conta = await exigirAluno("/aluno");
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
-  const [personais, suspensas, estudiosDoAluno, fila, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas] = await Promise.all([
+  const [personais, suspensas, estudiosDoAluno, fila, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder] = await Promise.all([
     listarMeusPersonais(),
     matriculasSuspensas(),
     meusEstudiosComoAluno(),
@@ -68,7 +69,10 @@ async function Conteudo() {
     aulaAgoraDoAluno(),
     meusRelatorios(),
     regrasPendentes(),
+    aulasParaResponder(),
   ]);
+  // Decisão 155: aula de hoje que já terminou e o aluno ainda não disse como foi.
+  const responder = paraResponder.find((a) => a.aulaId !== aoVivo?.id);
   // Decisão 117: relatório do mês que o personal enviou e o aluno ainda não abriu (sem notificação no celular).
   const relatoriosNovos = relatorios.filter((r) => !r.vistoEm);
   const meusPedidos = pedidos.filter((p) => p.meu);
@@ -175,6 +179,7 @@ async function Conteudo() {
         aCada={!aoVivo && proxima && Date.parse(proxima.inicio) - agora.getTime() < 2 * 3_600_000 ? 60_000 : undefined}
       />
       {painel && <PainelDaAula d={painel} />}
+      {responder && <ComoFoiOTreino key={responder.aulaId} alvo={{ aula: responder.aulaId }} claro titulo={`Como foi a aula com ${responder.personal} hoje?`} />}
 
       {personais
         .filter((p) => suspensas[p.vinculoId])

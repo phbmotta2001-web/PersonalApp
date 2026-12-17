@@ -418,3 +418,90 @@ export async function lerTreinoFeitoSozinho(sessaoId: string): Promise<{ vinculo
   if (!data) return null;
   return { vinculoId: data.vinculo_id, treino: data.treino_dia, nome: data.nome ?? "Treino", iniciado: data.iniciado_em, encerrado: data.encerrado_em };
 }
+
+// ─── Decisão 155: evolução, treinos feitos e "Como foi o treino?" ──────────────────
+
+export type Sensacao = "leve" | "ok" | "pesado";
+
+export interface TreinoFeito {
+  tipo: "aula" | "sozinho";
+  id: string;
+  quando: string;
+  minutos: number;
+  feitos: number;
+  total: number;
+  nome: string | null;
+  foco: string | null;
+  sensacao: Sensacao | null;
+  dor: string | null;
+}
+
+export interface TreinosFeitos {
+  lista: TreinoFeito[];
+  /** Treinos neste mês, no mês passado e minutos treinados neste mês. */
+  mes: number;
+  anterior: number;
+  minutos: number;
+}
+
+/** Aulas e treinos feitos sozinho (os 30 mais recentes) e o resumo do mês. */
+export async function treinosFeitos(vinculoId: string): Promise<TreinosFeitos> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("treinos_feitos", { p_vinculo: vinculoId });
+  const vazio: TreinosFeitos = { lista: [], mes: 0, anterior: 0, minutos: 0 };
+  if (error || !data) return vazio;
+  const d = data as { lista: TreinoFeito[] | null; mes: number; anterior: number; minutos: number };
+  return { lista: d.lista ?? [], mes: Number(d.mes) || 0, anterior: Number(d.anterior) || 0, minutos: Number(d.minutos) || 0 };
+}
+
+export async function responderComoFoi(alvo: { aula?: string; sessao?: string }, sensacao: Sensacao, dor: string): Promise<Resposta> {
+  if (dor.trim().length > 300) return { ok: false, erro: "Use até 300 caracteres." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("responder_como_foi", {
+    p_aula: alvo.aula ?? null,
+    p_sessao: alvo.sessao ?? null,
+    p_sensacao: sensacao,
+    p_dor: dor.trim() || null,
+  });
+  return error ? { ok: false, erro: "Não foi possível enviar (falta atualizar o banco: migração 99)." } : { ok: true };
+}
+
+/** A resposta já dada a um treino feito sozinho (para não perguntar de novo). */
+export async function respostaDoTreinoSozinho(sessaoId: string): Promise<{ sensacao: Sensacao; dor: string | null } | null> {
+  const supabase = await criarClienteSupabase();
+  const { data } = await supabase.from("treino_respostas").select("sensacao, dor").eq("sessao_id", sessaoId).maybeSingle();
+  return data ? { sensacao: data.sensacao as Sensacao, dor: data.dor } : null;
+}
+
+/** Aulas de hoje que o aluno ainda não respondeu (o cartão do Início). */
+export async function aulasParaResponder(): Promise<{ aulaId: string; vinculoId: string; inicio: string; personal: string }[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("aulas_para_responder");
+  if (error || !data) return [];
+  return (data as { aula_id: string; vinculo_id: string; inicio: string; personal: string | null }[]).map((a) => ({
+    aulaId: a.aula_id,
+    vinculoId: a.vinculo_id,
+    inicio: a.inicio,
+    personal: a.personal ?? "seu personal",
+  }));
+}
+
+/** Dores que o personal ainda não viu (o "Precisa de você"). */
+export async function doresParaVer(): Promise<{ id: string; vinculoId: string; aluno: string; dor: string; quando: string }[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("dores_para_ver");
+  if (error || !data) return [];
+  return (data as { id: string; vinculo_id: string; aluno: string | null; dor: string; respondido_em: string }[]).map((d) => ({
+    id: d.id,
+    vinculoId: d.vinculo_id,
+    aluno: d.aluno ?? "Aluno",
+    dor: d.dor,
+    quando: d.respondido_em,
+  }));
+}
+
+export async function jaViDor(respostaId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("ja_vi_dor", { p_resposta: respostaId });
+  return error ? { ok: false, erro: "Não foi possível marcar." } : { ok: true };
+}
