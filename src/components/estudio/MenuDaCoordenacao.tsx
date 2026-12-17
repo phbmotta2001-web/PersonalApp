@@ -3,6 +3,7 @@ import { sair } from "@/data/conta";
 import { Icone, type NomeIcone } from "../Icone";
 import { PilulaDasAbas } from "../PilulaDasAbas";
 import type { Aba } from "./GestaoDoEstudio";
+import { NavGrudada } from "../NavGrudada";
 
 // Decisão 62: o painel da coordenação é só do estúdio (administração, financeiro e agenda),
 // com o menu inteiro em verde-petróleo. No computador, uma coluna fixa à esquerda; no celular, uma faixa
@@ -69,7 +70,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
       </header>
 
       {/* Celular: barra de abas */}
-      <nav
+      <NavGrudada
         aria-label="Coordenação"
         className="barra-fixa z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
       >
@@ -97,7 +98,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
             );
           })}
         </ul>
-      </nav>
+      </NavGrudada>
     </>
   );
 }

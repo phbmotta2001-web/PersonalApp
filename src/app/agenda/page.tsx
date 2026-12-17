@@ -135,8 +135,8 @@ async function Conteudo() {
   const podeIniciar = !!proxima?.vinculoId && Date.parse(proxima.inicio) - agora.getTime() < 2 * 3_600_000;
   const deHoje = resto.filter((a) => emBrasilia(a.inicio).data === hoje);
   const aulasHoje = vindouras.filter((a) => emBrasilia(a.inicio).data === hoje).length;
-  // Embaixo: o resto de hoje e as próximas dos dias seguintes (pelo menos 3).
-  const depois = resto.slice(0, Math.max(3, deHoje.length));
+  // Embaixo: só o resto de hoje (decisão 154; antes também as dos dias seguintes).
+  const depois = deHoje;
   const avisaram = cobrancas.filter((c) => c.situacao === "aberta" && c.alunoAvisouEm);
   const atrasadas = cobrancas.filter((c) => c.situacao === "aberta" && !c.alunoAvisouEm && situacaoDaCobranca(c, hoje) === "atrasada");
   const nomeDoMes = new Date(`${hoje}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", "");
@@ -362,7 +362,7 @@ async function Conteudo() {
         <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Próximas aulas">
           <div className="flex items-center gap-2 pb-1">
             <h2 className="flex-1 text-[17px] font-semibold">
-              {depois.every((a) => emBrasilia(a.inicio).data === hoje) ? "Ainda hoje" : "Próximas aulas"}
+              Ainda hoje
               {aulasHoje > 0 && (
                 <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-2">
                   {aulasHoje} aula{aulasHoje > 1 ? "s" : ""} hoje
@@ -382,11 +382,7 @@ async function Conteudo() {
                     <span className="block truncate text-[15px] font-semibold">{a.nome}</span>
                     {a.local && <span className="block truncate text-[13px] text-ink-3">{a.local}</span>}
                   </span>
-                  {/* Hoje: só a hora. Outros dias: a hora e o dia embaixo. */}
-                  <span className="flex shrink-0 flex-col items-end leading-tight tabular-nums">
-                    <span className="text-[15px] font-extrabold">{emBrasilia(a.inicio).hora}</span>
-                    {emBrasilia(a.inicio).data !== hoje && <span className="text-[13px] font-semibold text-ink-3">{diaCurto(a.inicio)}</span>}
-                  </span>
+                  <span className="shrink-0 text-[15px] font-extrabold tabular-nums">{emBrasilia(a.inicio).hora}</span>
                 </Link>
               </li>
             ))}

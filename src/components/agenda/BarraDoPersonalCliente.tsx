@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { Icone, type NomeIcone } from "../Icone";
 import { PilulaDasAbas } from "../PilulaDasAbas";
 import { useTecladoAberto } from "../useTecladoAberto";
+import { NavGrudada } from "../NavGrudada";
 
 // Decisão de 22/10/2026: cinco abas (a Agenda vem logo depois do Início, mais perto do polegar).
 const ABAS: { href: string; rotulo: string; icone: NomeIcone }[] = [
@@ -48,7 +49,7 @@ function Barra({ caminho, soEstudio }: { caminho: string; soEstudio: boolean }) 
   // A barra fica no layout da área: aparece só nas telas das abas (não nas fichas e formulários).
   if (!abas.some((a) => a.href === caminho)) return null;
   return (
-    <nav
+    <NavGrudada
       aria-label="Principal"
       className={`${teclado ? "hidden" : ""} barra-fixa z-20 border-t lg:hidden border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
@@ -73,6 +74,6 @@ function Barra({ caminho, soEstudio }: { caminho: string; soEstudio: boolean }) 
           );
         })}
       </ul>
-    </nav>
+    </NavGrudada>
   );
 }

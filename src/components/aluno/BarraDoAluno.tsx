@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { Icone, type NomeIcone } from "../Icone";
 import { PilulaDasAbas } from "../PilulaDasAbas";
 import { useTecladoAberto } from "../useTecladoAberto";
+import { NavGrudada } from "../NavGrudada";
 
 // Redesign "Foco no hoje" (22/10/2026): o aluno também tem abas embaixo, juntando
 // todos os personais dele em cada uma.
@@ -54,7 +55,7 @@ function Barra({ caminho }: { caminho: string }) {
   // A barra fica no layout da área: some nos formulários, questionários e no treino do dia.
   if (caminho && !TELAS_COM_BARRA.test(caminho)) return null;
   return (
-    <nav
+    <NavGrudada
       aria-label="Principal"
       className={`${teclado ? "hidden" : ""} barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
@@ -79,6 +80,6 @@ function Barra({ caminho }: { caminho: string }) {
           );
         })}
       </ul>
-    </nav>
+    </NavGrudada>
   );
 }
