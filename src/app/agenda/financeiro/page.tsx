@@ -174,7 +174,7 @@ function Numero({ titulo, valor, cor, grande = false, rodar }: { titulo: string;
     <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
       <span className="text-[13px] text-ink-3">{titulo}</span>
       <span className={`font-display ${grande ? "text-[30px]" : "text-[20px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
-        {rodar ? <Odometro texto={centavosParaReais(valor)} chave={rodar} /> : centavosParaReais(valor)}
+        {rodar ? <Odometro texto={centavosParaReais(valor)} /> : centavosParaReais(valor)}
       </span>
     </div>
   );

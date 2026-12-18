@@ -116,7 +116,7 @@ async function Conteudo() {
             <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
               <span className="text-[13px] text-ink-3">Tempo treinando</span>
               <span className="font-display text-[26px] leading-tight font-extrabold tabular-nums">
-                <Odometro texto={minutos > 0 ? duracaoCurta(minutos) : "0 min"} chave="tempo-treinando" />
+                <Odometro texto={minutos > 0 ? duracaoCurta(minutos) : "0 min"} />
               </span>
               <span className="text-[13px] font-semibold text-ink-3">em {mesAtual}</span>
             </div>

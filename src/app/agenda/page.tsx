@@ -402,7 +402,7 @@ async function Conteudo() {
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
           <span className="font-display text-[20px] font-extrabold whitespace-nowrap text-ok tabular-nums">
-            <Odometro texto={centavosParaReais(financeiro.recebido)} chave="recebido" />
+            <Odometro texto={centavosParaReais(financeiro.recebido)} />
           </span>
         </span>
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
