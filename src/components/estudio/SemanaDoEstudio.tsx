@@ -26,7 +26,7 @@ export function SemanaDoEstudio({
   hoje: string;
   /** Painel do professor (decisão 78): a página dele ("/agenda/estudio/…"); a aula abre a chamada. */
   base?: string;
-  /** Decisão 120: na página do professor, só os horários dele (turnos e aulas), a não ser com "todos" (decisão 160: o padrão). */
+  /** Decisão 120: na página do professor, só os horários dele (turnos e aulas), a não ser com "todos". */
   meu?: string | null;
   todos?: boolean;
 }) {
@@ -36,7 +36,7 @@ export function SemanaDoEstudio({
   const nomeCurto = new Map(estudio.equipe.map((m) => [m.personalId, m.nome.split(" ")[0]]));
   const segundaDeHoje = somarDias(hoje, -diaDaSemana(hoje)); // domingo desta semana
   const consulta = (d: string, verTodos = todos) => {
-    const p = [d === segundaDeHoje ? "" : `semana=${d}`, !verTodos && meu ? "meus=1" : ""].filter(Boolean).join("&");
+    const p = [d === segundaDeHoje ? "" : `semana=${d}`, verTodos && meu ? "todos=1" : ""].filter(Boolean).join("&");
     return p ? `?${p}` : "";
   };
   const linkSemana = (d: string) =>
@@ -111,12 +111,16 @@ export function SemanaDoEstudio({
       </nav>
 
       {meu && base && (
+        // Decisão 160: botão bem visível para abrir (ou fechar) a agenda completa do estúdio.
         <Link
           href={`${base}${consulta(segunda, !todos)}`}
           scroll={false}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface text-[15px] font-bold text-estudio"
+          className={`flex min-h-12 items-center justify-center gap-2 rounded-full text-[16px] font-extrabold ${
+            todos ? "border-2 border-estudio bg-surface text-estudio" : "bg-estudio text-white shadow-sm dark:bg-estudio-fundo"
+          }`}
         >
-          {todos ? "Ver só os meus horários" : "Ver todos os horários do estúdio"}
+          <span aria-hidden="true" className="text-[18px]">{todos ? "↙" : "↗"}</span>
+          {todos ? "Ver só os meus horários" : "Ver agenda completa do estúdio"}
         </Link>
       )}
 

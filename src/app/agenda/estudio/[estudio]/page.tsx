@@ -44,7 +44,7 @@ async function Conteudo({
   searchParams: PageProps<"/agenda/estudio/[estudio]">["searchParams"];
 }) {
   const { estudio: id } = await params;
-  const { semana: pedida, meus } = await searchParams;
+  const { semana: pedida, todos } = await searchParams;
   const personal = await exigirPersonal(`/agenda/estudio/${id}`);
   const hoje = agoraEmBrasilia().data;
   // Decisão 78: a semana do estúdio como no painel da coordenação (domingo a sábado).
@@ -135,8 +135,8 @@ async function Conteudo({
         hoje={hoje}
         base={`/agenda/estudio/${id}`}
         meu={eu}
-        // Decisão 160: abre com a agenda completa do estúdio; "Ver só os meus horários" filtra.
-        todos={meus !== "1"}
+        // Decisão 160: abre com os horários do professor; o botão "Ver agenda completa" mostra todos.
+        todos={todos === "1"}
       />
 
       {/* Decisão 120: os alunos do professor e, com um toque, todos os do estúdio (com a ficha). */}

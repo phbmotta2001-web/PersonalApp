@@ -162,7 +162,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
           {estudios.map((e) => (
             <Link
               key={e.id}
-              href={`/agenda/estudio/${e.id}`}
+              href={`/agenda/estudio/${e.id}?todos=1`}
               className="flex min-h-11 items-center gap-1 rounded-full border-2 border-estudio bg-surface px-4 text-[15px] font-bold text-estudio"
             >
               Agenda completa · {e.nome} ›
