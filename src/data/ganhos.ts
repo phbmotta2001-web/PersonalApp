@@ -112,3 +112,75 @@ export async function confirmarGanhoDoEstudio(estudioId: string, mes: string, va
   const m = error.message ?? "";
   return { ok: false, erro: /Você não faz|Escolha um mês|Confira o valor/.test(m) ? m : "Não foi possível confirmar (falta atualizar o banco: migração 93)." };
 }
+
+// ─── Decisão 164: recebido por mês, por fonte (estúdios, personal, consultoria) ────────────
+
+export interface FonteDeRenda {
+  /** "estudio:<id>", "personal" ou "online". */
+  chave: string;
+  nome: string;
+}
+
+export interface RecebidoPorFonte {
+  fontes: FonteDeRenda[];
+  meses: { mes: string; total: number; por: Record<string, number> }[];
+}
+
+/**
+ * Os últimos `meses` meses (o atual por último): o que entrou de cada fonte. Personal e
+ * consultoria: cobranças pagas, pela data do pagamento (aulas avulsas contam como personal).
+ * Estúdio: o valor que o professor confirmou ("Recebi"); nos meses que já passaram sem
+ * confirmação, a previsão do estúdio. Só aparecem as fontes com algum valor no período.
+ */
+export async function recebidoPorFonte(hoje: string, meses = 6): Promise<RecebidoPorFonte> {
+  const [a, m] = hoje.split("-").map(Number);
+  const lista = Array.from({ length: meses }, (_, i) => {
+    const d = new Date(Date.UTC(a, m - 1 - (meses - 1 - i), 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  });
+  const vazio: RecebidoPorFonte = { fontes: [], meses: lista.map((mes) => ({ mes, total: 0, por: {} })) };
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return vazio;
+  const atual = hoje.slice(0, 7);
+  const [{ data: pagas }, ...estudios] = await Promise.all([
+    supabase
+      .from("cobrancas")
+      .select("pago_em, valor_pago_centavos, valor_centavos, matriculas(modalidade)")
+      .eq("personal_id", id)
+      .eq("situacao", "paga")
+      .gte("pago_em", `${lista[0]}-01`),
+    ...lista.map((mes) => supabase.rpc("meus_ganhos_estudios", { p_mes: `${mes}-01` })),
+  ]);
+  const por = new Map(lista.map((mes) => [mes, {} as Record<string, number>]));
+  const somar = (mes: string, chave: string, valor: number) => {
+    const p = por.get(mes);
+    if (p && valor > 0) p[chave] = (p[chave] ?? 0) + valor;
+  };
+  for (const c of pagas ?? []) {
+    if (!c.pago_em) continue;
+    const modalidade = (c.matriculas as unknown as { modalidade: string } | null)?.modalidade;
+    somar(c.pago_em.slice(0, 7), modalidade === "online" || modalidade === "hibrido" ? "online" : "personal", c.valor_pago_centavos ?? c.valor_centavos);
+  }
+  const nomes = new Map<string, string>();
+  estudios.forEach(({ data }, i) => {
+    const mes = lista[i];
+    for (const e of (data ?? []) as { estudio_id: string; nome: string; previsao_centavos: number; pago_em: string | null; valor_pago_centavos: number | null }[]) {
+      nomes.set(e.estudio_id, e.nome);
+      const valor = e.pago_em ? (e.valor_pago_centavos ?? 0) : mes < atual ? (e.previsao_centavos ?? 0) : 0;
+      somar(mes, `estudio:${e.estudio_id}`, valor);
+    }
+  });
+  const usadas = new Set(lista.flatMap((mes) => Object.keys(por.get(mes) ?? {})));
+  const fontes: FonteDeRenda[] = [
+    ...[...nomes.entries()].filter(([e]) => usadas.has(`estudio:${e}`)).map(([e, nome]) => ({ chave: `estudio:${e}`, nome })),
+    ...(usadas.has("personal") ? [{ chave: "personal", nome: "Personal" }] : []),
+    ...(usadas.has("online") ? [{ chave: "online", nome: "Consultoria" }] : []),
+  ];
+  return {
+    fontes,
+    meses: lista.map((mes) => {
+      const p = por.get(mes) ?? {};
+      return { mes, total: Object.values(p).reduce((s, v) => s + v, 0), por: p };
+    }),
+  };
+}

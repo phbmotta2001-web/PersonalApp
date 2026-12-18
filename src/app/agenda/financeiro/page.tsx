@@ -6,10 +6,11 @@ import { ConfirmarRecebimento } from "@/components/agenda/ConfirmarRecebimento";
 import { Avatar, corPorId } from "@/components/Avatar";
 import { Carregando } from "@/components/Formulario";
 import { Icone, type NomeIcone } from "@/components/Icone";
-import { financeiroDoMes, listarCobrancas, lerPix, recebidoPorMes } from "@/data/cobrancas";
+import { financeiroDoMes, listarCobrancas, lerPix } from "@/data/cobrancas";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { GanhosDoMes } from "@/components/agenda/GanhosDoMes";
-import { ganhosDoMes } from "@/data/ganhos";
+import { ganhosDoMes, recebidoPorFonte } from "@/data/ganhos";
+import { GraficosDeRenda } from "@/components/agenda/GraficosDeRenda";
 import { lerTabelaDeValores } from "@/data/precos";
 import { descricaoDaCobranca, situacaoDaCobranca, textoDoVencimento, type Cobranca } from "@/lib/cobranca";
 import { agoraEmBrasilia, somarDias } from "@/lib/expediente";
@@ -22,7 +23,6 @@ export const metadata: Metadata = {
 
 // Quantos dias à frente entram em "Vencendo".
 const DIAS_VENCENDO = 7;
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 export default function PaginaFinanceiro() {
   return (
@@ -34,21 +34,14 @@ export default function PaginaFinanceiro() {
   );
 }
 
-/** "R$ 3,2 mil" / "R$ 850" — para caber em cima das barras. */
-function curto(centavos: number): string {
-  const reais = centavos / 100;
-  if (reais >= 1000) return `${(Math.round(reais / 100) / 10).toLocaleString("pt-BR")} mil`;
-  return `R$ ${Math.round(reais)}`;
-}
-
 // Aba "Financeiro" do personal (decisão de 22/10/2026, redesign "Foco no hoje").
 async function Conteudo() {
   await exigirPersonal("/agenda/financeiro");
   const hoje = agoraEmBrasilia().data;
-  const [financeiro, cobrancas, meses, tabela, pix, ganhos] = await Promise.all([
+  const [financeiro, cobrancas, porFonte, tabela, pix, ganhos] = await Promise.all([
     financeiroDoMes(hoje),
     listarCobrancas(),
-    recebidoPorMes(hoje),
+    recebidoPorFonte(hoje),
     lerTabelaDeValores(),
     lerPix(),
     ganhosDoMes(hoje),
@@ -59,7 +52,6 @@ async function Conteudo() {
   const vencendo = abertas
     .filter((c) => !c.alunoAvisouEm && c.vencimento >= hoje && c.vencimento <= somarDias(hoje, DIAS_VENCENDO))
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-  const maior = Math.max(1, ...meses.map((m) => m.centavos));
   const nomeDoMes = new Date(`${hoje}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" });
   const menorValor = aPartirDe(tabela);
 
@@ -95,29 +87,8 @@ async function Conteudo() {
       {/* Decisão 102: quanto recebe no mês, por origem (estúdios, personal, online, avulsas). */}
       <GanhosDoMes ganhos={ganhos} mes={nomeDoMes} />
 
-      <section className="order-1 flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4 lg:order-none" aria-label="Recebido por mês">
-        <h2 className="text-[17px] font-semibold">Recebido por mês</h2>
-        <div className="flex h-36 items-end gap-2 lg:h-56 lg:gap-4">
-          {meses.map((m, i) => {
-            const atual = i === meses.length - 1;
-            return (
-              <div key={m.mes} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className={`text-[12px] tabular-nums ${atual ? "font-bold text-ink" : "text-ink-3"}`}>
-                  {m.centavos > 0 ? curto(m.centavos) : ""}
-                </span>
-                <span
-                  className={`w-full rounded-t-[7px] rounded-b-[3px] ${atual ? "botao-macio bg-brand" : "bg-brand-soft"}`}
-                  style={{ height: `${Math.max(3, Math.round((m.centavos / maior) * 100))}%` }}
-                  title={`${MESES[Number(m.mes.slice(5)) - 1]}: ${centavosParaReais(m.centavos)}`}
-                />
-                <span className={`text-[13px] ${atual ? "font-bold text-ink" : "text-ink-3"}`}>
-                  {MESES[Number(m.mes.slice(5)) - 1]}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {/* Decisão 164: colunas por fonte de renda dentro da coluna do total, e a pizza das fontes do mês. */}
+      <GraficosDeRenda recebido={porFonte} ganhos={ganhos} mesAtual={nomeDoMes} />
 
       <nav className="order-1 flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:order-none" aria-label="Mais do financeiro">
         <Linha href="/agenda/cobrancas" icone="dinheiro" titulo="Todas as cobranças" texto="Em aberto, pagas e canceladas" />
