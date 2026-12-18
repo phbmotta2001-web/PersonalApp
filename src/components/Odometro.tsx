@@ -48,7 +48,7 @@ export function Odometro({ texto }: { texto: string }) {
       // animação: quadros podem ficar pausados e o número ficaria invisível.
       quadro = window.setTimeout(() => {
         if (!cancelado) setFase("gira");
-      }, 60);
+      }, 30);
     };
 
     // O valor mudou com a tela aberta: gira do anterior para o novo.
@@ -68,12 +68,12 @@ export function Odometro({ texto }: { texto: string }) {
     const tentar = () => {
       if (cancelado) return;
       if (!forcar && (!visivel || aberturaCobrindo() || document.visibilityState !== "visible")) {
-        relogio = setTimeout(tentar, 150);
+        relogio = setTimeout(tentar, 50);
         return;
       }
       observador?.disconnect();
-      // Uma pausa curta para a tela assentar antes de girar.
-      relogio = setTimeout(() => !cancelado && girar(""), 250);
+      // Decisão 161: gira na hora (o zero fica o mínimo possível na tela).
+      girar("");
     };
     if (typeof IntersectionObserver === "undefined") {
       visivel = true;
@@ -87,7 +87,7 @@ export function Odometro({ texto }: { texto: string }) {
     const limite = setTimeout(() => {
       forcar = true;
     }, 6000);
-    relogio = setTimeout(tentar, 50);
+    relogio = setTimeout(tentar, 16);
     return () => {
       cancelado = true;
       // Ainda não girou (ex.: a tela saiu antes): na próxima vez começa do zero.
@@ -129,10 +129,12 @@ export function Odometro({ texto }: { texto: string }) {
               style={{
                 transform: `translateY(-${d * 10}%)`,
                 transitionProperty: "transform",
-                transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+                // Decisão 161: mais suave e mais rápido (desacelera devagar no fim).
+                transitionTimingFunction: "cubic-bezier(0.25, 1, 0.5, 1)",
+                willChange: "transform",
                 // Da direita para a esquerda: cada algarismo começa um pouco depois do que está à direita dele.
-                transitionDuration: fase === "gira" ? "1100ms" : "0ms",
-                transitionDelay: fase === "gira" ? `${deTras * 160}ms` : "0ms",
+                transitionDuration: fase === "gira" ? "900ms" : "0ms",
+                transitionDelay: fase === "gira" ? `${deTras * 60}ms` : "0ms",
               }}
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => (
