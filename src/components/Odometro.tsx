@@ -19,13 +19,14 @@ function aberturaCobrindo(): boolean {
 /**
  * Decisão 157: número que gira como um odômetro (cada algarismo roda até o valor).
  * Decisão 158: só começa quando o número está de fato na tela (depois da abertura do app e com
- * o cartão visível) e gira a partir do zero toda vez que a tela abre. Antes de começar, o
- * número fica invisível (nada de "R$ 0,00" piscando). Se o valor muda com a tela aberta
- * (ex.: entrou um pagamento), gira do valor anterior para o novo.
+ * o cartão visível) e gira a partir do zero toda vez que a tela abre. Se o valor muda com a
+ * tela aberta (ex.: entrou um pagamento), gira do valor anterior para o novo.
+ * Decisão 159: o número aparece já no zero e vai crescendo da direita para a esquerda: o
+ * algarismo da direita começa a girar primeiro e cada um à esquerda começa um pouco depois.
  */
 export function Odometro({ texto }: { texto: string }) {
   const caixa = useRef<HTMLSpanElement>(null);
-  // espera: invisível, no zero · parado: visível no valor de partida · gira: rodando até o valor.
+  // espera: no zero, esperando aparecer · parado: no valor de partida · gira: rodando até o valor.
   const [fase, setFase] = useState<"espera" | "parado" | "gira">("espera");
   const [de, setDe] = useState("");
   const anterior = useRef<string | null>(null);
@@ -108,7 +109,7 @@ export function Odometro({ texto }: { texto: string }) {
       ref={caixa}
       aria-label={texto}
       role="text"
-      className={`inline-flex whitespace-nowrap transition-opacity duration-300 ${fase === "espera" ? "opacity-0" : "opacity-100"}`}
+      className="inline-flex whitespace-nowrap"
     >
       {[...texto].map((c, i) => {
         if (!/\d/.test(c)) {
@@ -129,8 +130,9 @@ export function Odometro({ texto }: { texto: string }) {
                 transform: `translateY(-${d * 10}%)`,
                 transitionProperty: "transform",
                 transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-                // Os da direita giram mais tempo (como num odômetro): o número assenta da esquerda para a direita.
-                transitionDuration: fase === "gira" ? `${1400 + pos * 180}ms` : "0ms",
+                // Da direita para a esquerda: cada algarismo começa um pouco depois do que está à direita dele.
+                transitionDuration: fase === "gira" ? "1100ms" : "0ms",
+                transitionDelay: fase === "gira" ? `${deTras * 160}ms` : "0ms",
               }}
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => (
