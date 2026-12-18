@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Odometro } from "@/components/Odometro";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ConfirmarRecebimento } from "@/components/agenda/ConfirmarRecebimento";
@@ -75,7 +76,7 @@ async function Conteudo() {
 
       <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       <section className="grid grid-cols-2 gap-2 lg:grid-cols-3" aria-label="Resumo do mês">
-        <Numero titulo="Recebido no mês" valor={financeiro.recebido} cor="text-ok" grande />
+        <Numero titulo="Recebido no mês" valor={financeiro.recebido} cor="text-ok" grande rodar="recebido" />
         <Numero titulo="A receber" valor={financeiro.aReceber} />
         <Numero titulo="Atrasado" valor={financeiro.atrasado} cor={financeiro.atrasado > 0 ? "text-bad" : undefined} />
       </section>
@@ -168,12 +169,12 @@ async function Conteudo() {
   );
 }
 
-function Numero({ titulo, valor, cor, grande = false }: { titulo: string; valor: number; cor?: string; grande?: boolean }) {
+function Numero({ titulo, valor, cor, grande = false, rodar }: { titulo: string; valor: number; cor?: string; grande?: boolean; /** Decisão 157: odômetro. */ rodar?: string }) {
   return (
     <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
       <span className="text-[13px] text-ink-3">{titulo}</span>
       <span className={`font-display ${grande ? "text-[30px]" : "text-[20px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
-        {centavosParaReais(valor)}
+        {rodar ? <Odometro texto={centavosParaReais(valor)} chave={rodar} /> : centavosParaReais(valor)}
       </span>
     </div>
   );

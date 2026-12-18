@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Odometro } from "@/components/Odometro";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
@@ -400,7 +401,9 @@ async function Conteudo() {
       <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
-          <span className="font-display text-[20px] font-extrabold whitespace-nowrap text-ok tabular-nums">{centavosParaReais(financeiro.recebido)}</span>
+          <span className="font-display text-[20px] font-extrabold whitespace-nowrap text-ok tabular-nums">
+            <Odometro texto={centavosParaReais(financeiro.recebido)} chave="recebido" />
+          </span>
         </span>
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">A receber</span>
