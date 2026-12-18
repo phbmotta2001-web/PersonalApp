@@ -24,8 +24,24 @@ function aberturaCobrindo(): boolean {
  * Decisão 159: o número aparece já no zero e vai crescendo da direita para a esquerda: o
  * algarismo da direita começa a girar primeiro e cada um à esquerda começa um pouco depois.
  */
-export function Odometro({ texto }: { texto: string }) {
+/** Quanto dura o giro de um texto (o último algarismo da esquerda termina por último). */
+export function duracaoDoGiro(texto: string): number {
+  return 900 + Math.max(0, texto.replace(/\D/g, "").length - 1) * 60;
+}
+
+export function Odometro({
+  texto,
+  aoGirar,
+}: {
+  texto: string;
+  /** Decisão 162: avisa quando começa a girar (ex.: a barra de progresso anda junto). */
+  aoGirar?: () => void;
+}) {
   const caixa = useRef<HTMLSpanElement>(null);
+  const avisar = useRef(aoGirar);
+  useEffect(() => {
+    avisar.current = aoGirar;
+  }, [aoGirar]);
   // espera: no zero, esperando aparecer · parado: no valor de partida · gira: rodando até o valor.
   const [fase, setFase] = useState<"espera" | "parado" | "gira">("espera");
   const [de, setDe] = useState("");
@@ -47,7 +63,9 @@ export function Odometro({ texto }: { texto: string }) {
       // Um instante depois (o navegador desenha a partida), gira. Temporizador e não quadro de
       // animação: quadros podem ficar pausados e o número ficaria invisível.
       quadro = window.setTimeout(() => {
-        if (!cancelado) setFase("gira");
+        if (cancelado) return;
+        setFase("gira");
+        avisar.current?.();
       }, 30);
     };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Odometro } from "@/components/Odometro";
+import { RecebidoDoMes } from "@/components/agenda/RecebidoDoMes";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ConfirmarRecebimento } from "@/components/agenda/ConfirmarRecebimento";
@@ -76,13 +76,13 @@ async function Conteudo() {
 
       <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       <section className="grid grid-cols-2 gap-2 lg:grid-cols-3" aria-label="Resumo do mês">
-        <Numero titulo="Recebido no mês" valor={financeiro.recebido} cor="text-ok" grande rodar="recebido" />
-        <Numero titulo="A receber" valor={financeiro.aReceber} />
-        <Numero titulo="Atrasado" valor={financeiro.atrasado} cor={financeiro.atrasado > 0 ? "text-bad" : undefined} />
+        {/* Decisão 162: recebido / total do mês (recebido + a receber), com a barra que enche junto com o giro. */}
+        <RecebidoDoMes recebido={financeiro.recebido} total={financeiro.recebido + financeiro.aReceber} />
+        <Numero titulo="Atrasado" valor={financeiro.atrasado} cor={financeiro.atrasado > 0 ? "text-bad" : undefined} largo />
       </section>
       {(financeiro.previsto > 0 || financeiro.atrasado > 0) && (
         <p className="-mt-2 text-[13px] text-ink-3 lg:mt-[-8px]">
-          A receber inclui{" "}
+          O total do mês inclui{" "}
           {[
             financeiro.atrasado > 0 && `${centavosParaReais(financeiro.atrasado)} em atraso`,
             financeiro.previsto > 0 && `${centavosParaReais(financeiro.previsto)} de mensalidades que ainda vão ser geradas`,
@@ -169,12 +169,12 @@ async function Conteudo() {
   );
 }
 
-function Numero({ titulo, valor, cor, grande = false, rodar }: { titulo: string; valor: number; cor?: string; grande?: boolean; /** Decisão 157: odômetro. */ rodar?: string }) {
+function Numero({ titulo, valor, cor, largo = false }: { titulo: string; valor: number; cor?: string; largo?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${grande ? "col-span-2 lg:col-span-1" : ""}`}>
+    <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${largo ? "col-span-2 lg:col-span-3" : ""}`}>
       <span className="text-[13px] text-ink-3">{titulo}</span>
-      <span className={`font-display ${grande ? "text-[30px]" : "text-[20px]"} leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
-        {rodar ? <Odometro texto={centavosParaReais(valor)} /> : centavosParaReais(valor)}
+      <span className={`font-display text-[20px] leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
+        {centavosParaReais(valor)}
       </span>
     </div>
   );
