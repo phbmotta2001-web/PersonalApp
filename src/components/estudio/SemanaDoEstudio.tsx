@@ -26,7 +26,7 @@ export function SemanaDoEstudio({
   hoje: string;
   /** Painel do professor (decisão 78): a página dele ("/agenda/estudio/…"); a aula abre a chamada. */
   base?: string;
-  /** Decisão 120: na página do professor, só os horários dele (turnos e aulas), a não ser com "todos". */
+  /** Decisão 120: na página do professor, só os horários dele (turnos e aulas), a não ser com "todos" (decisão 160: o padrão). */
   meu?: string | null;
   todos?: boolean;
 }) {
@@ -36,7 +36,7 @@ export function SemanaDoEstudio({
   const nomeCurto = new Map(estudio.equipe.map((m) => [m.personalId, m.nome.split(" ")[0]]));
   const segundaDeHoje = somarDias(hoje, -diaDaSemana(hoje)); // domingo desta semana
   const consulta = (d: string, verTodos = todos) => {
-    const p = [d === segundaDeHoje ? "" : `semana=${d}`, verTodos && meu ? "todos=1" : ""].filter(Boolean).join("&");
+    const p = [d === segundaDeHoje ? "" : `semana=${d}`, !verTodos && meu ? "meus=1" : ""].filter(Boolean).join("&");
     return p ? `?${p}` : "";
   };
   const linkSemana = (d: string) =>

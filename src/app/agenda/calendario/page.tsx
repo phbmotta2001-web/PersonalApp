@@ -9,7 +9,7 @@ import { exigirPersonal } from "@/data/exigir-personal";
 import { soNoEstudio } from "@/data/so-estudio";
 import { lerExpediente, listarBloqueios } from "@/data/expediente";
 import { BloquearHorario } from "@/components/agenda/BloquearHorario";
-import { aulasDeTurmaParaMim, type AulaDeTurma } from "@/data/estudio";
+import { aulasDeTurmaParaMim, meusEstudios, type AulaDeTurma } from "@/data/estudio";
 import { lerRegraDeFeriados } from "@/data/feriados";
 import { listarAulas, matriculasSuspensas } from "@/data/matriculas";
 import {
@@ -78,7 +78,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
   const semanaN = Math.floor(distancia / 7);
   const inicioSemana = somarDias(hoje, semanaN * 7);
 
-  const [expediente, bloqueios, aulas, aniversarios, suspensas, regraFeriados, turmasDaSemana] = await Promise.all([
+  const [expediente, bloqueios, aulas, aniversarios, suspensas, regraFeriados, turmasDaSemana, estudios] = await Promise.all([
     lerExpediente(),
     listarBloqueios(),
     listarAulas(instante(inicioSemana, 0).toISOString(), instante(somarDias(inicioSemana, 7), 0).toISOString()),
@@ -86,6 +86,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
     matriculasSuspensas(),
     lerRegraDeFeriados(),
     aulasDeTurmaParaMim(instante(inicioSemana, 0).toISOString(), instante(somarDias(inicioSemana, 7), 0).toISOString()),
+    meusEstudios(),
   ]);
   const [aulasDoMes, turmasDoMes] = expandida
     ? await Promise.all([
@@ -155,6 +156,20 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-32 lg:px-8 lg:pt-8 lg:pb-12">
       <h1 className="text-[24px] font-extrabold">Agenda</h1>
+      {/* Decisão 160: o professor de estúdio abre a agenda completa do estúdio (todos os professores). */}
+      {estudios.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {estudios.map((e) => (
+            <Link
+              key={e.id}
+              href={`/agenda/estudio/${e.id}`}
+              className="flex min-h-11 items-center gap-1 rounded-full border-2 border-estudio bg-surface px-4 text-[15px] font-bold text-estudio"
+            >
+              Agenda completa · {e.nome} ›
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* No computador (opção C): a semana em grade à esquerda e o dia escolhido à direita. */}
       <section className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-6 lg:gap-y-4" aria-label="Agenda da semana">
