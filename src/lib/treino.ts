@@ -99,6 +99,8 @@ export interface PontoDeTreino {
   series: SerieFeita[];
   unidade: Unidade;
   medida: MedidaDaSerie;
+  /** Decisão 156: "AAAA-MM-DD" em que o treino mudou (o gráfico recomeça daí). */
+  desde?: string | null;
 }
 
 export const DESCANSOS = [

@@ -28,6 +28,7 @@ import { emBrasilia, minParaHora, opcoesDeHora } from "@/lib/expediente";
 import { textoDaAula } from "@/lib/matricula";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO, ESTILO_CAIXA } from "../Formulario";
 import { Icone } from "../Icone";
+import { Interruptor } from "../Interruptor";
 
 type Painel = null | "cancelar" | "remarcar";
 
@@ -303,7 +304,9 @@ function Cancelar({
 }) {
   const [por, setPor] = useState<"aluno" | "personal">("aluno");
   // Sugestão pelo relógio de agora; o personal corrige se o aviso chegou antes.
-  const [comAntecedencia, setComAntecedencia] = useState(avisouComAntecedencia(aula.inicio, antecedenciaH, new Date(agora)));
+  const noPrazo = avisouComAntecedencia(aula.inicio, antecedenciaH, new Date(agora));
+  // Decisão 156: "Dar reposição" vem ligado se o aluno avisou no prazo ou se foi você; dá para mudar (exceções).
+  const [dar, setDar] = useState(noPrazo);
   const primeiro = aula.nome.split(" ")[0];
   const prazo = textoDeHoras(antecedenciaH);
 
@@ -316,7 +319,10 @@ function Cancelar({
             key={q}
             type="button"
             aria-pressed={por === q}
-            onClick={() => setPor(q)}
+            onClick={() => {
+              setPor(q);
+              setDar(q === "personal" || noPrazo);
+            }}
             className={`min-h-11 rounded-full border text-[15px] font-bold ${por === q ? "border-ink bg-ink text-app" : "border-line"}`}
           >
             {q === "aluno" ? primeiro : "Eu"}
@@ -324,59 +330,28 @@ function Cancelar({
         ))}
       </div>
 
-      {por === "aluno" ? (
-        <div className="flex flex-col gap-2">
-          <Opcao
-            ativo={comAntecedencia}
-            onClick={() => setComAntecedencia(true)}
-            titulo={`Avisou com ${prazo} ou mais de antecedência`}
-            texto={`${primeiro} ganha uma reposição, válida até o próximo vencimento da mensalidade.`}
-          />
-          <Opcao
-            ativo={!comAntecedencia}
-            onClick={() => setComAntecedencia(false)}
-            titulo="Em cima da hora"
-            texto="Conta como aula dada, sem reposição."
-          />
-        </div>
-      ) : (
-        <p className="text-[15px] text-ink-2">
-          Quando você cancela, {primeiro} sempre ganha uma reposição, válida até o próximo vencimento da mensalidade.
-        </p>
-      )}
+      <Interruptor
+        ligado={dar}
+        mudar={setDar}
+        titulo="Dar reposição"
+        texto={
+          dar
+            ? `${primeiro} ganha uma reposição, válida até o próximo vencimento da mensalidade.`
+            : por === "aluno" && !noPrazo
+              ? `Avisou com menos de ${prazo}: conta como aula dada. Ligue se for uma exceção.`
+              : "Sem reposição: conta como aula dada."
+        }
+      />
 
       <button
         type="button"
         disabled={ocupado}
-        onClick={() => onConfirmar(por === "personal" || comAntecedencia ? "cancelada_com_aviso" : "cancelada_em_cima", por)}
+        onClick={() => onConfirmar(dar ? "cancelada_com_aviso" : "cancelada_em_cima", por)}
         className="flex min-h-12 w-full items-center justify-center rounded-full bg-bad px-[18px] font-bold text-white disabled:opacity-60"
       >
         {ocupado ? "Salvando…" : "Confirmar cancelamento"}
       </button>
     </section>
-  );
-}
-
-function Opcao({ ativo, onClick, titulo, texto }: { ativo: boolean; onClick: () => void; titulo: string; texto: string }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={ativo}
-      onClick={onClick}
-      className={`flex items-start gap-3 rounded-[16px] border p-3 text-left ${ativo ? "border-brand bg-brand-soft" : "border-line"}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${ativo ? "border-brand" : "border-ink-3"}`}
-      >
-        {ativo && <span className="size-2.5 rounded-full bg-brand" />}
-      </span>
-      <span>
-        <span className="block text-[15px] font-bold">{titulo}</span>
-        <span className="block text-[13px] text-ink-3">{texto}</span>
-      </span>
-    </button>
   );
 }
 

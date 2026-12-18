@@ -41,6 +41,10 @@ export function FormNovaAula({
     local: alunos[0]?.local ?? "",
   });
   const [livres, setLivres] = useState<number[] | null>(null);
+  // Decisão 156: na reposição, filtro com ou sem reposição (sem = exceção, não gasta nenhuma).
+  const [comCredito, setComCredito] = useState(true);
+  const temCredito = (vinculoId: string) => (reposicoes[vinculoId]?.length ?? 0) > 0;
+  const daReposicao = (com: boolean) => alunos.filter((a) => temCredito(a.vinculoId) === com);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
 
@@ -61,8 +65,8 @@ export function FormNovaAula({
   const escolherAluno = (vinculoId: string | null) =>
     mudar({ vinculoId, local: alunos.find((a) => a.vinculoId === vinculoId)?.local ?? nova.local });
 
-  // Na reposição, só aparecem alunos que têm reposição; na experimental, também "quem não é aluno".
-  const opcoes = nova.origem === "reposicao" ? alunos.filter((a) => reposicoes[a.vinculoId]?.length) : alunos;
+  // Na reposição, aparecem os alunos com (ou sem) reposição; na experimental, também "quem não é aluno".
+  const opcoes = nova.origem === "reposicao" ? daReposicao(comCredito) : alunos;
   const credito = nova.vinculoId ? reposicoes[nova.vinculoId]?.[0] : undefined;
   const semAluno = nova.vinculoId === null;
   const pronto = nova.inicioMin >= 0 && (semAluno ? nova.origem === "experimental" && nova.nome.trim().length >= 2 : true);
@@ -93,7 +97,9 @@ export function FormNovaAula({
               type="button"
               aria-pressed={nova.origem === t.valor}
               onClick={() => {
-                const lista = t.valor === "reposicao" ? alunos.filter((a) => reposicoes[a.vinculoId]?.length) : alunos;
+                const com = t.valor === "reposicao" ? daReposicao(true).length > 0 : comCredito;
+                if (t.valor === "reposicao") setComCredito(com);
+                const lista = t.valor === "reposicao" ? daReposicao(com) : alunos;
                 const manter = lista.some((a) => a.vinculoId === nova.vinculoId) || (t.valor === "experimental" && semAluno);
                 mudar({ origem: t.valor, vinculoId: manter ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
               }}
@@ -108,9 +114,31 @@ export function FormNovaAula({
         <p className="text-[13px] text-ink-3">{TIPOS.find((t) => t.valor === nova.origem)?.texto}</p>
       </fieldset>
 
+      {nova.origem === "reposicao" && (
+        <div className="-mb-2 flex gap-2" role="group" aria-label="Reposição">
+          {[
+            { v: true, t: "Com reposição" },
+            { v: false, t: "Sem reposição" },
+          ].map((o) => (
+            <Chip
+              key={o.t}
+              ativo={comCredito === o.v}
+              onClick={() => {
+                setComCredito(o.v);
+                const lista = daReposicao(o.v);
+                mudar({ vinculoId: lista.some((a) => a.vinculoId === nova.vinculoId) ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
+              }}
+            >
+              {o.t}
+            </Chip>
+          ))}
+        </div>
+      )}
       {nova.origem === "reposicao" && opcoes.length === 0 ? (
         <p className="rounded-[16px] border border-dashed border-line p-3 text-[15px] text-ink-3">
-          Nenhum aluno tem reposição disponível agora. Reposições surgem quando uma aula é cancelada com antecedência.
+          {comCredito
+            ? "Nenhum aluno tem reposição disponível agora. Reposições surgem quando uma aula é cancelada com antecedência."
+            : "Todos os seus alunos têm reposição para usar."}
         </p>
       ) : (
         <Campo id="aula-aluno" rotulo="Aluno">
@@ -132,7 +160,10 @@ export function FormNovaAula({
           </select>
         </Campo>
       )}
-      {nova.origem === "reposicao" && credito && (
+      {nova.origem === "reposicao" && !comCredito && opcoes.length > 0 && (
+        <p className="-mt-3 text-[13px] text-ink-3">Exceção: a aula entra como reposição, sem gastar nenhuma.</p>
+      )}
+      {nova.origem === "reposicao" && comCredito && credito && (
         <p className="-mt-3 text-[13px] text-ink-3">Usa a reposição que vale até {dataCurta(credito.validoAte)}.</p>
       )}
       {semAluno && nova.origem === "experimental" && (

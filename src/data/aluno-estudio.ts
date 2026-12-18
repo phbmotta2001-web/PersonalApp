@@ -208,9 +208,14 @@ export async function minhasReposicoesNoEstudio(estudioId: string): Promise<Repo
 export async function avisarFaltaNoEstudio(
   aulaId: string,
   alunoId?: string,
+  /** Decisão 156: a equipe escolhe se a falta dá reposição (sem escolher, vale o prazo). */
+  reposicao?: boolean,
 ): Promise<{ ok: true; credito: boolean; fixo: boolean; prazoH: number } | { ok: false; erro: string }> {
   const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.rpc("avisar_falta_estudio", { p_aula: aulaId, p_aluno: alunoId ?? null });
+  const { data, error } = await supabase.rpc(
+    "avisar_falta_estudio",
+    reposicao === undefined ? { p_aula: aulaId, p_aluno: alunoId ?? null } : { p_aula: aulaId, p_aluno: alunoId ?? null, p_reposicao: reposicao },
+  );
   if (error || !data) return { ok: false, erro: doBanco(error?.message, "Não foi possível avisar a falta.") };
   const r = data as { credito: boolean; fixo: boolean; prazo_h: number };
   return { ok: true, credito: r.credito, fixo: r.fixo, prazoH: r.prazo_h };

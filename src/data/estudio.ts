@@ -367,6 +367,8 @@ export interface AlunoNaChamada {
   trocou?: boolean;
   /** O treino do aluno neste dia da semana, escrito na ficha (decisão 106). */
   treino?: string;
+  /** Decisão 156: ganhou reposição por faltar a esta aula. */
+  ganhouReposicao?: boolean;
 }
 
 export interface AulaParaChamada {
@@ -396,12 +398,15 @@ export async function lerAulaParaChamada(aulaId: string): Promise<AulaParaChamad
     .eq("id", aulaId)
     .maybeSingle();
   if (!a) return null;
-  const [{ data: matriculas }, { data: presencas }, { data: treinos }] = await Promise.all([
+  const [{ data: matriculas }, { data: presencas }, { data: treinos }, { data: ganharam }] = await Promise.all([
     supabase.from("turma_alunos").select("estudio_alunos(id, nome, situacao, whatsapp, aluno_id)").eq("turma_id", a.turma_id),
     supabase.from("presencas").select("estudio_aluno_id, situacao, origem, estudio_alunos(id, nome)").eq("aula_turma_id", a.id),
     // Decisão 106: o treino do dia de cada aluno. Sem a migração 68, fica sem treino.
     supabase.rpc("treinos_da_aula_estudio", { p_aula: a.id }),
+    // Decisão 156: quem ganhou reposição por faltar a esta aula. Sem a migração 100, ninguém.
+    supabase.rpc("reposicoes_da_aula", { p_aula: a.id }),
   ]);
+  const comReposicao = new Set(((ganharam ?? []) as unknown[]).map((x) => (typeof x === "string" ? x : String(Object.values(x as object)[0]))));
   const treinoDe = new Map(((treinos ?? []) as { estudio_aluno_id: string; texto: string }[]).map((x) => [x.estudio_aluno_id, x.texto]));
   // Quem trocou esta aula por outro horário (decisão 100). Sem a migração 62, a lista fica vazia.
   const { data: trocas } = await supabase.from("presencas").select("estudio_aluno_id").eq("troca_de", a.id);
@@ -434,7 +439,7 @@ export async function lerAulaParaChamada(aulaId: string): Promise<AulaParaChamad
     professorId: a.professor_id,
     diaSemana: t?.dia_semana ?? 0,
     alunos: [...alunos.values()]
-      .map((x) => (treinoDe.has(x.id) ? { ...x, treino: treinoDe.get(x.id) } : x))
+      .map((x) => ({ ...x, ...(treinoDe.has(x.id) ? { treino: treinoDe.get(x.id) } : {}), ganhouReposicao: comReposicao.has(x.id) }))
       .sort((x, y) => x.nome.localeCompare(y.nome)),
   };
 }
@@ -791,6 +796,13 @@ export async function alunosParaReposicao(aulaId: string): Promise<AlunoParaRepo
   const supabase = await criarClienteSupabase();
   const { data } = await supabase.rpc("alunos_para_reposicao", { p_aula: aulaId });
   return ((data ?? []) as AlunoParaReposicao[]).map((a) => ({ id: a.id, nome: a.nome, reposicoes: Number(a.reposicoes), meu: !!a.meu }));
+}
+
+/** Decisão 156: dar ou tirar a reposição de uma falta (professor da aula ou coordenação). */
+export async function darReposicaoDaFalta(aulaId: string, alunoId: string, dar: boolean): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("dar_reposicao_estudio", { p_aula: aulaId, p_aluno: alunoId, p_dar: dar });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível mudar (falta atualizar o banco: migração 100).") } : { ok: true };
 }
 
 export async function marcarReposicaoPelaEquipe(aulaId: string, alunoId: string): Promise<Resposta> {

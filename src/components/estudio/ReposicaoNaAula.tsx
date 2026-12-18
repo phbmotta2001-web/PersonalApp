@@ -10,11 +10,13 @@ const CHIP = "min-h-9 rounded-full border px-3 text-[13px] font-semibold";
 /**
  * Decisão 127: na aula do estúdio (tocada na agenda), a equipe marca a reposição de um aluno aqui.
  * A lista mostra quem tem reposição da modalidade e quantas, com o filtro Meus alunos / Todos.
+ * Decisão 156: também quem não tem reposição (exceção), no filtro "Sem reposição".
  */
 export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: number }) {
   const router = useRouter();
   const [lista, setLista] = useState<AlunoParaReposicao[] | null>(null);
   const [soMeus, setSoMeus] = useState(true);
+  const [comReposicao, setComReposicao] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [feito, setFeito] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
@@ -25,6 +27,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
       setFeito(null);
       const l = await alunosParaReposicao(aulaId);
       setSoMeus(l.some((a) => a.meu));
+      setComReposicao(l.some((a) => a.reposicoes > 0));
       setLista(l);
     });
 
@@ -48,7 +51,8 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
     );
 
   const temMeus = lista.some((a) => a.meu);
-  const mostrar = soMeus && temMeus ? lista.filter((a) => a.meu) : lista;
+  const mostrar = (soMeus && temMeus ? lista.filter((a) => a.meu) : lista).filter((a) => (a.reposicoes > 0) === comReposicao);
+  const chip = (ativo: boolean) => `${CHIP} ${ativo ? "border-estudio bg-estudio text-white dark:bg-estudio-fundo" : "border-line bg-surface text-ink-2"}`;
 
   return (
     <section className="flex flex-col gap-2 rounded-[16px] border-2 border-estudio bg-surface p-3" aria-label="Marcar reposição">
@@ -57,6 +61,16 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
         <button type="button" onClick={() => setLista(null)} className="text-[15px] font-semibold text-ink-3">
           Fechar
         </button>
+      </div>
+      <div className="flex gap-1.5" role="group" aria-label="Reposição">
+        {[
+          { v: true, t: "Com reposição" },
+          { v: false, t: "Sem reposição" },
+        ].map((o) => (
+          <button key={o.t} type="button" aria-pressed={comReposicao === o.v} onClick={() => setComReposicao(o.v)} className={chip(comReposicao === o.v)}>
+            {o.t}
+          </button>
+        ))}
       </div>
       {temMeus && (
         <div className="flex gap-1.5" role="group" aria-label="Filtro">
@@ -69,7 +83,7 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
               type="button"
               aria-pressed={soMeus === o.v}
               onClick={() => setSoMeus(o.v)}
-              className={`${CHIP} ${soMeus === o.v ? "border-estudio bg-estudio text-white dark:bg-estudio-fundo" : "border-line bg-surface text-ink-2"}`}
+              className={chip(soMeus === o.v)}
             >
               {o.t}
             </button>
@@ -77,15 +91,15 @@ export function ReposicaoNaAula({ aulaId, livres }: { aulaId: string; livres: nu
         </div>
       )}
       {mostrar.length === 0 ? (
-        <p className="text-[15px] text-ink-2">Nenhum aluno com reposição desta modalidade para usar.</p>
+        <p className="text-[15px] text-ink-2">{comReposicao ? "Nenhum aluno com reposição desta modalidade para usar." : "Nenhum outro aluno para encaixar."}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {mostrar.map((a) => (
             <li key={a.id} className="flex items-center gap-2 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{a.nome}</span>
-                <span className="block text-[13px] font-semibold text-estudio">
-                  {a.reposicoes} {a.reposicoes === 1 ? "reposição" : "reposições"}
+                <span className={`block text-[13px] font-semibold ${a.reposicoes > 0 ? "text-estudio" : "text-ink-3"}`}>
+                  {a.reposicoes > 0 ? `${a.reposicoes} ${a.reposicoes === 1 ? "reposição" : "reposições"}` : "Sem reposição: entra como exceção"}
                 </span>
               </span>
               <button

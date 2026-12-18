@@ -39,6 +39,8 @@ export function EvolucaoDasCargas({ pontos, destaque = false }: { pontos: PontoD
     if (v == null) continue;
     porDia.set(p.data, Math.max(v, porDia.get(p.data) ?? -Infinity));
   }
+  // Decisão 156: o treino mudou (exercícios trocados ou em outra ordem): o gráfico recomeça daí.
+  const desde = ultimo.desde;
   const serie = [...porDia.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([data, valor]) => ({ data, valor }));
 
   return (
@@ -80,6 +82,7 @@ export function EvolucaoDasCargas({ pontos, destaque = false }: { pontos: PontoD
       )}
       <p className="text-[13px] text-ink-3">
         {porCarga ? "Maior carga" : ultimo.medida === "segundos" ? "Maior tempo" : "Repetições"} registrada em cada treino · {g.pontos.length} {g.pontos.length === 1 ? "registro" : "registros"}
+        {desde && ` · desde a mudança do treino em ${desde.slice(8, 10)}/${desde.slice(5, 7)}`}
       </p>
     </section>
   );

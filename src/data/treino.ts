@@ -226,6 +226,7 @@ export async function evolucaoDoTreino(vinculoId: string): Promise<PontoDeTreino
       series?: unknown;
       unidade?: string;
       medida?: string;
+      desde?: string | null;
     }[]
   ).map((p) => {
     const series = lerSeries(p.series);
@@ -241,6 +242,7 @@ export async function evolucaoDoTreino(vinculoId: string): Promise<PontoDeTreino
       series: series.length > 0 ? series : cargaKg != null || p.repeticoes != null ? [{ carga: cargaKg, reps: p.repeticoes }] : [],
       unidade: unidade(p.unidade),
       medida: medida(p.medida),
+      desde: p.desde ?? null,
     };
   });
 }

@@ -8,6 +8,8 @@ import { type AlunoNaChamada } from "@/data/estudio";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
+import { Interruptor } from "../Interruptor";
+import { ReposicaoDaFalta } from "./ReposicaoDaFalta";
 
 const BOTAO = "shrink-0 rounded-[16px] border px-2.5 py-1 text-[13px] font-semibold";
 
@@ -21,8 +23,13 @@ export function AlunosAntesDaAula({
   estudioId,
   dataDaAula,
   equipe,
+  inicio,
+  prazoH,
 }: {
   aulaId: string;
+  /** Início da aula (ISO) e prazo do estúdio para avisar a falta (decisão 156). */
+  inicio: string;
+  prazoH: number;
   alunos: AlunoNaChamada[];
   estudioId: string;
   /** "AAAA-MM-DD" desta aula. */
@@ -33,6 +40,8 @@ export function AlunosAntesDaAula({
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [trocando, setTrocando] = useState<string | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
+  // Decisão 156: "Marcar falta" abre o botão "Dar reposição" (ligado se ainda está no prazo).
+  const [faltando, setFaltando] = useState<{ id: string; noPrazo: boolean; dar: boolean } | null>(null);
   const [ocupado, iniciar] = useTransition();
   const primeiro = (nome: string) => nome.split(" ")[0];
 
@@ -68,6 +77,7 @@ export function AlunosAntesDaAula({
                     disabled={ocupado}
                     onClick={() => {
                       setAviso(null);
+                      setFaltando(null);
                       setTrocando(trocando === a.id ? null : a.id);
                     }}
                     className={`${BOTAO} ${trocando === a.id ? "border-info bg-info-soft text-info" : "border-line text-ink-2"}`}
@@ -78,30 +88,59 @@ export function AlunosAntesDaAula({
                 <button
                   type="button"
                   disabled={ocupado}
-                  onClick={() =>
+                  onClick={() => {
+                    setTrocando(null);
+                    setAviso(null);
+                    if (a.situacao !== "falta_avisada") {
+                      const noPrazo = new Date().getTime() <= Date.parse(inicio) - prazoH * 3_600_000;
+                      setFaltando(faltando?.id === a.id ? null : { id: a.id, noPrazo, dar: noPrazo });
+                      return;
+                    }
                     iniciar(async () => {
-                      setTrocando(null);
-                      if (a.situacao === "falta_avisada") {
-                        const x = await desfazerFaltaNoEstudio(aulaId, a.id);
-                        setAviso(x.ok ? { tipo: "ok", texto: `${primeiro(a.nome)} volta para a aula.` } : { tipo: "erro", texto: x.erro });
-                      } else {
-                        if (!(await confirmar(`Avisar que ${primeiro(a.nome)} vai faltar?`))) return;
-                        const x = await avisarFaltaNoEstudio(aulaId, a.id);
-                        setAviso(
-                          x.ok
-                            ? { tipo: "ok", texto: x.credito ? `Falta avisada: ${primeiro(a.nome)} ganhou uma reposição.` : "Falta avisada (fora do prazo: sem reposição)." }
-                            : { tipo: "erro", texto: x.erro },
-                        );
-                      }
+                      if (!(await confirmar(`Desfazer a falta de ${primeiro(a.nome)}?`))) return;
+                      const x = await desfazerFaltaNoEstudio(aulaId, a.id);
+                      setAviso(x.ok ? { tipo: "ok", texto: `${primeiro(a.nome)} volta para a aula.` } : { tipo: "erro", texto: x.erro });
                       router.refresh();
-                    })
-                  }
+                    });
+                  }}
                   className={`${BOTAO} ${a.situacao === "falta_avisada" ? "border-brand text-brand" : "border-line text-ink-2"}`}
                 >
                   {/* Botão (não é aviso): o professor registra a falta que o aluno avisou fora do app. */}
                   {a.situacao === "falta_avisada" ? (a.trocou ? "Desfazer troca" : "Desfazer falta") : "Marcar falta"}
                 </button>
               </div>
+              {faltando?.id === a.id && (
+                <div className="flex flex-col gap-2 rounded-[16px] bg-surface-2 p-3">
+                  <Interruptor
+                    ligado={faltando.dar}
+                    cor="bg-estudio"
+                    mudar={(dar) => setFaltando({ ...faltando, dar })}
+                    titulo="Dar reposição"
+                    texto={faltando.noPrazo ? `Avisou com ${prazoH} h ou mais de antecedência.` : `Fora do prazo de ${prazoH} h. Ligue só se for uma exceção.`}
+                  />
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() =>
+                      iniciar(async () => {
+                        const x = await avisarFaltaNoEstudio(aulaId, a.id, faltando.dar);
+                        setFaltando(null);
+                        setAviso(
+                          x.ok
+                            ? { tipo: "ok", texto: x.credito ? `Falta marcada: ${primeiro(a.nome)} ganhou uma reposição.` : "Falta marcada, sem reposição." }
+                            : { tipo: "erro", texto: x.erro },
+                        );
+                        router.refresh();
+                      })
+                    }
+                    className={ESTILO_BOTAO_PRINCIPAL}
+                  >
+                    {ocupado ? "Salvando…" : "Confirmar falta"}
+                  </button>
+                </div>
+              )}
+              {/* Decisão 156: dá para mudar depois se a falta dá reposição. */}
+              {a.situacao === "falta_avisada" && !a.trocou && <ReposicaoDaFalta key={String(a.ganhouReposicao)} aulaId={aulaId} alunoId={a.id} ganhou={!!a.ganhouReposicao} />}
               {trocando === a.id && (
                 <TrocarHorario
                   aulaId={aulaId}

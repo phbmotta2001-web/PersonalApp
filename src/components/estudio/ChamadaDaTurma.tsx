@@ -6,6 +6,7 @@ import { fazerChamada, type AlunoNaChamada } from "@/data/estudio";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 import { RespostasDoAluno } from "./RespostasDoAluno";
+import { ReposicaoDaFalta } from "./ReposicaoDaFalta";
 
 /**
  * Chamada da turma: presença (✓) ou falta (✕) para cada aluno. Quem não for marcado recebe
@@ -103,6 +104,10 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                 <div className="w-full">
                   <RespostasDoAluno alunoId={a.id} />
                 </div>
+              )}
+              {/* Decisão 156: falta já salva (ou avisada): dar ou tirar a reposição, mesmo depois da aula. */}
+              {(a.situacao === "falta" || a.situacao === "falta_avisada") && faltou === (a.situacao === "falta") && !a.trocou && (
+                <ReposicaoDaFalta key={String(a.ganhouReposicao)} aulaId={aulaId} alunoId={a.id} ganhou={!!a.ganhouReposicao} />
               )}
               {aberto === a.id && <FichaNaAula alunoId={a.id} />}
             </li>

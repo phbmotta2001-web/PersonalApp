@@ -87,6 +87,8 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
             alunos={aula.alunos}
             estudioId={aula.estudioId}
             dataDaAula={emBrasilia(aula.inicio).data}
+            inicio={aula.inicio}
+            prazoH={estudio?.antecedenciaFaltaH ?? 24}
             equipe={(estudio?.equipe ?? []).map((m) => ({ personalId: m.personalId, nome: m.nome }))}
           />
         </div>
