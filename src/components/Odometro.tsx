@@ -2,12 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** A abertura do app ainda cobre a tela? */
+/**
+ * A abertura do app ainda cobre a tela? Ela dura uns 4,3 s desde que a página abriu; depois
+ * disso (ou se a animação dela já terminou) nunca cobre. No iPhone o estilo calculado não
+ * mostra que ela sumiu, por isso vale o relógio e o estado da animação.
+ */
 function aberturaCobrindo(): boolean {
+  if (performance.now() > 4600) return false;
   const el = document.querySelector(".abertura");
-  if (!el) return false;
-  const s = getComputedStyle(el);
-  return s.display !== "none" && s.visibility !== "hidden" && s.opacity !== "0";
+  if (!el || getComputedStyle(el).display === "none") return false;
+  const animacoes = typeof el.getAnimations === "function" ? el.getAnimations() : null;
+  if (animacoes && animacoes.length > 0 && animacoes.every((a) => a.playState === "finished")) return false;
+  return true;
 }
 
 /**
@@ -37,12 +43,11 @@ export function Odometro({ texto }: { texto: string }) {
       comecou.current = true;
       setDe(partida);
       setFase("parado");
-      // Dois quadros: o navegador desenha a partida e só então gira.
-      quadro = requestAnimationFrame(() => {
-        quadro = requestAnimationFrame(() => {
-          if (!cancelado) setFase("gira");
-        });
-      });
+      // Um instante depois (o navegador desenha a partida), gira. Temporizador e não quadro de
+      // animação: quadros podem ficar pausados e o número ficaria invisível.
+      quadro = window.setTimeout(() => {
+        if (!cancelado) setFase("gira");
+      }, 60);
     };
 
     // O valor mudou com a tela aberta: gira do anterior para o novo.
@@ -52,15 +57,16 @@ export function Odometro({ texto }: { texto: string }) {
       if (partida !== texto) girar(partida);
       return () => {
         cancelado = true;
-        cancelAnimationFrame(quadro);
+        clearTimeout(quadro);
       };
     }
     anterior.current = texto;
 
     let visivel = false;
+    let forcar = false;
     const tentar = () => {
       if (cancelado) return;
-      if (!visivel || aberturaCobrindo() || document.visibilityState !== "visible") {
+      if (!forcar && (!visivel || aberturaCobrindo() || document.visibilityState !== "visible")) {
         relogio = setTimeout(tentar, 150);
         return;
       }
@@ -76,13 +82,10 @@ export function Odometro({ texto }: { texto: string }) {
       });
       observador.observe(el);
     }
-    // Segurança: se algo não responder, mostra o valor em até 8 segundos.
+    // Segurança: se algo não responder, gira de qualquer jeito em até 6 segundos.
     const limite = setTimeout(() => {
-      if (!cancelado) {
-        visivel = true;
-        observador?.disconnect();
-      }
-    }, 8000);
+      forcar = true;
+    }, 6000);
     relogio = setTimeout(tentar, 50);
     return () => {
       cancelado = true;
@@ -90,7 +93,7 @@ export function Odometro({ texto }: { texto: string }) {
       if (!comecou.current) anterior.current = null;
       clearTimeout(relogio);
       clearTimeout(limite);
-      cancelAnimationFrame(quadro);
+      clearTimeout(quadro);
       observador?.disconnect();
     };
   }, [texto]);
