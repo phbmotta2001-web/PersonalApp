@@ -9,6 +9,8 @@ export default function TelaDeErro({ error, retry }: { error: unknown; retry: ()
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // Código curto do erro (o mesmo que aparece no registro do servidor), para achar a falha pelo print.
+  const codigo = (error as { digest?: string } | null)?.digest;
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
@@ -24,6 +26,7 @@ export default function TelaDeErro({ error, retry }: { error: unknown; retry: ()
       <Link href="/" className="text-[15px] font-semibold text-brand">
         Voltar para o início
       </Link>
+      {codigo && <p className="text-[12px] text-ink-3 select-all">Código do erro: {codigo}</p>}
     </div>
   );
 }
