@@ -507,3 +507,16 @@ export async function jaViDor(respostaId: string): Promise<Resposta> {
   const { error } = await supabase.rpc("ja_vi_dor", { p_resposta: respostaId });
   return error ? { ok: false, erro: "Não foi possível marcar." } : { ok: true };
 }
+
+// ─── Decisão 168: calendário de treinos do aluno ─────────────────────────────
+
+export type DiaDoCalendario = "treinou" | "faltou" | "marcada";
+
+/** Por dia do mês ("AAAA-MM"): treinou, faltou ou aula marcada. Vazio sem a migração 101. */
+export async function calendarioDeTreinos(vinculoId: string, mes: string): Promise<Record<string, DiaDoCalendario>> {
+  if (!/^\d{4}-\d{2}$/.test(mes)) return {};
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("calendario_de_treinos", { p_vinculo: vinculoId, p_mes: `${mes}-01` });
+  if (error || !Array.isArray(data)) return {};
+  return Object.fromEntries((data as { dia: string; tipo: DiaDoCalendario }[]).map((d) => [d.dia, d.tipo]));
+}

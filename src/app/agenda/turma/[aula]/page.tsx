@@ -95,7 +95,7 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
       ) : aula.alunos.length === 0 ? (
         <p className="text-ink-2">Nenhum aluno nesta turma ainda. A coordenação inclui os alunos.</p>
       ) : (
-        <ChamadaDaTurma aulaId={aula.id} alunos={aula.alunos} feita={aula.chamadaEm !== null} />
+        <ChamadaDaTurma aulaId={aula.id} alunos={aula.alunos} feita={aula.chamadaEm !== null} inicio={aula.inicio} />
       )}
     </div>
   );

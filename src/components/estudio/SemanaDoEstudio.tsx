@@ -99,13 +99,13 @@ export function SemanaDoEstudio({
   return (
     <section className="flex flex-col gap-4" aria-label="Agenda da semana">
       <nav className="flex items-center gap-2" aria-label="Semana">
-        <Link href={linkSemana(somarDias(segunda, -7))} scroll={false} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Semana anterior">
+        <Link href={linkSemana(somarDias(segunda, -7))} scroll={false} replace className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Semana anterior">
           ‹
         </Link>
         <h2 className="flex-1 text-center text-[17px] font-extrabold">
           {dataCurta(segunda)} a {dataCurta(fim)}
         </h2>
-        <Link href={linkSemana(somarDias(segunda, 7))} scroll={false} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Próxima semana">
+        <Link href={linkSemana(somarDias(segunda, 7))} scroll={false} replace className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Próxima semana">
           ›
         </Link>
       </nav>
@@ -115,6 +115,7 @@ export function SemanaDoEstudio({
         <Link
           href={`${base}${consulta(segunda, !todos)}`}
           scroll={false}
+          replace
           className={`flex min-h-12 items-center justify-center gap-2 rounded-full text-[16px] font-extrabold ${
             todos ? "border-2 border-estudio bg-surface text-estudio" : "bg-estudio text-white shadow-sm dark:bg-estudio-fundo"
           }`}
@@ -148,6 +149,8 @@ export function SemanaDoEstudio({
               <Link
                 key={d.data}
                 href={linkDia(d.data)}
+                // Decisão 165: na página do professor o dia leva à mesma semana; sem empilhar no "voltar".
+                replace={!!base}
                 className={`sticky top-0 z-20 flex flex-col items-center border-b border-l border-line bg-surface py-2 text-[13px] font-bold hover:bg-surface-2 ${d.data === hoje ? "text-brand" : "text-ink"}`}
               >
                 <span>{d.curto}</span>

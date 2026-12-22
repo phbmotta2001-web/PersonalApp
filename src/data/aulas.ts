@@ -43,6 +43,10 @@ export interface DetalheDaAula {
   porFeriado: boolean;
   /** O aluno recusou (ou deixou expirar) o pedido para remarcar: falta decidir entre cancelar e manter. */
   recusaRemarcacao: boolean;
+  /** Decisão 166: valor de uma aula para descontar na próxima mensalidade (nulo: sem mensalidade). */
+  valorDesconto: number | null;
+  /** Já descontada: o valor guardado para a próxima mensalidade (nulo: não). */
+  descontada: number | null;
 }
 
 const CAMPOS_AULA =
@@ -73,7 +77,7 @@ export async function lerAula(aulaId: string): Promise<DetalheDaAula | null> {
   const { data } = await supabase.from("aulas").select(CAMPOS_AULA).eq("id", aulaId).eq("personal_id", id).maybeSingle();
   if (!data) return null;
   const a = data as LinhaAula;
-  const [alunos, original, nova] = await Promise.all([
+  const [alunos, original, nova, valor, desconto] = await Promise.all([
     listarMeusAlunos(),
     a.aula_original_id
       ? supabase.from("aulas").select("id, inicio").eq("id", a.aula_original_id).maybeSingle()
@@ -86,7 +90,10 @@ export async function lerAula(aulaId: string): Promise<DetalheDaAula | null> {
       .order("criada_em", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase.rpc("valor_da_aula_para_desconto", { p_aula: a.id }),
+    supabase.from("descontos_de_aula").select("desconto_centavos").eq("aula_id", a.id).maybeSingle(),
   ]);
+  const v = Array.isArray(valor.data) ? (valor.data[0] as { valor_centavos?: number } | undefined) : undefined;
   return {
     id: a.id,
     inicio: a.inicio,
@@ -106,7 +113,16 @@ export async function lerAula(aulaId: string): Promise<DetalheDaAula | null> {
     alunoComApp: a.aluno_id != null,
     porFeriado: a.por_feriado,
     recusaRemarcacao: a.recusa_remarcacao_em != null,
+    valorDesconto: valor.error ? null : (v?.valor_centavos ?? null),
+    descontada: desconto.error ? null : (desconto.data?.desconto_centavos ?? null),
   };
+}
+
+/** Decisão 166: liga ou desliga o desconto de uma aula cancelada na próxima mensalidade. */
+export async function descontarAula(aulaId: string, descontar: boolean): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("descontar_aula", { p_aula: aulaId, p_descontar: descontar });
+  return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível salvar o desconto (falta atualizar o banco: migração 101).") } : { ok: true };
 }
 
 export async function marcarAula(

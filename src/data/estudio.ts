@@ -369,6 +369,8 @@ export interface AlunoNaChamada {
   treino?: string;
   /** Decisão 156: ganhou reposição por faltar a esta aula. */
   ganhouReposicao?: boolean;
+  /** Decisão 167: início da aula em que vem repor (ou para a qual trocou neste dia). */
+  repoeEm?: string;
 }
 
 export interface AulaParaChamada {
@@ -398,14 +400,17 @@ export async function lerAulaParaChamada(aulaId: string): Promise<AulaParaChamad
     .eq("id", aulaId)
     .maybeSingle();
   if (!a) return null;
-  const [{ data: matriculas }, { data: presencas }, { data: treinos }, { data: ganharam }] = await Promise.all([
+  const [{ data: matriculas }, { data: presencas }, { data: treinos }, { data: ganharam }, { data: destinos }] = await Promise.all([
     supabase.from("turma_alunos").select("estudio_alunos(id, nome, situacao, whatsapp, aluno_id)").eq("turma_id", a.turma_id),
     supabase.from("presencas").select("estudio_aluno_id, situacao, origem, estudio_alunos(id, nome)").eq("aula_turma_id", a.id),
     // Decisão 106: o treino do dia de cada aluno. Sem a migração 68, fica sem treino.
     supabase.rpc("treinos_da_aula_estudio", { p_aula: a.id }),
     // Decisão 156: quem ganhou reposição por faltar a esta aula. Sem a migração 100, ninguém.
     supabase.rpc("reposicoes_da_aula", { p_aula: a.id }),
+    // Decisão 167: em que aula vem repor quem avisou a falta. Sem a migração 101, ninguém.
+    supabase.rpc("destino_das_faltas", { p_aula: a.id }),
   ]);
+  const repoeEm = new Map(((destinos ?? []) as { estudio_aluno_id: string; inicio: string }[]).map((x) => [x.estudio_aluno_id, x.inicio]));
   const comReposicao = new Set(((ganharam ?? []) as unknown[]).map((x) => (typeof x === "string" ? x : String(Object.values(x as object)[0]))));
   const treinoDe = new Map(((treinos ?? []) as { estudio_aluno_id: string; texto: string }[]).map((x) => [x.estudio_aluno_id, x.texto]));
   // Quem trocou esta aula por outro horário (decisão 100). Sem a migração 62, a lista fica vazia.
@@ -439,7 +444,7 @@ export async function lerAulaParaChamada(aulaId: string): Promise<AulaParaChamad
     professorId: a.professor_id,
     diaSemana: t?.dia_semana ?? 0,
     alunos: [...alunos.values()]
-      .map((x) => ({ ...x, ...(treinoDe.has(x.id) ? { treino: treinoDe.get(x.id) } : {}), ganhouReposicao: comReposicao.has(x.id) }))
+      .map((x) => ({ ...x, ...(treinoDe.has(x.id) ? { treino: treinoDe.get(x.id) } : {}), ganhouReposicao: comReposicao.has(x.id), ...(repoeEm.has(x.id) ? { repoeEm: repoeEm.get(x.id) } : {}) }))
       .sort((x, y) => x.nome.localeCompare(y.nome)),
   };
 }

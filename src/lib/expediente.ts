@@ -247,3 +247,13 @@ export function horariosLivres(
   }
   return resultado;
 }
+
+/**
+ * Decisão 167: onde o aluno vem no lugar da aula que faltou. Mesmo dia: "hoje às 19:00"
+ * (se a aula é hoje) ou "no mesmo dia às 19:00"; outro dia: "qui, 19/12 às 18:00".
+ */
+export function ondeRepoe(repoeEm: string, dataDaAula: string, hoje: string): string {
+  const { data, hora } = emBrasilia(repoeEm);
+  if (data === dataDaAula) return `${dataDaAula === hoje ? "hoje" : "no mesmo dia"} às ${hora}`;
+  return `${curtoDoDia(diaDaSemana(data)).toLowerCase()}, ${dataCurta(data)} às ${hora}`;
+}

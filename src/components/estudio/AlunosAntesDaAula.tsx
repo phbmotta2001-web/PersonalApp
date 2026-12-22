@@ -10,6 +10,7 @@ import { EscolherAulaNaGrade } from "./EscolherAulaNaGrade";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 import { Interruptor } from "../Interruptor";
 import { ReposicaoDaFalta } from "./ReposicaoDaFalta";
+import { agoraEmBrasilia, ondeRepoe } from "@/lib/expediente";
 
 const BOTAO = "shrink-0 rounded-[16px] border px-2.5 py-1 text-[13px] font-semibold";
 
@@ -48,8 +49,8 @@ export function AlunosAntesDaAula({
   const rotulo = (a: AlunoNaChamada) =>
     a.situacao === "falta_avisada"
       ? a.trocou
-        ? { texto: "Trocou de horário neste dia", cor: "text-info" }
-        : { texto: "Vai faltar", cor: "text-gold" }
+        ? { texto: a.repoeEm ? `Trocou: vem ${ondeRepoe(a.repoeEm, dataDaAula, agoraEmBrasilia().data)}` : "Trocou de horário neste dia", cor: "text-info" }
+        : { texto: a.repoeEm ? `Vai faltar · repõe ${ondeRepoe(a.repoeEm, dataDaAula, agoraEmBrasilia().data)}` : "Vai faltar", cor: "text-gold" }
       : a.troca
         ? { texto: "Veio de outro horário", cor: "text-info" }
         : a.reposicao

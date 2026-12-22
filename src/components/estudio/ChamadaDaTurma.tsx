@@ -7,12 +7,13 @@ import { Aviso, ESTILO_BOTAO_PRINCIPAL } from "../Formulario";
 import { FichaNaAula, NomeQueAbreFicha } from "./NomeQueAbreFicha";
 import { RespostasDoAluno } from "./RespostasDoAluno";
 import { ReposicaoDaFalta } from "./ReposicaoDaFalta";
+import { agoraEmBrasilia, emBrasilia, ondeRepoe } from "@/lib/expediente";
 
 /**
  * Chamada da turma: presença (✓) ou falta (✕) para cada aluno. Quem não for marcado recebe
  * presença. Falta avisada pelo aluno já vem marcada.
  */
-export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alunos: AlunoNaChamada[]; feita: boolean }) {
+export function ChamadaDaTurma({ aulaId, alunos, feita, inicio }: { aulaId: string; alunos: AlunoNaChamada[]; feita: boolean; /** Decisão 167: para o "repõe ...". */ inicio?: string }) {
   const router = useRouter();
   const avisadas = new Set(alunos.filter((a) => a.situacao === "falta_avisada").map((a) => a.id));
   const [faltas, setFaltas] = useState<Set<string>>(() => new Set(alunos.filter((a) => a.situacao === "falta").map((a) => a.id)));
@@ -58,7 +59,13 @@ export function ChamadaDaTurma({ aulaId, alunos, feita }: { aulaId: string; alun
                   alternar={() => setAberto(aberto === a.id ? null : a.id)}
                   className={`text-[17px] ${faltou ? "text-ink-3 line-through" : a.experimental ? "text-info" : ""}`}
                 />
-                {avisadas.has(a.id) && <span className="block text-[13px] font-semibold text-gold">Avisou que ia faltar</span>}
+                {avisadas.has(a.id) && (
+                  <span className="block text-[13px] font-semibold text-gold">
+                    {a.trocou ? "Trocou de horário" : "Avisou que ia faltar"}
+                    {/* Decisão 167: em que dia vem no lugar (ou para que horário trocou). */}
+                    {a.repoeEm && inicio && ` · ${a.trocou ? "vem" : "repõe"} ${ondeRepoe(a.repoeEm, emBrasilia(inicio).data, agoraEmBrasilia().data)}`}
+                  </span>
+                )}
                 {/* Decisão 106: o treino do aluno neste dia. */}
                 {a.treino && <span className="mt-0.5 block text-[15px] whitespace-pre-line text-ink-2"><b className="text-estudio">Treino:</b> {a.treino}</span>}
                 {a.reposicao && !avisadas.has(a.id) && <span className="block text-[13px] font-semibold text-estudio">Reposição</span>}

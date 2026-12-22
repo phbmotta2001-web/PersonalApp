@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
+  descontarAula,
   desistirRemarcacao,
   livresNoDia,
   manterAula,
@@ -25,7 +26,7 @@ import {
   textoDeHoras,
 } from "@/lib/aula";
 import { emBrasilia, minParaHora, opcoesDeHora } from "@/lib/expediente";
-import { textoDaAula } from "@/lib/matricula";
+import { centavosParaReais, textoDaAula } from "@/lib/matricula";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO, ESTILO_CAIXA } from "../Formulario";
 import { Icone } from "../Icone";
 import { Interruptor } from "../Interruptor";
@@ -107,8 +108,22 @@ export function AcoesDaAula({
             {primeiro} ganhou uma reposição.
           </p>
         )}
-        {aula.situacao === "cancelada_em_cima" && (
+        {aula.situacao === "cancelada_em_cima" && !aula.descontada && (
           <p className="text-[13px] text-ink-3">Cancelada pelo aluno em cima da hora: conta como dada, sem reposição.</p>
+        )}
+        {/* Decisão 166: aula descontada na próxima mensalidade. */}
+        {aula.descontada != null && (aula.situacao === "cancelada_com_aviso" || aula.situacao === "cancelada_em_cima") && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-[15px] font-semibold text-ok">{centavosParaReais(aula.descontada)} de desconto na próxima mensalidade.</p>
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => executar(() => descontarAula(aula.id, false))}
+              className="text-[13px] font-semibold text-ink-3 underline disabled:opacity-60"
+            >
+              Desfazer desconto
+            </button>
+          </div>
         )}
         {aula.remarcadaPara && !meuPedido && (
           <Link href={`/agenda/aula/${aula.remarcadaPara.id}`} className="text-[15px] font-semibold text-brand">
@@ -257,7 +272,12 @@ export function AcoesDaAula({
               antecedenciaH={antecedenciaH}
               agora={agora}
               ocupado={ocupado}
-              onConfirmar={(situacao, por) => executar(() => marcarAula(aula.id, situacao, por))}
+              onConfirmar={(situacao, por, descontar) =>
+                executar(async () => {
+                  const r = await marcarAula(aula.id, situacao, por);
+                  return r.ok && descontar ? descontarAula(aula.id, true) : r;
+                })
+              }
             />
           )}
           {painel === "remarcar" && (
@@ -300,13 +320,15 @@ function Cancelar({
   antecedenciaH: number;
   agora: string;
   ocupado: boolean;
-  onConfirmar: (situacao: "cancelada_com_aviso" | "cancelada_em_cima", por: "aluno" | "personal") => void;
+  onConfirmar: (situacao: "cancelada_com_aviso" | "cancelada_em_cima", por: "aluno" | "personal", descontar: boolean) => void;
 }) {
   const [por, setPor] = useState<"aluno" | "personal">("aluno");
   // Sugestão pelo relógio de agora; o personal corrige se o aviso chegou antes.
   const noPrazo = avisouComAntecedencia(aula.inicio, antecedenciaH, new Date(agora));
   // Decisão 156: "Dar reposição" vem ligado se o aluno avisou no prazo ou se foi você; dá para mudar (exceções).
   const [dar, setDar] = useState(noPrazo);
+  // Decisão 166: no lugar da reposição, descontar a aula na próxima mensalidade.
+  const [descontar, setDescontar] = useState(false);
   const primeiro = aula.nome.split(" ")[0];
   const prazo = textoDeHoras(antecedenciaH);
 
@@ -321,7 +343,7 @@ function Cancelar({
             aria-pressed={por === q}
             onClick={() => {
               setPor(q);
-              setDar(q === "personal" || noPrazo);
+              setDar(!descontar && (q === "personal" || noPrazo));
             }}
             className={`min-h-11 rounded-full border text-[15px] font-bold ${por === q ? "border-ink bg-ink text-app" : "border-line"}`}
           >
@@ -332,7 +354,10 @@ function Cancelar({
 
       <Interruptor
         ligado={dar}
-        mudar={setDar}
+        mudar={(v) => {
+          setDar(v);
+          if (v) setDescontar(false);
+        }}
         titulo="Dar reposição"
         texto={
           dar
@@ -343,10 +368,34 @@ function Cancelar({
         }
       />
 
+      {aula.valorDesconto != null && (
+        <button
+          type="button"
+          aria-pressed={descontar}
+          onClick={() => {
+            setDescontar(!descontar);
+            if (!descontar) setDar(false);
+          }}
+          className={`flex min-h-14 w-full flex-col items-center justify-center rounded-[20px] border-2 px-4 py-2 text-center ${
+            descontar ? "border-ok bg-ok-soft text-ok" : "border-line bg-surface text-ink"
+          }`}
+        >
+          <span className="flex items-center gap-2 text-[16px] font-extrabold">
+            {descontar && <Icone nome="certo" className="size-4" />}
+            Descontar na próxima mensalidade
+          </span>
+          <span className={`text-[13px] ${descontar ? "font-semibold" : "text-ink-3"}`}>
+            {descontar
+              ? `${centavosParaReais(aula.valorDesconto)} a menos na próxima mensalidade de ${primeiro}.`
+              : `O valor de uma aula: ${centavosParaReais(aula.valorDesconto)}.`}
+          </span>
+        </button>
+      )}
+
       <button
         type="button"
         disabled={ocupado}
-        onClick={() => onConfirmar(dar ? "cancelada_com_aviso" : "cancelada_em_cima", por)}
+        onClick={() => onConfirmar(dar ? "cancelada_com_aviso" : "cancelada_em_cima", por, descontar)}
         className="flex min-h-12 w-full items-center justify-center rounded-full bg-bad px-[18px] font-bold text-white disabled:opacity-60"
       >
         {ocupado ? "Salvando…" : "Confirmar cancelamento"}
