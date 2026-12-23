@@ -7,6 +7,7 @@
 
 import type { Genero, NivelAluno } from "@/lib/aluno";
 import {
+  codigoDoConvite,
   problemasDoAlunoSemConta,
   problemasDoConvite,
   type AlunoDaLista,
@@ -176,6 +177,17 @@ export async function verConvite(codigo: string): Promise<Convite> {
     personalCref: (c.personal_cref as string) ?? "",
     jaAceitoPorMim: !!c.ja_aceito_por_mim,
   };
+}
+
+/** Decisão 171: o convite pelo qual o aluno criou a conta, se ainda vale e não foi aceito. */
+export async function meuConvitePendente(): Promise<{ codigo: string; personal: string } | null> {
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return null;
+  const { data } = await supabase.auth.getClaims();
+  const codigo = codigoDoConvite(`/convite/${data?.claims?.user_metadata?.convite}`);
+  if (!codigo) return null;
+  const convite = await verConvite(codigo);
+  return convite.situacao === "valido" ? { codigo, personal: convite.personalNome } : null;
 }
 
 export async function aceitarConvite(codigo: string): Promise<Resposta> {

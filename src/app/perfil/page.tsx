@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FormPerfilAluno } from "@/components/aluno/FormPerfilAluno";
 import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { Carregando } from "@/components/Formulario";
+import { meuConvitePendente } from "@/data/convites";
 import { souDaEquipe } from "@/data/equipe";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { destinoSeguro } from "@/lib/destino";
@@ -33,9 +34,9 @@ export default function PaginaPerfilAluno({ searchParams }: PageProps<"/perfil">
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/perfil">["searchParams"] }) {
   const conta = await exigirAluno("/perfil");
   const parametros = await searchParams;
-  const voltar = typeof parametros.voltar === "string" ? destinoSeguro(parametros.voltar, "") : "";
-
-  const equipe = await souDaEquipe();
+  const [equipe, convite] = await Promise.all([souDaEquipe(), meuConvitePendente()]);
+  // Decisão 171: quem abre o perfil pela aba também volta ao convite que ainda não aceitou.
+  const voltar = typeof parametros.voltar === "string" ? destinoSeguro(parametros.voltar, "") : convite ? `/convite/${convite.codigo}` : "";
   return (
     <>
       {equipe && (

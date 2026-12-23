@@ -45,6 +45,11 @@ export function problemasDoConvite(nome: unknown, whatsapp: unknown): string[] {
   return problemas;
 }
 
+/** Decisão 171: o convite do personal num endereço ("/convite/…"), ou null. */
+export function codigoDoConvite(endereco: unknown): string | null {
+  return typeof endereco === "string" ? (/^\/convite\/([0-9a-f]{64})$/.exec(endereco)?.[1] ?? null) : null;
+}
+
 export const linkDoConvite = (origem: string, codigo: string) => `${origem}/convite/${codigo}`;
 
 /** Mensagem pronta para o personal mandar pelo WhatsApp dele. */

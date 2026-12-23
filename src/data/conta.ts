@@ -11,6 +11,7 @@ import {
   VERSAO_CONSENTIMENTO_WHATSAPP,
   VERSAO_TERMO_CONFIDENCIALIDADE,
 } from "@/lib/consentimento";
+import { codigoDoConvite } from "@/lib/convite";
 import { destinoSeguro } from "@/lib/destino";
 import { TERMOS_PUBLICADOS } from "@/lib/recursos";
 import { VERSAO_TERMOS } from "@/lib/textos-legais";
@@ -68,6 +69,8 @@ export async function cadastrar(dados: DadosCadastro, voltar?: string): Promise<
         consentimento_saude_versao: dados.consentimentoSaude ? VERSAO_CONSENTIMENTO_SAUDE : "",
         whatsapp: soDigitos(dados.whatsapp ?? ""),
         consentimento_whatsapp_versao: dados.avisosWhatsapp ? VERSAO_CONSENTIMENTO_WHATSAPP : "",
+        // Decisão 171: o convite fica na conta. Se o aluno sair do caminho do link, o Início mostra "Aceitar convite".
+        convite: codigoDoConvite(destino) ?? undefined,
       },
     },
   });

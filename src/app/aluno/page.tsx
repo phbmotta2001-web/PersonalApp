@@ -28,7 +28,8 @@ import { minhasMensalidadesNoEstudio } from "@/data/mensalidade-estudio";
 import { pedidoDeAvaliacao } from "@/data/avaliacoes";
 import { PedidoDeAvaliacaoNoInicio } from "@/components/aluno/PedidoDeAvaliacao";
 import { cobrancasDoAluno } from "@/data/cobrancas";
-import { listarMeusPersonais } from "@/data/convites";
+import { ConvitePendente } from "@/components/aluno/ConvitePendente";
+import { listarMeusPersonais, meuConvitePendente } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { aulaAgoraDoAluno, matriculasSuspensas, proximasAulasDoAluno } from "@/data/matriculas";
 import { checkinsPendentesDoAluno } from "@/data/questionarios";
@@ -59,7 +60,7 @@ async function Conteudo() {
   const conta = await exigirAluno("/aluno");
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
-  const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder] = await Promise.all([
+  const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder, convite] = await Promise.all([
     listarMeusPersonais(),
     matriculasSuspensas(),
     meusEstudiosComoAluno(),
@@ -72,6 +73,7 @@ async function Conteudo() {
     meusRelatorios(),
     regrasPendentes(),
     aulasParaResponder(),
+    meuConvitePendente(),
   ]);
   // Decisão 155: aula de hoje que já terminou e o aluno ainda não disse como foi.
   const responder = paraResponder.find((a) => a.aulaId !== aoVivo?.id);
@@ -173,6 +175,9 @@ async function Conteudo() {
         <p className="text-[15px] text-ink-3">Minha área</p>
         <h1 className="text-[24px] font-extrabold">Olá, {conta.perfil.nomeCompleto.split(" ")[0]}</h1>
       </header>
+
+      {/* Decisão 171: criou a conta pelo link do personal e ainda não aceitou. */}
+      {convite && <ConvitePendente codigo={convite.codigo} personal={convite.personal} falta={perfilCompleto(conta) ? null : juntarComE(faltaNoPerfil(conta))} />}
 
       {/* Decisão 113: a aula acontecendo agora vem antes de tudo (como no Início do professor). */}
       {/* Atualiza sozinho quando a aula começa ou termina. */}
@@ -301,7 +306,7 @@ async function Conteudo() {
       <InstalarApp />
       <AtivarNotificacoes texto="Receba o lembrete 1 hora antes da aula, as respostas do seu personal e o aviso de vencimento da matrícula." />
 
-      {!perfilCompleto(conta) && (
+      {!convite && !perfilCompleto(conta) && (
         <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
           <p className="font-bold">Complete seu perfil</p>
           <p className="mt-1">
@@ -345,13 +350,13 @@ async function Conteudo() {
         </Link>
       ))}
 
-      {personais.length === 0 && estudios.length > 0 ? null : personais.length === 0 ? (
+      {personais.length === 0 && (estudios.length > 0 || convite) ? null : personais.length === 0 ? (
         <section className="flex flex-col items-center gap-2 rounded-[24px] border border-dashed border-line p-6 text-center">
           <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
             <Icone nome="calendario" />
           </span>
           <p className="font-bold">Você ainda não treina com nenhum personal pelo P-Bell</p>
-          <p className="text-[15px] text-ink-3">Peça o link de convite ao seu personal.</p>
+          <p className="text-[15px] text-ink-3">Já recebeu um link de convite? Abra o link de novo e toque em &quot;Aceitar convite&quot;. Se não, peça ao seu personal.</p>
         </section>
       ) : (
         <>

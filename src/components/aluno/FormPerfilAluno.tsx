@@ -474,7 +474,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
           <EntrarNoEstudioPeloPerfil voltar={voltar} codigo={estudioDoConvite.codigo} geral={estudioDoConvite.geral} />
         ) : voltar && completo && !mudouAlgo ? (
           <Link href={voltar} className={ESTILO_BOTAO_PRINCIPAL}>
-            Perfil completo: voltar ao convite
+            Perfil completo: aceitar o convite
           </Link>
         ) : (
           <button type="submit" disabled={!mudouAlgo || problemas.length > 0 || ocupado} className={ESTILO_BOTAO_PRINCIPAL}>
