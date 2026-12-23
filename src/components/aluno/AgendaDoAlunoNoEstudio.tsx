@@ -59,6 +59,12 @@ export function AgendaDoAlunoNoEstudio({
   const creditoPara = (modalidade: string) => reposicoes.find((r) => mesma(r.modalidade, modalidade));
   // Decisão 94: as turmas do aluno (para trocar uma por outra) e a escolha "aumentar" ou "trocar".
   const rotulo = (a: AulaNaAgendaDoAluno) => `${DIAS[diaDaSemana(emBrasilia(a.inicio).data)].curto} ${emBrasilia(a.inicio).hora} · ${a.modalidade}`;
+  // Decisão 169: "toda terça às 18:00": deixa claro que turma e fila são do horário fixo, não daquele dia.
+  const todaSemana = (a: AulaNaAgendaDoAluno) => {
+    const { data, hora } = emBrasilia(a.inicio);
+    const d = diaDaSemana(data);
+    return `${d === 0 || d === 6 ? "todo" : "toda"} ${DIAS[d].nome.toLowerCase()} às ${hora}`;
+  };
   const minhasTurmas = [...new Map(aulas.filter((a) => a.minha === "fixa").map((a) => [a.turmaId, rotulo(a)])).entries()];
   const [trocar, setTrocar] = useState("");
   const naFila = (turmaId: string) => fila.find((x) => x.turmaId === turmaId);
@@ -88,13 +94,21 @@ export function AgendaDoAlunoNoEstudio({
       };
     });
   };
-  const esperar = (a: AulaNaAgendaDoAluno) =>
+  const esperar = async (a: AulaNaAgendaDoAluno) => {
+    const nomeTroca = minhasTurmas.find(([id]) => id === trocar)?.[1];
+    if (
+      !(await confirmar(
+        `Entrar na fila do horário fixo: ${a.modalidade}, ${todaSemana(a)}${nomeTroca ? `, no lugar de ${nomeTroca}` : ""}? Não é só para o dia ${dataCurta(emBrasilia(a.inicio).data)}. Quando alguém sair da turma, você é avisado e decide se entra.`,
+      ))
+    )
+      return;
     agir(a.id, async () => {
       const r = await entrarNaFila(a.turmaId, trocar || null);
-      return r.ok ? { ok: true, texto: `Você é o ${r.posicao}º da fila. Quando abrir vaga, você é avisado e tem 24 h para entrar.` } : r;
+      return r.ok ? { ok: true, texto: `Você é o ${r.posicao}º da fila do horário fixo, ${todaSemana(a)}. Quando abrir vaga, você é avisado e tem 24 h para entrar.` } : r;
     });
+  };
   const desistirDaFila = async (a: AulaNaAgendaDoAluno) => {
-    if (!(await confirmar("Sair da lista de espera desta turma?", { perigo: true }))) return;
+    if (!(await confirmar(`Sair da fila do horário fixo, ${todaSemana(a)}?`, { perigo: true }))) return;
     agir(a.id, async () => {
       const r = await sairDaFila(a.turmaId);
       return r.ok ? { ok: true, texto: "Você saiu da fila." } : r;
@@ -356,7 +370,7 @@ export function AgendaDoAlunoNoEstudio({
                   {filaMinha.situacao === "oferecida" ? (
                     <>
                       <span className="font-bold text-info">
-                        Abriu vaga para você!
+                        Abriu vaga para você, {todaSemana(a)}!
                         {filaMinha.expiraEm && ` Entre até ${dataCurta(emBrasilia(filaMinha.expiraEm).data)} às ${emBrasilia(filaMinha.expiraEm).hora}.`}
                       </span>
                       <button
@@ -369,7 +383,12 @@ export function AgendaDoAlunoNoEstudio({
                       </button>
                     </>
                   ) : (
-                    <span className="font-bold text-info">Você é o {filaMinha.posicao}º da lista de espera.</span>
+                    <>
+                      <span className="text-[15px] font-bold text-info">
+                        Você é o {filaMinha.posicao}º da fila do horário fixo: {todaSemana(a)}.
+                      </span>
+                      <span className="text-ink-2">Vale para todas as semanas, não só para o dia {dataCurta(emBrasilia(a.inicio).data)}.</span>
+                    </>
                   )}
                   <button type="button" disabled={ocupado} onClick={() => desistirDaFila(a)} className="self-start font-bold text-bad">
                     Sair da fila
@@ -377,7 +396,7 @@ export function AgendaDoAlunoNoEstudio({
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-bold text-ink-2">Toda semana</span>
+                  <span className="text-[15px] font-bold text-ink-2">Horário fixo: {todaSemana(a)}</span>
                   {minhasTurmas.length > 0 && (
                     <select value={trocar} onChange={(e) => setTrocar(e.target.value)} className={ESTILO_CAIXA} aria-label="Aumentar ou trocar">
                       <option value="">Aumentar: mais esta turma</option>
@@ -404,8 +423,13 @@ export function AgendaDoAlunoNoEstudio({
                       onClick={() => esperar(a)}
                       className="min-h-11 rounded-full border border-info bg-surface px-3 text-[15px] font-bold text-info"
                     >
-                      Turma cheia: entrar na lista de espera
+                      Entrar na fila do horário fixo
                     </button>
+                  )}
+                  {a.livres <= 0 && (
+                    <span className="text-[13px] text-ink-3">
+                      A turma está cheia. A fila é para ter este horário todas as semanas, não só no dia {dataCurta(emBrasilia(a.inicio).data)}.
+                    </span>
                   )}
                 </div>
               ))}

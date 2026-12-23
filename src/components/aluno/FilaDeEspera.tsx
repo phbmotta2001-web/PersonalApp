@@ -32,11 +32,11 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
           <div key={f.turmaId} className={`flex flex-col gap-3 rounded-[24px] border-2 p-4 ${vez ? "border-brand bg-brand-soft" : "border-info bg-info-soft"}`}>
             <div>
               <p className={`text-[13px] font-bold tracking-wide uppercase ${vez ? "text-brand" : "text-info"}`}>
-                {vez ? "Abriu vaga para você" : "Lista de espera"}
+                {vez ? "Abriu vaga no horário fixo" : "Fila do horário fixo"}
               </p>
               <p className="font-display text-[24px] leading-tight font-extrabold">{f.turma}</p>
               <p className="text-[15px] text-ink-2">
-                {f.estudio}
+                Toda semana · {f.estudio}
                 {f.trocar && ` · no lugar da de ${f.trocar}`}
               </p>
               <p className="mt-1 text-[15px] font-semibold">
@@ -62,7 +62,7 @@ export function FilaDeEspera({ lista }: { lista: FilaDoAluno[] }) {
                 type="button"
                 disabled={ocupado}
                 onClick={async () => {
-                  if ((await confirmar(`Sair da lista de espera de ${f.turma}?`, { perigo: true }))) agir(() => sairDaFila(f.turmaId));
+                  if ((await confirmar(`Sair da fila do horário fixo de ${f.turma}?`, { perigo: true }))) agir(() => sairDaFila(f.turmaId));
                 }}
                 className="min-h-12 flex-1 rounded-full border border-line bg-surface px-4 font-bold text-bad"
               >
