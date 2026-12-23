@@ -16,7 +16,8 @@ import { RegrasDoPersonal } from "@/components/aluno/RegrasDoPersonal";
 import { rotuloNivel } from "@/lib/aluno";
 import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
-import { agendaDoAlunoNoEstudio, meusEstudiosComoAluno, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { agendaDoAlunoNoEstudio, meusAvisosDeVaga, meusEstudiosComoAluno, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { AvisosDeVaga } from "@/components/aluno/AvisosDeVaga";
 import { FilaDeEspera } from "@/components/aluno/FilaDeEspera";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
 import { FormulariosPendentes } from "@/components/aluno/FormulariosPendentes";
@@ -58,11 +59,12 @@ async function Conteudo() {
   const conta = await exigirAluno("/aluno");
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
-  const [personais, suspensas, estudiosDoAluno, fila, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder] = await Promise.all([
+  const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder] = await Promise.all([
     listarMeusPersonais(),
     matriculasSuspensas(),
     meusEstudiosComoAluno(),
     minhaFilaDeEspera(),
+    meusAvisosDeVaga(),
     pedidosDeFrequencia(),
     meusFormulariosPendentes(),
     meusComunicados(),
@@ -313,6 +315,7 @@ async function Conteudo() {
 
       <ComunicadosDoAluno lista={comunicados} />
       {meusPedidos.length > 0 && <PedidosDeFrequencia lista={meusPedidos} coordenacao={false} />}
+      {avisosDeVaga.length > 0 && <AvisosDeVaga lista={avisosDeVaga} />}
       {fila.length > 0 && <FilaDeEspera lista={fila} />}
 
       {estudios.map(({ e, proxima: p, reposicoes, mensalidade }) => (

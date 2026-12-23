@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
   avisarFaltaNoEstudio,
+  cancelarAvisoDeVaga,
   desfazerFaltaNoEstudio,
   entrarNaFila,
   entrarNaTurma,
   marcarReposicaoNoEstudio,
+  pedirAvisoDeVaga,
   sairDaFila,
   sairDaTurma,
   type AulaNaAgendaDoAluno,
@@ -37,12 +39,15 @@ export function AgendaDoAlunoNoEstudio({
   hoje,
   agora,
   fila = [],
+  avisos = [],
 }: {
   estudio: EstudioDoAluno;
   aulas: AulaNaAgendaDoAluno[];
   reposicoes: ReposicaoDoAluno[];
   /** Decisão 94: as filas de espera do aluno neste estúdio. */
   fila?: FilaDoAluno[];
+  /** Decisão 170: aulas em que pediu "me avise se abrir vaga neste dia". */
+  avisos?: string[];
   /** Primeiro dia mostrado ("AAAA-MM-DD"). */
   inicio: string;
   hoje: string;
@@ -309,6 +314,14 @@ export function AgendaDoAlunoNoEstudio({
     const lotada = a.ocupadas >= a.vagas;
     const minha = a.minha !== null;
     const podeRepor = !minha && !passou && !lotada && !a.cancelada && !!creditoPara(a.modalidade);
+    // Decisão 170: aula cheia e o aluno tem reposição que vale nesse dia: pede o aviso só dessa aula.
+    const dataDela = emBrasilia(a.inicio).data;
+    const podeAvisar =
+      !minha &&
+      lotada &&
+      !a.cancelada &&
+      Date.parse(a.inicio) - agora >= estudio.marcarH * 3_600_000 &&
+      reposicoes.some((r) => mesma(r.modalidade, a.modalidade) && r.validoAte >= dataDela);
     const tocavel = !minha && !passou && !a.cancelada;
     const filaMinha = naFila(a.turmaId);
     const livres = Math.max(0, a.vagas - a.ocupadas);
@@ -363,6 +376,46 @@ export function AgendaDoAlunoNoEstudio({
                 </button>
                 <span className="text-[13px] text-ink-3">Usa uma reposição de {a.modalidade}, só neste dia.</span>
               </>
+            )}
+            {podeAvisar && (
+              <div className="flex flex-col gap-1.5 border-b border-line pb-3">
+                <span className="text-[15px] font-bold text-ink-2">Só no dia {dataCurta(dataDela)}</span>
+                {avisos.includes(a.id) ? (
+                  <div className="flex flex-col gap-1.5 rounded-[16px] bg-brand-soft p-2.5 text-[13px]">
+                    <span className="text-[15px] font-bold text-brand">Você será avisado se abrir vaga neste dia.</span>
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() =>
+                        agir(a.id, async () => {
+                          const r = await cancelarAvisoDeVaga(a.id);
+                          return r.ok ? { ok: true, texto: "Aviso cancelado." } : r;
+                        })
+                      }
+                      className="min-h-10 self-start font-bold text-bad"
+                    >
+                      Não quero mais o aviso
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() =>
+                        agir(a.id, async () => {
+                          const r = await pedirAvisoDeVaga(a.id);
+                          return r.ok ? { ok: true, texto: "Combinado. Se abrir vaga, você é avisado: quem marcar primeiro fica com ela." } : r;
+                        })
+                      }
+                      className="min-h-11 rounded-full bg-brand px-3 text-[15px] font-bold text-brand-ink"
+                    >
+                      Me avise se abrir vaga neste dia
+                    </button>
+                    <span className="text-[13px] text-ink-3">Para usar sua reposição de {a.modalidade}. Quem marcar primeiro fica com a vaga.</span>
+                  </>
+                )}
+              </div>
             )}
             {a.livres != null &&
               (filaMinha ? (

@@ -192,6 +192,47 @@ export async function sairDaFila(turmaId: string): Promise<Resposta> {
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível sair da fila.") } : { ok: true };
 }
 
+// ─── "Me avise se abrir vaga neste dia" (decisão 170) ────────────────────────
+
+/** Pedido de aviso de uma aula só (não é a fila do horário fixo). */
+export interface AvisoDeVaga {
+  aulaId: string;
+  estudioId: string;
+  estudio: string;
+  modalidade: string;
+  inicio: string;
+  /** Há vaga agora. */
+  vaga: boolean;
+}
+
+/** Os avisos que o aluno pediu e ainda valem. Vazio sem a migração 102. */
+export async function meusAvisosDeVaga(): Promise<AvisoDeVaga[]> {
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return [];
+  const { data, error } = await supabase.rpc("meus_avisos_de_vaga");
+  if (error) return [];
+  return ((data ?? []) as Record<string, unknown>[]).map((a) => ({
+    aulaId: a.aula_id as string,
+    estudioId: a.estudio_id as string,
+    estudio: a.estudio as string,
+    modalidade: a.modalidade as string,
+    inicio: a.inicio as string,
+    vaga: a.vaga === true,
+  }));
+}
+
+export async function pedirAvisoDeVaga(aulaId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("pedir_aviso_de_vaga", { p_aula: aulaId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível pedir o aviso.") } : { ok: true };
+}
+
+export async function cancelarAvisoDeVaga(aulaId: string): Promise<Resposta> {
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("cancelar_aviso_de_vaga", { p_aula: aulaId });
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível cancelar o aviso.") } : { ok: true };
+}
+
 export async function minhasReposicoesNoEstudio(estudioId: string): Promise<ReposicaoDoAluno[]> {
   const { supabase, id } = await usuarioAtual();
   if (!id) return [];

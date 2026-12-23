@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { AgendaDoAlunoNoEstudio } from "@/components/aluno/AgendaDoAlunoNoEstudio";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
-import { agendaDoAlunoNoEstudio, meusEstudiosComoAluno, meuTreinoNoEstudio, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { agendaDoAlunoNoEstudio, meusEstudiosComoAluno, meuTreinoNoEstudio, meusAvisosDeVaga, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
 import { FormulariosPendentes } from "@/components/aluno/FormulariosPendentes";
 import { meusFormulariosPendentes } from "@/data/formularios-estudio";
@@ -51,11 +51,12 @@ async function Conteudo({
   const n = typeof semana === "string" && /^\d$/.test(semana) ? Math.min(Number(semana), SEMANAS) : 0;
   const inicio = somarDias(hoje, n * 7);
   const fim = somarDias(inicio, 6);
-  const [aulas, reposicoes, treino, fila, pedidos, formularios, mensalidades, plano] = await Promise.all([
+  const [aulas, reposicoes, treino, fila, avisos, pedidos, formularios, mensalidades, plano] = await Promise.all([
     agendaDoAlunoNoEstudio(id, inicio, fim),
     minhasReposicoesNoEstudio(id),
     meuTreinoNoEstudio(id),
     minhaFilaDeEspera(),
+    meusAvisosDeVaga(),
     pedidosDeFrequencia(),
     meusFormulariosPendentes(),
     minhasMensalidadesNoEstudio(id),
@@ -125,6 +126,7 @@ async function Conteudo({
         aulas={aulas}
         reposicoes={reposicoes}
         fila={fila.filter((f) => f.estudioId === id)}
+        avisos={avisos.map((x) => x.aulaId)}
         inicio={inicio}
         hoje={hoje}
         agora={new Date().getTime()}
