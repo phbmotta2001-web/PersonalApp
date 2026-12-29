@@ -19,7 +19,7 @@ export function telaDoSoEstudio(caminho: string): boolean {
   const c = caminho.split("?")[0];
   return (
     c === "/agenda" ||
-    ["/agenda/calendario", "/agenda/conta", "/agenda/avisos", "/agenda/estudio/", "/agenda/turma/", "/agenda/boas-vindas"].some((p) =>
+    ["/agenda/calendario", "/agenda/conta", "/agenda/perfil", "/agenda/avisos", "/agenda/estudio/", "/agenda/turma/", "/agenda/boas-vindas"].some((p) =>
       c.startsWith(p),
     )
   );

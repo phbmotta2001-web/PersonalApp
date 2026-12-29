@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { listarMeusPersonais } from "@/data/convites";
+import { professoresDoAluno } from "@/data/perfil-professor";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { AulasDoAluno } from "@/components/aluno/AulasDoAluno";
 import { CobrancasDoAluno } from "@/components/aluno/CobrancasDoAluno";
@@ -64,7 +65,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     );
 
   const primeiro = p.nome.split(" ")[0];
-  const [matricula, aulas, { disponiveis: reposicoes, guardadas }, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, evolucao, avaliacoes, pedidoAvaliacao, relatorios] = await Promise.all([
+  const [matricula, aulas, { disponiveis: reposicoes, guardadas }, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, evolucao, avaliacoes, pedidoAvaliacao, relatorios, professores] = await Promise.all([
     lerMatricula(vinculo),
     proximasAulasDoAluno(vinculo),
     reposicoesDoVinculo(vinculo),
@@ -78,7 +79,9 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     avaliacoesDoVinculo(vinculo),
     pedidoDeAvaliacao(vinculo),
     meusRelatorios(),
+    professoresDoAluno(),
   ]);
+  const professor = professores.find((x) => x.vinculoId === vinculo);
   const meusRelatoriosAqui = relatorios.filter((r) => r.vinculoId === vinculo);
   const suspensaDesde = suspensas[vinculo];
   const hoje = agoraEmBrasilia().data;
@@ -95,13 +98,18 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
 
       <div className="flex flex-col gap-5 px-[18px] pt-3 pb-6">
         <div className="flex items-center gap-3 rounded-[24px] bg-deep p-4 text-on-deep">
-          <Avatar nome={p.nome} cor="av1" />
+          <Avatar nome={p.nome} cor="av1" foto={professor?.fotoId} tamanho="medio" />
           <div className="min-w-0 flex-1">
             <p className="text-[17px] font-extrabold">{p.nome}</p>
             <p className="text-[15px] text-on-deep-2">
               Seu personal desde {new Date(p.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
               {p.cref && ` · CREF ${p.cref}`}
             </p>
+            {professor && (
+              <Link href={`/aluno/professor/${professor.id}`} className="inline-flex min-h-9 items-center text-[15px] font-bold underline underline-offset-4">
+                Ver perfil
+              </Link>
+            )}
           </div>
         </div>
 

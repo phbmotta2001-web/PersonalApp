@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
-import { Avatar, corPorId } from "@/components/Avatar";
+import { SeusProfessores } from "@/components/aluno/SeusProfessores";
+import { professoresDoAluno } from "@/data/perfil-professor";
 import { InstalarApp } from "@/components/InstalarApp";
 import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
@@ -35,7 +36,6 @@ import { aulaAgoraDoAluno, matriculasSuspensas, proximasAulasDoAluno } from "@/d
 import { checkinsPendentesDoAluno } from "@/data/questionarios";
 import { faltaNoPerfil, perfilCompleto } from "@/lib/aluno";
 import { situacaoDaCobranca, textoDoVencimento } from "@/lib/cobranca";
-import { linkWhatsapp } from "@/lib/convite";
 import { agoraEmBrasilia, dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
 import { juntarComE } from "@/lib/formato";
 import { centavosParaReais, textoDaAula } from "@/lib/matricula";
@@ -60,7 +60,7 @@ async function Conteudo() {
   const conta = await exigirAluno("/aluno");
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
-  const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder, convite] = await Promise.all([
+  const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder, convite, professores] = await Promise.all([
     listarMeusPersonais(),
     matriculasSuspensas(),
     meusEstudiosComoAluno(),
@@ -74,6 +74,7 @@ async function Conteudo() {
     regrasPendentes(),
     aulasParaResponder(),
     meuConvitePendente(),
+    professoresDoAluno(),
   ]);
   // Decisão 155: aula de hoje que já terminou e o aluno ainda não disse como foi.
   const responder = paraResponder.find((a) => a.aulaId !== aoVivo?.id);
@@ -422,32 +423,10 @@ async function Conteudo() {
             )}
           </section>
           )}
-
-          <section className="flex flex-col gap-2" aria-label={personais.length > 1 ? "Seus personais" : "Seu personal"}>
-            <h2 className="text-[13px] font-extrabold tracking-[0.06em] text-ink-3 uppercase">
-              {personais.length > 1 ? "Seus personais" : "Seu personal"}
-            </h2>
-            {personais.map((p) => (
-              <div key={p.vinculoId} className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-3">
-                <Avatar nome={p.nome} cor={corPorId(p.vinculoId)} tamanho="pequeno" />
-                <Link href={`/aluno/personal/${p.vinculoId}`} className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold">{p.nome}</span>
-                  <span className="block text-[13px] text-ink-3">{p.cref && `CREF ${p.cref} · `}ver detalhes ›</span>
-                </Link>
-                <a
-                  href={linkWhatsapp(p.whatsapp, `Oi, ${p.nome.split(" ")[0]}!`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`WhatsApp de ${p.nome.split(" ")[0]}`}
-                  className="grid size-10 place-items-center rounded-full border border-line bg-surface text-brand"
-                >
-                  <Icone nome="conversa" className="size-5" />
-                </a>
-              </div>
-            ))}
-          </section>
         </>
       )}
+
+      <SeusProfessores lista={professores} />
     </div>
   );
 }

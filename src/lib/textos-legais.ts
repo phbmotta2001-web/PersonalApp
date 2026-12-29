@@ -5,7 +5,7 @@
 // quem aceitou, e quem aceitou uma versão anterior precisa aceitar de novo para entrar.
 
 export { VERSAO_TERMOS } from "./versao-termos";
-export const ATUALIZADO_EM = "16 de novembro de 2026";
+export const ATUALIZADO_EM = "28 de dezembro de 2026";
 export const CONTATO = "app.pbell@gmail.com";
 const RESPONSAVEL = "Pedro Henrique Baptista Motta";
 
@@ -38,7 +38,7 @@ export const POLITICA: Secao[] = [
         tabela: {
           cabecalho: ["De quem", "Dados"],
           linhas: [
-            ["Personal", "Nome completo, e-mail, senha (guardada de forma embaralhada, que não pode ser revertida), WhatsApp e, se informado, CREF. Também horários de trabalho, bloqueios, regras, valores, chave Pix e cidade, e os modelos de questionário e de formulário."],
+            ["Personal", "Nome completo, e-mail, senha (guardada de forma embaralhada, que não pode ser revertida), WhatsApp e, se informado, CREF. No perfil para os alunos, se preenchidos: descrição, especializações, formação, cursos, data de nascimento e fotos. Também horários de trabalho, bloqueios, regras, valores, chave Pix e cidade, e os modelos de questionário e de formulário."],
             ["Estúdio ou academia", "Nome, tipo, horários de funcionamento, turmas, planos e valores, chave Pix, comunicados e a equipe: nome e WhatsApp dos profissionais, papéis e o que cada um recebe."],
             ["Aluno do estúdio", "Nome, WhatsApp, data de nascimento, turmas, presenças e faltas, reposições, mensalidades e as anotações da ficha feitas pela equipe."],
             ["Aluno com conta", "Nome completo, data de nascimento, e-mail, senha embaralhada, objetivo e nível. Se informados: gênero, WhatsApp, CEP, endereço, bairro e cidade."],
@@ -78,7 +78,7 @@ export const POLITICA: Secao[] = [
           "Seu personal: vê seu perfil, seus dados de saúde, avaliações, aulas, cobranças e respostas enquanto vocês tiverem vínculo. Ele não vê sua senha.",
           "O estúdio ou a academia onde você treina: a coordenação e os professores da equipe veem os seus dados no estúdio (ficha, saúde, avaliações, respostas, turmas, presença e mensalidades), conforme o papel de cada um.",
           "Seu estúdio: se você é professor, a coordenação vê seus dados na equipe, suas aulas e o que você recebe.",
-          "Seus alunos: veem seu nome, seu WhatsApp, seu CREF, se informado, e sua chave Pix nas cobranças.",
+          "Seus alunos, particulares ou das suas turmas no estúdio: veem seu nome, seu CREF, se informado, e o perfil que você preencher (descrição, especializações, formação, cursos, fotos e idade). Os particulares também veem seu WhatsApp e sua chave Pix nas cobranças.",
           "Outros usuários: não veem seus dados.",
           "Fornecedores: veja a próxima seção.",
           "Autoridades: quando a lei ou uma ordem judicial exigir.",
@@ -113,7 +113,7 @@ export const POLITICA: Secao[] = [
           linhas: [
             ["Aluno retira a autorização de saúde", "Restrições, peso, altura e medidas são apagados."],
             ["Aluno exclui a conta", "Perfil, dados de saúde e autorizações são apagados. O personal mantém o nome usado no convite e os registros de aulas e cobranças, sem ligação com a conta."],
-            ["Personal exclui a conta", "A conta, horários, convites, vínculos, aulas e cobranças dele são apagados. As contas dos alunos continuam."],
+            ["Personal exclui a conta", "A conta, perfil, fotos, horários, convites, vínculos, aulas e cobranças dele são apagados. As contas dos alunos continuam."],
             ["Notificações enviadas", "Apagadas depois de 30 dias."],
             ["Contas, aulas e cobranças", "Ficam guardadas enquanto a conta existir. Você pode pedir a exclusão a qualquer momento."],
           ],
