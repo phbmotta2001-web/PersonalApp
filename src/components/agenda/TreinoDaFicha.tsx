@@ -24,7 +24,9 @@ export function TreinoDaFicha({
   /** Aluno com mais de um personal: o nome de quem montou. */
   titulo?: string;
 }) {
-  const lista = [...treino.treinos].sort((a, b) => a.n - b.n);
+  const semNada = (t: TreinoCompleto["treinos"][number]) => !t.foco && !(treino.exercicios[t.n]?.length ?? 0);
+  // Decisão 183: treino ainda vazio não aparece para o aluno.
+  const lista = [...treino.treinos].filter((t) => quem === "personal" || !semNada(t)).sort((a, b) => a.n - b.n);
   if (quem === "aluno" && lista.length === 0) return null;
   return (
     <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label={titulo ?? "Treinos"}>
@@ -45,6 +47,7 @@ export function TreinoDaFicha({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold">{t.nome}</span>
                     <span className="block text-[13px] font-semibold text-ink-3">{diasDoTreinoEmTexto(t.dias)}</span>
+                    {quem === "personal" && semNada(t) && <span className="block text-[13px] font-semibold text-gold">vazio: o aluno ainda não vê</span>}
                     {(t.foco || n > 0) && (
                       <span className="block truncate text-[13px] text-ink-2">
                         {[t.foco, n > 0 && `${n} ${n === 1 ? "exercício" : "exercícios"}`].filter(Boolean).join(" · ")}
@@ -62,7 +65,7 @@ export function TreinoDaFicha({
           })}
         </ul>
       )}
-      {quem === "personal" && vinculoId && lista.length < 20 && <NovoTreino vinculoId={vinculoId} base={base} />}
+      {quem === "personal" && vinculoId && lista.length < 20 && <NovoTreino vinculoId={vinculoId} base={base} vazio={lista.find(semNada)?.n} />}
     </section>
   );
 }

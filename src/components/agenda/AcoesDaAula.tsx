@@ -1,6 +1,7 @@
 "use client";
 
 import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
+import { confirmar } from "@/components/Confirmacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -8,6 +9,7 @@ import {
   descontarAula,
   desistirRemarcacao,
   livresNoDia,
+  turmaNoHorario,
   manterAula,
   marcarAula,
   pedirRemarcacao,
@@ -109,7 +111,7 @@ export function AcoesDaAula({
           </p>
         )}
         {aula.situacao === "cancelada_em_cima" && !aula.descontada && (
-          <p className="text-[13px] text-ink-3">Cancelada pelo aluno em cima da hora: conta como dada, sem reposição.</p>
+          <p className="text-[13px] text-ink-3">Cancelada {aula.canceladaPor === "personal" ? "por você" : "pelo aluno em cima da hora"}: conta como dada, sem reposição.</p>
         )}
         {/* Decisão 166: aula descontada na próxima mensalidade. */}
         {aula.descontada != null && (aula.situacao === "cancelada_com_aviso" || aula.situacao === "cancelada_em_cima") && (
@@ -239,7 +241,13 @@ export function AcoesDaAula({
               onClick={() => executar(() => marcarAula(aula.id, "agendada"))}
               className={ESTILO_BOTAO_SECUNDARIO}
             >
-              Desfazer ({jaComecou ? "volta a contar como dada" : "volta a ficar marcada"})
+              {aula.situacao === "realizada" ? "Desfazer a confirmação" : `Desfazer (${jaComecou ? "volta a contar como dada" : "volta a ficar marcada"})`}
+            </button>
+          )}
+          {/* Decisão 183: confirmou por engano: troca direto para falta. */}
+          {jaComecou && aula.situacao === "realizada" && (
+            <button type="button" disabled={ocupado} onClick={() => executar(() => marcarAula(aula.id, "falta"))} className={ESTILO_BOTAO_SECUNDARIO}>
+              Na verdade, {primeiro} faltou
             </button>
           )}
 
@@ -287,11 +295,18 @@ export function AcoesDaAula({
               ocupado={ocupado}
               podePedir={aula.alunoComApp}
               onConfirmar={(data, inicioMin, modo) =>
-                modo === "pedir"
-                  ? executar(() => pedirRemarcacao(aula.id, data, inicioMin))
-                  : iniciar(async () => {
+                  iniciar(async () => {
                       setErro(null);
                       try {
+                        // Decisão 183: avisa se o horário escolhido bate com uma turma do estúdio.
+                        const turma = await turmaNoHorario(data, inicioMin, duracao);
+                        if (turma && !(await confirmar(`Você já tem aula nesse horário: ${turma}. Remarcar mesmo assim?`))) return;
+                        if (modo === "pedir") {
+                          const p = await pedirRemarcacao(aula.id, data, inicioMin);
+                          if (!p.ok) return setErro(p.erro);
+                          setPainel(null);
+                          return router.refresh();
+                        }
                         const r = await remarcarAula(aula.id, data, inicioMin);
                         if (!r.ok) return setErro(r.erro);
                         router.replace(`/agenda/calendario?dia=${data}`);
@@ -482,7 +497,7 @@ function Remarcar({
               type="button"
               aria-pressed={hora === m}
               onClick={() => setHora(m)}
-              className={`rounded-lg px-2.5 py-1.5 text-[15px] font-bold tabular-nums ${hora === m ? "bg-ink text-app" : "bg-brand-soft text-brand"}`}
+              className={`min-h-11 rounded-lg px-3 text-[15px] font-bold tabular-nums ${hora === m ? "bg-ink text-app" : "bg-brand-soft text-brand"}`}
             >
               {minParaHora(m)}
             </button>

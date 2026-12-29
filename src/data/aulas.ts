@@ -5,10 +5,11 @@
 // salvar_regras), que conferem quem está logado e impedem choque de horário.
 
 import { SITUACOES_QUE_OCUPAM, type OrigemAula, type SituacaoAula } from "@/lib/aula";
-import { agoraEmBrasilia, horariosLivres, instante, somarDias, type Duracao } from "@/lib/expediente";
+import { agoraEmBrasilia, emBrasilia, horariosLivres, instante, somarDias, type Duracao } from "@/lib/expediente";
 import { criarClienteSupabase, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Resposta } from "./conta";
 import { listarMeusAlunos } from "./convites";
+import { aulasDeTurmaParaMim } from "./estudio";
 import { lerExpediente, listarBloqueios } from "./expediente";
 
 const TECNICO = /could not|function|schema|column|relation|permission|violates|syntax|null value/i;
@@ -234,6 +235,15 @@ export async function criarAula(nova: NovaAula): Promise<Resposta> {
   return error ? { ok: false, erro: erroDoBanco(error.message, "Não foi possível marcar a aula. Tente de novo.") } : { ok: true };
 }
 
+/** Decisão 183: a turma do estúdio que cai em cima deste horário ("HIIT, Studio X, às 18:00"), se houver. */
+export async function turmaNoHorario(data: string, inicioMin: number, duracao: number): Promise<string | null> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || inicioMin < 0) return null;
+  const de = instante(data, inicioMin);
+  const turmas = await aulasDeTurmaParaMim(de.toISOString(), new Date(de.getTime() + duracao * 60_000).toISOString());
+  const t = turmas.find((x) => !x.cancelada);
+  return t ? `${t.modalidade}, ${t.estudioNome}, às ${emBrasilia(t.inicio).hora}` : null;
+}
+
 /**
  * Horários livres do personal logado num dia, cortados no tamanho `duracao`
  * (descontando aulas e bloqueios). `ignorar` = aula que está sendo remarcada.
@@ -241,19 +251,23 @@ export async function criarAula(nova: NovaAula): Promise<Resposta> {
 export async function livresNoDia(data: string, duracao: number, ignorar?: string): Promise<number[]> {
   const { supabase, id } = await usuarioAtual();
   if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return [];
-  const [expediente, bloqueios, { data: aulas }] = await Promise.all([
+  const [de, ate] = [instante(data, 0).toISOString(), instante(somarDias(data, 1), 0).toISOString()];
+  const [expediente, bloqueios, turmas, { data: aulas }] = await Promise.all([
     lerExpediente(),
     listarBloqueios(),
+    // Decisão 183: as turmas do estúdio também ocupam o horário do professor.
+    aulasDeTurmaParaMim(de, ate),
     supabase
       .from("aulas")
       .select("id, inicio, fim, situacao")
       .eq("personal_id", id)
-      .lt("inicio", instante(somarDias(data, 1), 0).toISOString())
-      .gt("fim", instante(data, 0).toISOString()),
+      .lt("inicio", ate)
+      .gt("fim", de),
   ]);
-  const ocupando = (aulas ?? []).filter(
-    (a) => a.id !== ignorar && SITUACOES_QUE_OCUPAM.includes(a.situacao as SituacaoAula),
-  );
+  const ocupando = [
+    ...(aulas ?? []).filter((a) => a.id !== ignorar && SITUACOES_QUE_OCUPAM.includes(a.situacao as SituacaoAula)),
+    ...turmas.filter((t) => !t.cancelada),
+  ];
   return horariosLivres(expediente?.faixas ?? [], bloqueios, duracao, 1, new Date(), ocupando, data)[0]?.livres ?? [];
 }
 

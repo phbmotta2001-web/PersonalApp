@@ -18,7 +18,7 @@ const dataBr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 export async function ListaDeAlunos() {
   await exigirPersonal("/agenda/alunos");
   const hoje = agoraEmBrasilia().data;
-  const [alunos, origem, comAtraso, suspensas, matriculas, pausas, doEstudio] = await Promise.all([
+  const [todos, origem, comAtraso, suspensas, matriculas, pausas, doEstudio] = await Promise.all([
     listarMeusAlunos(),
     origemDoSite(),
     alunosComAtraso(hoje),
@@ -28,6 +28,8 @@ export async function ListaDeAlunos() {
     alunosDasMinhasTurmas(),
   ]);
 
+  // Decisão 183: em ordem alfabética (antes, do mais novo para o mais antigo).
+  const alunos = [...todos].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   // Uma etiqueta por aluno, na ordem do que mais pede atenção.
   const detalhes: Record<string, DetalheDoAluno> = {};
   let online = 0;

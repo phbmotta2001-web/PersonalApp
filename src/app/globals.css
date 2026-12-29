@@ -526,7 +526,7 @@ input[type="checkbox"]:checked {
     min-height: 5.25rem;
     justify-content: center;
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 6px;
     background: var(--surface);
     padding-inline: 0.75rem;
   }

@@ -56,7 +56,7 @@ export function AlunosEmExperimental({
       <Aviso>{erro}</Aviso>
       <ul className="flex flex-col gap-2">
         {estudio.experimentais.map((a) => (
-          <li key={a.id} className="flex flex-col gap-2 rounded-[24px] border border-l-[5px] border-line border-l-info bg-surface px-4 py-3">
+          <li key={a.id} className="flex flex-col gap-2 rounded-[24px] border border-l-[5px] border-line border-l-info! bg-surface px-4 py-3">
             <button
               type="button"
               onClick={() => {

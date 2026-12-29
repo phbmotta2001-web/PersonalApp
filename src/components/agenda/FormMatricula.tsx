@@ -426,7 +426,7 @@ export function FormMatricula({
             </button>
           </>
         )}
-        <p className="text-[13px] text-ink-3">As cobranças saem sozinhas a partir daqui (tela Cobranças).</p>
+        <p className="text-[13px] text-ink-3">As cobranças saem sozinhas a partir daqui (aba Financeiro).</p>
       </section>
 
       <section className="flex flex-col gap-3" aria-label="Datas">

@@ -78,7 +78,7 @@ export function FormRegras({ inicial, continuar }: { inicial: Regras; continuar?
         <h2 className="text-[17px] font-bold text-ink">Como funciona</h2>
         <p>• O aluno cancela, remarca e marca reposição pelo app, e você recebe um aviso no sininho da agenda.</p>
         <p>• Remarcar pelo app só vale com a antecedência de cancelamento; em cima da hora, ele precisa falar com você.</p>
-        <p>• Quando você cancela uma aula, o aluno sempre ganha reposição.</p>
+        <p>• Quando você cancela uma aula, o aluno ganha reposição (dá para desligar na hora de cancelar).</p>
         <p>• Para mudar o horário de uma aula, você pode pedir ao aluno (ele aceita ou recusa pelo app) ou remarcar direto.</p>
         <p>• Falta sem aviso conta como aula dada, sem reposição.</p>
         <p>

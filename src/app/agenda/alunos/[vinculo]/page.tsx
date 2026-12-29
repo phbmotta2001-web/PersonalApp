@@ -116,7 +116,10 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
           href={`/agenda/cobrancas/${c.id}`}
           className={`flex items-center gap-2 rounded-full border bg-surface px-3 py-2.5 text-[15px] ${sc === "atrasada" ? "border-bad/50" : "border-line"}`}
         >
-          <span className="min-w-0 flex-1 truncate">{descricaoDaCobranca(c)}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{descricaoDaCobranca(c)}</span>
+            <span className="block text-[13px] text-ink-3">{c.situacao === "aberta" ? "vence" : "venceu"} em {dataCurta(c.vencimento)}</span>
+          </span>
           <span className="font-bold tabular-nums">{centavosParaReais(c.situacao === "paga" ? (c.valorPagoCentavos ?? c.valorCentavos) : c.valorCentavos)}</span>
           <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[sc]}`}>{ROTULO_COBRANCA[sc]}</span>
         </Link>

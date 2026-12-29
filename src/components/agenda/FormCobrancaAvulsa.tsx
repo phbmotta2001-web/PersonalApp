@@ -9,7 +9,7 @@ import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulari
 /** Cobrança fora da mensalidade: avaliação, aula avulsa, pacote… */
 export function FormCobrancaAvulsa({ alunos, hoje, aluno }: { alunos: { vinculoId: string; nome: string }[]; hoje: string; /** Vindo da ficha: já escolhido, e volta para ela. */ aluno?: string }) {
   const router = useRouter();
-  const [vinculoId, setVinculoId] = useState(aluno ?? alunos[0]?.vinculoId ?? "");
+  const [vinculoId, setVinculoId] = useState(aluno ?? "");
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState("");
   const [vencimento, setVencimento] = useState(hoje);
@@ -23,6 +23,7 @@ export function FormCobrancaAvulsa({ alunos, hoje, aluno }: { alunos: { vinculoI
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        if (!vinculoId) return setErro("Escolha o aluno.");
         iniciar(async () => {
           setErro(null);
           try {
@@ -39,6 +40,7 @@ export function FormCobrancaAvulsa({ alunos, hoje, aluno }: { alunos: { vinculoI
     >
       <Campo id="av-aluno" rotulo="Aluno">
         <select id="av-aluno" value={vinculoId} onChange={(e) => setVinculoId(e.target.value)} className={ESTILO_CAIXA}>
+          <option value="">Escolha o aluno…</option>
           {alunos.map((a) => (
             <option key={a.vinculoId} value={a.vinculoId}>
               {a.nome}
@@ -69,7 +71,7 @@ export function FormCobrancaAvulsa({ alunos, hoje, aluno }: { alunos: { vinculoI
       </div>
       <Aviso>{erro}</Aviso>
       <button type="submit" disabled={ocupado} className={ESTILO_BOTAO_PRINCIPAL}>
-        {ocupado ? "Criando…" : "Criar cobrança"}
+        {ocupado ? "Criando…" : `Criar cobrança${vinculoId ? ` para ${(alunos.find((a) => a.vinculoId === vinculoId)?.nome ?? "").split(" ")[0]}` : ""}`}
       </button>
     </form>
   );

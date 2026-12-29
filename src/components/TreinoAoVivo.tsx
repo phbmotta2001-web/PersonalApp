@@ -232,12 +232,12 @@ export function TreinoAoVivo({
               </ol>
               <div className="flex gap-4 text-[15px] font-semibold text-brand">
                 {s.series.length < 20 && (
-                  <button type="button" onClick={() => mudar(id, { ...s, series: [...s.series, { ...(s.series.at(-1) ?? { carga: "", reps: "" }) }] }, true)}>
+                  <button type="button" className="min-h-11 pr-2" onClick={() => mudar(id, { ...s, series: [...s.series, { ...(s.series.at(-1) ?? { carga: "", reps: "" }) }] }, true)}>
                     + Série
                   </button>
                 )}
                 {s.series.length > 1 && (
-                  <button type="button" className="text-ink-3" onClick={() => mudar(id, { ...s, series: s.series.slice(0, -1) }, true)}>
+                  <button type="button" className="min-h-11 pr-2 text-ink-3" onClick={() => mudar(id, { ...s, series: s.series.slice(0, -1) }, true)}>
                     − Tirar a última
                   </button>
                 )}

@@ -1284,7 +1284,7 @@ function Professores({ estudio, mes, hoje, dados, atualizar }: { estudio: Estudi
         <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
           {dados.professores.map((p) => (
             <li key={p.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
-              <span className="min-w-0 flex-1">
+              <span className={p.pagoEm ? "min-w-0 flex-1 basis-3/5" : "min-w-0 flex-1"}>
                 <span className="block font-semibold">{p.nome}</span>
                 <span className="block text-[13px] text-ink-3">{detalhe(p)}</span>
               </span>

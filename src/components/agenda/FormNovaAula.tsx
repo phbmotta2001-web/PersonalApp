@@ -3,9 +3,10 @@
 import { CampoDeData, CampoDeHora } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { criarAula, livresNoDia, type NovaAula, type Reposicao } from "@/data/aulas";
+import { criarAula, livresNoDia, turmaNoHorario, type NovaAula, type Reposicao } from "@/data/aulas";
 import { dataCurta, DURACOES, minParaHora, opcoesDeHora, type Duracao } from "@/lib/expediente";
 import { Chip } from "../Chip";
+import { confirmar } from "../Confirmacao";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 
 const TIPOS = [
@@ -34,7 +35,7 @@ export function FormNovaAula({
   alunoInicial?: string;
 }) {
   const router = useRouter();
-  const primeiro = alunos.find((a) => a.vinculoId === alunoInicial) ?? alunos[0];
+  const primeiro = alunos.find((a) => a.vinculoId === alunoInicial);
   const [nova, setNova] = useState<NovaAula>({
     vinculoId: primeiro?.vinculoId ?? null,
     nome: "",
@@ -73,6 +74,7 @@ export function FormNovaAula({
   const opcoes = nova.origem === "reposicao" ? daReposicao(comCredito) : alunos;
   const credito = nova.vinculoId ? reposicoes[nova.vinculoId]?.[0] : undefined;
   const semAluno = nova.vinculoId === null;
+  const quem = (alunos.find((a) => a.vinculoId === nova.vinculoId)?.nome ?? nova.nome).trim().split(" ")[0];
   const pronto = nova.inicioMin >= 0 && (semAluno ? nova.origem === "experimental" && nova.nome.trim().length >= 2 : true);
 
   function salvar(e: React.FormEvent) {
@@ -80,6 +82,8 @@ export function FormNovaAula({
     if (!pronto) return setErro(semAluno && nova.origem !== "experimental" ? "Escolha o aluno." : "Escolha o horário.");
     iniciar(async () => {
       try {
+        const turma = await turmaNoHorario(nova.data, nova.inicioMin, nova.duracao);
+        if (turma && !(await confirmar(`Você já tem aula nesse horário: ${turma}. Marcar mesmo assim?`))) return;
         const r = await criarAula(nova);
         if (!r.ok) return setErro(r.erro);
         router.replace(`/agenda/calendario?dia=${nova.data}`);
@@ -105,7 +109,7 @@ export function FormNovaAula({
                 if (t.valor === "reposicao") setComCredito(com);
                 const lista = t.valor === "reposicao" ? daReposicao(com) : alunos;
                 const manter = lista.some((a) => a.vinculoId === nova.vinculoId) || (t.valor === "experimental" && semAluno);
-                mudar({ origem: t.valor, vinculoId: manter ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
+                mudar({ origem: t.valor, vinculoId: manter ? nova.vinculoId : null });
               }}
               className={`min-h-11 rounded-full border text-[15px] font-bold ${
                 nova.origem === t.valor ? "border-ink bg-ink text-app" : "border-line bg-surface"
@@ -130,7 +134,7 @@ export function FormNovaAula({
               onClick={() => {
                 setComCredito(o.v);
                 const lista = daReposicao(o.v);
-                mudar({ vinculoId: lista.some((a) => a.vinculoId === nova.vinculoId) ? nova.vinculoId : (lista[0]?.vinculoId ?? null) });
+                mudar({ vinculoId: lista.some((a) => a.vinculoId === nova.vinculoId) ? nova.vinculoId : null });
               }}
             >
               {o.t}
@@ -152,6 +156,8 @@ export function FormNovaAula({
             onChange={(e) => escolherAluno(e.target.value || null)}
             className={ESTILO_CAIXA}
           >
+            {/* Decisão 183: ninguém vem escolhido sozinho, para não marcar com a pessoa errada. */}
+            {nova.origem !== "experimental" && <option value="">Escolha o aluno…</option>}
             {opcoes.map((a) => (
               <option key={a.vinculoId} value={a.vinculoId}>
                 {a.nome}
@@ -221,7 +227,7 @@ export function FormNovaAula({
                 type="button"
                 aria-pressed={nova.inicioMin === m}
                 onClick={() => mudar({ inicioMin: m })}
-                className={`rounded-lg px-2.5 py-1.5 text-[15px] font-bold tabular-nums ${
+                className={`min-h-11 rounded-lg px-3 text-[15px] font-bold tabular-nums ${
                   nova.inicioMin === m ? "bg-ink text-app" : "bg-brand-soft text-brand"
                 }`}
               >
@@ -255,7 +261,7 @@ export function FormNovaAula({
         {ocupado
           ? "Marcando…"
           : nova.inicioMin >= 0
-            ? `Marcar aula ${dataCurta(nova.data)} às ${minParaHora(nova.inicioMin)}`
+            ? `Marcar ${quem || "aula"}, ${dataCurta(nova.data)} às ${minParaHora(nova.inicioMin)}`
             : "Marcar aula"}
       </button>
     </form>

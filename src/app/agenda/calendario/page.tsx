@@ -369,7 +369,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
                 return (
                   <li
                     key={a ? a.id : l.turma ? l.turma.id : `livre-${l.min}`}
-                    className="grid grid-cols-[46px_1fr] items-start gap-2 border-t border-dashed border-line py-1.5 first:border-t-0"
+                    className="grid grid-cols-[46px_minmax(0,1fr)] items-start gap-2 border-t border-dashed border-line py-1.5 first:border-t-0"
                   >
                     <span className={`pt-2 text-[15px] font-bold tabular-nums ${l.tipo === "livre" ? "text-ink-3" : ""}`}>
                       {minParaHora(l.min)}

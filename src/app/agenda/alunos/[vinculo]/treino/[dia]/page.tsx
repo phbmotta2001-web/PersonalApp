@@ -7,7 +7,8 @@ import { Cabecalho, Carregando } from "@/components/Formulario";
 import { lerFichaDoAluno } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { lerMatricula } from "@/data/matriculas";
-import { meusNomesDeExercicios, treinoCompleto } from "@/data/treino";
+import { ResolverAlteracao } from "@/components/ControlesDoTreino";
+import { meusNomesDeExercicios, pedidosDeAlteracaoTreino, treinoCompleto } from "@/data/treino";
 
 export const metadata: Metadata = {
   title: "Treino",
@@ -36,16 +37,18 @@ async function Conteudo({
   const daAula = (await searchParams).de === "aula";
   await exigirPersonal(`/agenda/alunos/${vinculo}/treino/${diaTexto}`);
   const dia = Number(diaTexto);
-  const [aluno, matricula, treino, nomes] = await Promise.all([
+  const [aluno, matricula, treino, nomes, pedidos] = await Promise.all([
     lerFichaDoAluno(vinculo),
     lerMatricula(vinculo),
     treinoCompleto(vinculo),
     meusNomesDeExercicios(),
+    pedidosDeAlteracaoTreino(),
   ]);
   const ficha = `/agenda/alunos/${vinculo}`;
   const volta = daAula ? "/agenda" : ficha;
   // Decisão 136: o número do treino (Treino A, B…), não mais o dia da semana.
   const este = treino.treinos.find((t) => t.n === dia);
+  const pedido = pedidos.find((p) => p.vinculoId === vinculo && p.treino === dia);
   const diasDeAula = [...new Set(matricula?.horarios.map((h) => h.dia) ?? [])];
   const outrosTreinos = treino.treinos.filter((t) => t.n !== dia).map((t) => ({ nome: t.nome, dias: t.dias }));
 
@@ -66,6 +69,16 @@ async function Conteudo({
       </Cabecalho>
       <div className="flex flex-col gap-4 px-[18px] pb-10">
         <p className="text-[15px] text-ink-3">{aluno.nomeCompleto}</p>
+        {/* Decisão 183: o que o aluno pediu fica à vista enquanto o personal muda o treino. */}
+        {pedido && (
+          <div className="flex flex-col gap-1 rounded-[16px] bg-gold-soft p-3 text-[15px]">
+            <p>
+              <b>{pedido.aluno} pediu alteração</b>
+              {pedido.texto ? `: “${pedido.texto}”` : "."}
+            </p>
+            <ResolverAlteracao vinculoId={vinculo} treino={dia} />
+          </div>
+        )}
         <EditorDoTreinoDoDia
           vinculoId={vinculo}
           dia={dia}

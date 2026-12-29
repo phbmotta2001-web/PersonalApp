@@ -274,7 +274,7 @@ export function EditorDoTreinoDoDia({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
+                <label className="flex flex-col justify-end gap-0.5 text-[13px] font-semibold text-ink-3">
                   Séries
                   <select value={l.series} onChange={(e) => mudar(l.chave, { series: e.target.value })} className={CAMPO}>
                     <option value="">—</option>
@@ -285,15 +285,15 @@ export function EditorDoTreinoDoDia({
                     ))}
                   </select>
                 </label>
-                <div className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
+                <div className="flex flex-col justify-end gap-0.5 text-[13px] font-semibold text-ink-3">
                   <select
                     aria-label={`Repetições ou segundos no exercício ${i + 1}`}
                     value={l.medida}
                     onChange={(e) => mudar(l.chave, { medida: e.target.value as MedidaDaSerie })}
                     className={`${ESCOLHA} self-start`}
                   >
-                    <option value="reps">Repetições ▾</option>
-                    <option value="segundos">Segundos ▾</option>
+                    <option value="reps">Repetições</option>
+                    <option value="segundos">Segundos</option>
                   </select>
                   <input
                     aria-label={l.medida === "segundos" ? "Segundos" : "Repetições"}
@@ -304,7 +304,7 @@ export function EditorDoTreinoDoDia({
                     className={CAMPO}
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
+                <div className="flex flex-col justify-end gap-0.5 text-[13px] font-semibold text-ink-3">
                   <span className="flex items-center gap-1">
                     Carga
                     <select
@@ -315,7 +315,7 @@ export function EditorDoTreinoDoDia({
                     >
                       {UNIDADES.map((u) => (
                         <option key={u.valor} value={u.valor}>
-                          ({u.rotulo}) ▾
+                          ({u.rotulo})
                         </option>
                       ))}
                     </select>
@@ -329,7 +329,7 @@ export function EditorDoTreinoDoDia({
                     className={`${CAMPO} tabular-nums`}
                   />
                 </div>
-                <label className="flex flex-col gap-0.5 text-[13px] font-semibold text-ink-3">
+                <label className="flex flex-col justify-end gap-0.5 text-[13px] font-semibold text-ink-3">
                   Descanso
                   <select value={l.descanso} onChange={(e) => mudar(l.chave, { descanso: e.target.value })} className={CAMPO}>
                     <option value="">—</option>

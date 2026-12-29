@@ -28,6 +28,8 @@ import { aniversariantesDoMes, listarMeusAlunos } from "@/data/convites";
 import { aulasDeTurmaParaMim, experimentaisConcluidas, lerAulaParaChamada, meusEstudios, type AulaDeTurma } from "@/data/estudio";
 import { ExperimentaisConcluidas } from "@/components/estudio/ExperimentaisConcluidas";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
+import { ReposicoesAbertas } from "@/components/estudio/ReposicoesAbertas";
+import { reposicoesParaMim } from "@/data/reposicao";
 import { pedidosDeFrequencia } from "@/data/aluno-estudio";
 import { DiasDaSemana } from "@/components/agenda/DiasDaSemana";
 import { exigirPersonal } from "@/data/exigir-personal";
@@ -62,11 +64,12 @@ async function Conteudo() {
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
   if (await soNoEstudio()) {
-    const [estudiosDoProfissional, turmasDeHoje, concluidas, pedidosDeTurma] = await Promise.all([
-      meusEstudios(),
+    const estudiosDoProfissional = await meusEstudios();
+    const [turmasDeHoje, concluidas, pedidosDeTurma, substituicoes] = await Promise.all([
       aulasDeTurmaParaMim(instante(hoje, 0).toISOString(), instante(somarDias(hoje, 1), 0).toISOString()),
       experimentaisConcluidas(),
       pedidosDeFrequencia(),
+      reposicoesParaMim(estudiosDoProfissional.map((e) => e.id)),
     ]);
     const paraDecidir = pedidosDeTurma.filter((p) => !p.meu);
     const emAndamento = await aulaEmAndamento(turmasDeHoje, agora);
@@ -79,6 +82,7 @@ async function Conteudo() {
         emAndamento={emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} aulasDoDia={turmasDoDia(turmasDeHoje, emAndamento.estudioId)} />}
         experimentais={
           <>
+            <ReposicoesAbertas reposicoes={substituicoes} />
             {paraDecidir.length > 0 && <PedidosDeFrequencia lista={paraDecidir} coordenacao />}
             {concluidas.length > 0 && <ExperimentaisConcluidas lista={concluidas} />}
           </>
@@ -104,12 +108,13 @@ async function Conteudo() {
   // Decisão 117: nos 7 primeiros dias do mês, os relatórios do mês que acabou ainda não enviados.
   const mesDoRelatorio = mesAnterior(hoje.slice(0, 7));
   const inicioDoMes = Number(hoje.slice(8, 10)) <= 7;
-  const [concluidas, pedidosDeTurma, relatorios, alteracoes, dores] = await Promise.all([
+  const [concluidas, pedidosDeTurma, relatorios, alteracoes, dores, substituicoes] = await Promise.all([
     experimentaisConcluidas(),
     pedidosDeFrequencia(),
     inicioDoMes ? relatoriosDoMes(mesDoRelatorio) : Promise.resolve([]),
     pedidosDeAlteracaoTreino(),
     doresParaVer(),
+    reposicoesParaMim(estudios.map((e) => e.id)),
   ]);
   // Decisão 133: um aviso por aluno, cada um com "Não enviar" (o relatório continua na tela dos relatórios).
   const relatoriosParaEnviar = relatorios.filter((r) => r.aulas > 0 && !r.enviadoEm && !r.naoEnviar);
@@ -133,7 +138,11 @@ async function Conteudo() {
   const painel = aoVivo ? await painelDaAula(aoVivo) : null;
   const seguintes = vindouras.filter((a) => !comecadas.includes(a));
   // Decisão 118: o cartão grande mostra só a próxima aula de hoje; sem mais aulas hoje, "bom descanso".
-  const proxima = seguintes[0] && emBrasilia(seguintes[0].inicio).data === hoje ? seguintes[0] : undefined;
+  // Decisão 183: as turmas do estúdio entram na conta do dia; a que vem antes ocupa o cartão grande.
+  const turmasDepois = turmasHoje.filter((t) => !t.cancelada && Date.parse(t.inicio) > agora.getTime());
+  const particular = seguintes[0] && emBrasilia(seguintes[0].inicio).data === hoje ? seguintes[0] : undefined;
+  const turma = turmasDepois[0] && (!particular || Date.parse(turmasDepois[0].inicio) < Date.parse(particular.inicio)) ? turmasDepois[0] : undefined;
+  const proxima = turma ? undefined : particular;
   const resto = proxima ? seguintes.slice(1) : seguintes;
   // Decisão 114: o que será trabalhado na próxima aula ("próximo treino").
   const focoDaProxima = proxima?.vinculoId
@@ -142,9 +151,15 @@ async function Conteudo() {
   // Decisão 117: aula particular com aluno que começa em até 2 horas pode começar antes.
   const podeIniciar = !!proxima?.vinculoId && Date.parse(proxima.inicio) - agora.getTime() < 2 * 3_600_000;
   const deHoje = resto.filter((a) => emBrasilia(a.inicio).data === hoje);
-  const aulasHoje = vindouras.filter((a) => emBrasilia(a.inicio).data === hoje).length;
+  const aulasHoje =
+    vindouras.filter((a) => emBrasilia(a.inicio).data === hoje).length + turmasHoje.filter((t) => !t.cancelada && Date.parse(t.fim) > agora.getTime()).length;
   // Embaixo: só o resto de hoje (decisão 154; antes também as dos dias seguintes).
-  const depois = deHoje;
+  const depois = [
+    ...deHoje.map((a) => ({ id: a.id, inicio: a.inicio, href: `/agenda/aula/${a.id}`, nome: a.nome, detalhe: a.local, cor: corPorId(a.vinculoId ?? a.id), estudio: false })),
+    ...turmasDepois
+      .filter((t) => t.id !== turma?.id)
+      .map((t) => ({ id: t.id, inicio: t.inicio, href: `/agenda/turma/${t.id}`, nome: t.modalidade, detalhe: t.turno ? `${t.estudioNome} · turno` : `${t.estudioNome} · ${t.alunos} de ${t.vagas} alunos`, cor: "av6" as const, estudio: true })),
+  ].sort((x, y) => Date.parse(x.inicio) - Date.parse(y.inicio));
   const avisaram = cobrancas.filter((c) => c.situacao === "aberta" && c.alunoAvisouEm);
   const atrasadas = cobrancas.filter((c) => c.situacao === "aberta" && !c.alunoAvisouEm && situacaoDaCobranca(c, hoje) === "atrasada");
   const nomeDoMes = new Date(`${hoje}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", "");
@@ -190,7 +205,15 @@ async function Conteudo() {
           <ul className="flex flex-col gap-1.5">
             {recemChegados.map((a) => (
               <Pendencia key={a.vinculoId} href={`/agenda/alunos/${a.vinculoId}/matricula`} icone="calendario" tom="text-brand">
-                <strong>{a.nome.split(" ")[0]}</strong> completou o cadastro: inclua na sua agenda
+                {a.semConta ? (
+                  <>
+                    Inclua <strong>{a.nome.split(" ")[0]}</strong> na sua agenda
+                  </>
+                ) : (
+                  <>
+                    <strong>{a.nome.split(" ")[0]}</strong> completou o cadastro: inclua na sua agenda
+                  </>
+                )}
               </Pendencia>
             ))}
             {/* Decisão 155: o aluno sentiu dor no treino; sai quando o personal marca "Já vi". */}
@@ -298,6 +321,8 @@ async function Conteudo() {
       {painel && <PainelDaAula d={painel} />}
       {emAndamento && <AulaEmAndamento key={emAndamento.id} aula={emAndamento} aulasDoDia={turmasDoDia(turmasHoje, emAndamento.estudioId)} />}
       {temPendencia && precisaDeVoce}
+      {/* Decisão 183: colega que precisa de substituição. */}
+      <ReposicoesAbertas reposicoes={substituicoes} />
       {paraDecidir.length > 0 && <PedidosDeFrequencia lista={paraDecidir} coordenacao />}
       {concluidas.length > 0 && <ExperimentaisConcluidas lista={concluidas} />}
 
@@ -314,7 +339,33 @@ async function Conteudo() {
       <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       {/* Próxima aula em destaque. */}
       <section className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
-        {proxima ? (
+        {turma ? (
+          <>
+            <div>
+              <p className="text-[15px] font-semibold text-lime">{quando(turma.inicio, turma.fim)}</p>
+              <div className="mt-1 flex items-center gap-4">
+                <p className="letra shrink-0 text-[72px] leading-[0.9] tabular-nums" aria-label={`às ${emBrasilia(turma.inicio).hora}`}>
+                  {horaCurta(emBrasilia(turma.inicio).hora)}
+                </p>
+                <div className="min-w-0 flex-1">
+                  <p className="letra text-[28px] leading-[1.02] break-words">{turma.modalidade}</p>
+                  <p className="mt-1 text-[15px] text-on-deep-2">
+                    {turma.estudioNome}
+                    {turma.turno ? ` · turno até ${emBrasilia(turma.fim).hora}` : ` · ${turma.alunos} de ${turma.vagas} alunos`}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Link href={`/agenda/turma/${turma.id}`} className="flex min-h-12 items-center justify-center rounded-full bg-lime text-[15px] font-bold text-lime-ink">
+                {turma.turno ? "Ver turno" : Date.parse(turma.inicio) - agora.getTime() <= 30 * 60_000 ? "Fazer chamada" : "Ver turma"}
+              </Link>
+              <Link href={`/agenda/estudio/${turma.estudioId}`} className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold">
+                Estúdio
+              </Link>
+            </div>
+          </>
+        ) : proxima ? (
           <>
             <div>
               <p className="text-[15px] font-semibold text-lime">{quando(proxima.inicio, proxima.fim)}</p>
@@ -375,7 +426,7 @@ async function Conteudo() {
         )}
       </section>
 
-      <EstudioNoInicio estudios={estudios} aulasHoje={turmasHoje} agora={agora} />
+      <EstudioNoInicio estudios={estudios} aulasHoje={turmasHoje.filter((t) => t.turno && Date.parse(t.inicio) <= agora.getTime())} agora={agora} />
 
       {depois.length > 0 && (
         <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Próximas aulas">
@@ -395,11 +446,17 @@ async function Conteudo() {
           <ul className="flex flex-col divide-y divide-line">
             {depois.map((a) => (
               <li key={a.id}>
-                <Link href={`/agenda/aula/${a.id}`} className="flex items-center gap-3 py-2.5">
-                  <Avatar nome={a.nome} cor={corPorId(a.vinculoId ?? a.id)} tamanho="pequeno" />
+                <Link href={a.href} className="flex items-center gap-3 py-2.5">
+                  {a.estudio ? (
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-estudio text-white dark:bg-estudio-fundo">
+                      <Icone nome="pessoas" className="size-4" />
+                    </span>
+                  ) : (
+                    <Avatar nome={a.nome} cor={a.cor} tamanho="pequeno" />
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold">{a.nome}</span>
-                    {a.local && <span className="block truncate text-[13px] text-ink-3">{a.local}</span>}
+                    {a.detalhe && <span className="block truncate text-[13px] text-ink-3">{a.detalhe}</span>}
                   </span>
                   <span className="letra shrink-0 text-[24px] tabular-nums">{horaCurta(emBrasilia(a.inicio).hora)}</span>
                 </Link>

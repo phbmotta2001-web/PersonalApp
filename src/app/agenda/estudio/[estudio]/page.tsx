@@ -14,7 +14,7 @@ import { ReposicoesAbertas } from "@/components/estudio/ReposicoesAbertas";
 import { AgendarExperimental } from "@/components/estudio/AgendarExperimental";
 import { CadastrarAlunoDaEquipe } from "@/components/estudio/CadastrarAlunoDaEquipe";
 import { MeusAlunosNoEstudio } from "@/components/estudio/MeusAlunosNoEstudio";
-import { ausenciasDoEstudio, reposicoesAbertas } from "@/data/reposicao";
+import { ausenciasDoEstudio, reposicoesParaMim } from "@/data/reposicao";
 import { usuarioAtual } from "@/lib/supabase/servidor";
 import { agoraEmBrasilia, diaDaSemana, emBrasilia, instante, somarDias } from "@/lib/expediente";
 
@@ -55,7 +55,7 @@ async function Conteudo({
     lerEstudio(id),
     aulasDeTurmaParaMim(instante(hoje, 0).toISOString(), instante(somarDias(hoje, 7), 0).toISOString()),
     permanente ? [] : aulasDoEstudio(id, instante(domingo, 0).toISOString(), instante(somarDias(domingo, 7), 0).toISOString()),
-    reposicoesAbertas(id),
+    reposicoesParaMim([id]),
     ausenciasDoEstudio(id),
     usuarioAtual(),
   ]);

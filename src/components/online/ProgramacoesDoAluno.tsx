@@ -224,7 +224,7 @@ export function ProgramacoesDoAluno({
         <button
           type="button"
           disabled={ocupado || !agora}
-          onClick={() => executar(() => enviarQuestionarioAgora(agora, vinculoId), "Questionário criado: mande o link abaixo.")}
+          onClick={() => executar(() => enviarQuestionarioAgora(agora, vinculoId), "Questionário criado: mande o link acima.")}
           className="shrink-0 rounded-full border border-brand px-3 py-2.5 text-[15px] font-bold text-brand"
         >
           Enviar agora

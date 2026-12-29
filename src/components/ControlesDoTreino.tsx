@@ -177,7 +177,7 @@ export function ResolverAlteracao({ vinculoId, treino }: { vinculoId: string; tr
             router.refresh();
           })
         }
-        className="self-start text-[13px] font-semibold text-ink-3 underline disabled:opacity-60"
+        className="min-h-11 self-start pr-4 text-[15px] font-semibold text-ink-2 underline disabled:opacity-60"
       >
         {pendente ? "Marcando…" : "Já resolvi"}
       </button>
@@ -203,7 +203,7 @@ export function JaViDor({ respostaId }: { respostaId: string }) {
             router.refresh();
           })
         }
-        className="self-start text-[13px] font-semibold text-ink-3 underline disabled:opacity-60"
+        className="min-h-11 self-start pr-4 text-[15px] font-semibold text-ink-2 underline disabled:opacity-60"
       >
         {pendente ? "Marcando…" : "Já vi"}
       </button>

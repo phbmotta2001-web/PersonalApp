@@ -34,7 +34,7 @@ export function ReposicoesAbertas({ reposicoes, podeAssumir = true }: { reposico
 
 function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas: ReposicaoAberta[]; podeAssumir: boolean }) {
   const router = useRouter();
-  const [marcadas, setMarcadas] = useState<Set<string>>(() => new Set(aulas.map((a) => a.aulaId)));
+  const [marcadas, setMarcadas] = useState<Set<string>>(() => new Set(aulas.filter((a) => !a.choque).map((a) => a.aulaId)));
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
   const escolhidas = aulas.filter((a) => marcadas.has(a.aulaId));
@@ -60,7 +60,10 @@ function Pedido({ ausenciaId, aulas, podeAssumir }: { ausenciaId: string; aulas:
             {podeAssumir ? (
               <label className="flex cursor-pointer items-center gap-3 py-2 text-[15px]">
                 <input type="checkbox" checked={marcadas.has(a.aulaId)} onChange={() => alternar(a.aulaId)} className="size-5 shrink-0 accent-[var(--brand)]" />
-                <span className="min-w-0 flex-1 truncate font-semibold">{horario(a)}</span>
+                <span className="min-w-0 flex-1 font-semibold">
+                  {horario(a)}
+                  {a.choque && <span className="block text-[13px] text-bad">Você já tem {a.choque}</span>}
+                </span>
                 <span className="shrink-0">{centavosParaReais(a.valor)}</span>
               </label>
             ) : (

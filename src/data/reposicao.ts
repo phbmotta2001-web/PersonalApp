@@ -3,10 +3,12 @@
 // Férias e faltas dos professores do estúdio, e a reposição (decisão 60, migração 37).
 // Leituras devolvem vazio se a migração ainda não foi rodada: o resto do estúdio segue normal.
 
-import { agoraEmBrasilia } from "@/lib/expediente";
+import { agoraEmBrasilia, emBrasilia } from "@/lib/expediente";
 import { reaisParaCentavos } from "@/lib/matricula";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Resposta } from "./conta";
+import { aulasDeTurmaParaMim } from "./estudio";
+import { listarAulas } from "./matriculas";
 
 const TECNICO = /could not|function|schema|column|relation|permission|violates|syntax|null value|uuid/i;
 const doBanco = (mensagem: string | undefined, padrao: string) => (mensagem && !TECNICO.test(mensagem) ? mensagem : padrao);
@@ -60,6 +62,25 @@ export interface ReposicaoAberta {
   tipo: "turma" | "turno";
   valor: number;
   ausente: string;
+  /** Decisão 183: o que o professor logado já tem nessa hora ("Júlia às 07:00"). */
+  choque?: string | null;
+}
+
+/** Decisão 183: substituições abertas para o professor logado, dizendo quais batem com aulas dele. */
+export async function reposicoesParaMim(estudios: string[]): Promise<ReposicaoAberta[]> {
+  const abertas = (await Promise.all(estudios.map((e) => reposicoesAbertas(e)))).flat().sort((a, b) => a.inicio.localeCompare(b.inicio));
+  if (abertas.length === 0) return [];
+  const de = abertas[0].inicio;
+  const ate = abertas.reduce((m, a) => (a.fim > m ? a.fim : m), abertas[0].fim);
+  const [aulas, turmas] = await Promise.all([listarAulas(de, ate), aulasDeTurmaParaMim(de, ate)]);
+  const minhas = [
+    ...aulas.filter((a) => a.situacao === "agendada" || a.situacao === "confirmada").map((a) => ({ inicio: a.inicio, fim: a.fim, nome: a.nome.split(" ")[0] })),
+    ...turmas.filter((t) => !t.cancelada).map((t) => ({ inicio: t.inicio, fim: t.fim, nome: t.modalidade })),
+  ];
+  return abertas.map((r) => {
+    const c = minhas.find((m) => Date.parse(m.inicio) < Date.parse(r.fim) && Date.parse(m.fim) > Date.parse(r.inicio));
+    return { ...r, choque: c ? `${c.nome} às ${emBrasilia(c.inicio).hora}` : null };
+  });
 }
 
 /** Valor da aula de reposição do estúdio (null: migração 37 ainda não rodada). */

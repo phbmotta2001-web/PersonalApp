@@ -232,5 +232,5 @@ export function proximaDataNoDia(desde: string, dia: number): string {
 export function textoDaAula(inicio: string, local: string | null): string {
   const { data, hora } = emBrasilia(inicio);
   const dia = nomeDoDia(diaDaSemana(data)).toLowerCase();
-  return `${dia}, ${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)} às ${hora}${local ? ` em ${local}` : ""}`;
+  return `${dia}, ${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)} às ${hora}${local ? (/^(em|na|no) /i.test(local) ? `, ${local.toLowerCase()}` : ` em ${local}`) : ""}`;
 }

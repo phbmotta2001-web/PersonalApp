@@ -110,7 +110,7 @@ export function FormFeriados({
         </ul>
         {!estudio && (
           <p className="text-[13px] text-ink-3">
-            Feriados da sua cidade ou do seu estado: marque em Conta › Bloqueios.
+            Feriados da sua cidade ou do seu estado: marque em Configurações › Bloqueios.
           </p>
         )}
       </section>

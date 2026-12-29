@@ -300,10 +300,10 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
 
 const dataBr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const SITUACAO_PAGAMENTO: Record<PagamentoDoAluno["situacao"], { rotulo: string; borda: string; selo: string }> = {
-  devendo: { rotulo: "Devendo", borda: "border-l-bad", selo: "bg-bad text-white" },
-  vencendo: { rotulo: "Vence em até 7 dias", borda: "border-l-star", selo: "bg-gold-soft text-gold" },
-  pago: { rotulo: "Pago", borda: "border-l-ok", selo: "bg-ok-soft text-ok" },
-  em_dia: { rotulo: "Em dia", borda: "border-l-line", selo: "bg-surface-2 text-ink-2" },
+  devendo: { rotulo: "Devendo", borda: "border-l-bad!", selo: "bg-bad text-white" },
+  vencendo: { rotulo: "Vence em até 7 dias", borda: "border-l-star!", selo: "bg-gold-soft text-gold" },
+  pago: { rotulo: "Pago", borda: "border-l-ok!", selo: "bg-ok-soft text-ok" },
+  em_dia: { rotulo: "Em dia", borda: "border-l-line!", selo: "bg-surface-2 text-ink-2" },
 };
 
 /** Mensagem pronta para a coordenação cobrar o aluno pelo WhatsApp (com o Pix do estúdio). */

@@ -72,6 +72,7 @@ async function Conteudo() {
       )}
       {comTreino.flatMap(({ p, treino, feitos }) =>
         [...treino.treinos]
+          .filter((t) => t.foco || (treino.exercicios[t.n]?.length ?? 0) > 0)
           .sort((a, b) => a.n - b.n)
           .map((t) => {
             const n = treino.exercicios[t.n]?.length ?? 0;
