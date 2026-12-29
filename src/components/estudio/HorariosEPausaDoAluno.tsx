@@ -125,6 +125,7 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
             onClick={async () => {
               if (!(await confirmar("Encerrar a pausa? As aulas que ainda não aconteceram voltam ao normal."))) return;
               iniciar(async () => {
+                setErro(null);
                 const r = await encerrarPausaDoAluno(p.id);
                 if (!r.ok) return setErro(r.erro);
                 recarregar();
@@ -156,6 +157,7 @@ export function PausaDoAluno({ alunoId, ficha, recarregar }: { alunoId: string; 
               disabled={ocupado}
               onClick={() =>
                 iniciar(async () => {
+                  setErro(null);
                   const r = await criarPausaDoAluno(alunoId, de, ate);
                   if (!r.ok) return setErro(r.erro);
                   setAbrindo(false);

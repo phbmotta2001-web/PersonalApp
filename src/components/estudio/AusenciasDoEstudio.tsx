@@ -93,7 +93,7 @@ export function AusenciasDoEstudio({
                     setPedindo(r.resumo);
                   })
                 }
-                className="shrink-0 text-[15px] font-semibold text-brand"
+                className="min-h-11 shrink-0 text-[15px] font-semibold text-brand"
               >
                 Pedir reposição
               </button>
@@ -108,7 +108,7 @@ export function AusenciasDoEstudio({
                     router.refresh();
                   })
                 }
-                className="shrink-0 text-[15px] font-semibold text-bad"
+                className="min-h-11 shrink-0 text-[15px] font-semibold text-bad"
               >
                 Desmarcar
               </button>
@@ -277,8 +277,8 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
     [
       `${para ? `Olá, ${para.split(" ")[0]}! ` : ""}Reposição em ${estudioNome}: ${primeiro} ${resumo.tipo === "falta" ? "vai faltar" : "estará de férias"}.`,
       `${aulas.length} ${aulas.length === 1 ? "aula" : "aulas"}:`,
-      ...aulas.map((a) => `• ${quando(a.inicio)} · ${a.modalidade} · ${centavosParaReais(a.valor)}`),
-      `Total: ${centavosParaReais(total)}.`,
+      ...aulas.map((a) => `• ${quando(a.inicio)} · ${a.modalidade}${a.valor ? ` · ${centavosParaReais(a.valor)}` : ""}`),
+      ...(total ? [`Total: ${centavosParaReais(total)}.`] : []),
       `Para confirmar os horários, abra o P-Bell: ${link}`,
     ].join("\n");
 
@@ -323,6 +323,9 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
             </li>
           </ul>
 
+          {total === 0 && modo !== "feito" && (
+            <p className="rounded-[16px] bg-gold-soft p-3 text-[15px]">O valor está zerado. Defina quanto o professor recebe em Ajustes, na parte “Aula de reposição”, antes de avisar a equipe.</p>
+          )}
           {modo === "escolher" && (
             <div className="flex flex-col gap-2">
               <button type="button" disabled={ocupado} onClick={() => pedir(null)} className={ESTILO_BOTAO_PRINCIPAL}>

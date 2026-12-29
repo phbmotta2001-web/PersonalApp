@@ -35,7 +35,7 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
           </div>
           <label className="flex flex-col gap-1.5 text-[15px] font-bold text-ink-2">
             {modelo === "hora" ? "Valor por hora (R$)" : "Valor por aluno presente (R$)"}
-            <input inputMode="decimal" placeholder="40,00" value={valor} onChange={(e) => setValor(e.target.value)} className={ESTILO_CAIXA} />
+            <input inputMode="decimal" placeholder="Ex.: 40,00" value={valor} onChange={(e) => setValor(e.target.value)} className={ESTILO_CAIXA} />
           </label>
           {modelo === "por_aluno" && <p className="text-[13px] text-ink-3">Turnos de trabalho são pagos pelo valor da hora do estúdio.</p>}
 

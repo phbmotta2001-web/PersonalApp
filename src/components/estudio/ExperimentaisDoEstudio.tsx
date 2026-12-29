@@ -150,7 +150,7 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
     <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Experimentais">
       <div className="flex items-center gap-2 pb-1">
         <h2 className="flex-1 text-[17px] font-semibold">Experimentais</h2>
-        <span className="text-[13px] text-ink-3">conversão</span>
+        <span className="text-[13px] text-ink-3">de quem já respondeu, entraram</span>
         <span className="text-[20px] font-extrabold text-info">{porcento(geral.mat, geral.des)}</span>
       </div>
       <div className="flex gap-1.5" role="group" aria-label="Ver por">
@@ -176,7 +176,7 @@ export function ConversaoDasExperimentais({ estudio }: { estudio: EstudioComplet
           ? professores.map((p) => <Linha key={p.nome} rotulo={p.nome} c={p} />)
           : meses.map(([mes, c]) => <Linha key={mes} rotulo={`${MESES[Number(mes.slice(5, 7)) - 1]}/${mes.slice(0, 4)}`} c={c} />)}
       </ul>
-      <p className="text-[13px] text-ink-3">A conversão conta só quem já teve resposta (entrou ou desistiu).</p>
+      <p className="text-[13px] text-ink-3">Quem ainda não respondeu fica fora da conta.</p>
     </section>
   );
 }

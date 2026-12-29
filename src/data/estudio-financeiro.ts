@@ -144,12 +144,13 @@ export async function marcarMensalidade(cobrancaId: string, situacao: "aberta" |
 
 /** Marca o pagamento do professor no mês (valor em centavos) ou desfaz (null). */
 export async function marcarPagamentoProfessor(estudioId: string, personalId: string, mes: string, valorCentavos: number | null): Promise<Resposta> {
-  if (!/^\d{4}-\d{2}-01$/.test(mes)) return { ok: false, erro: "Mês inválido." };
+  // Decisão 183: a tela manda "AAAA-MM"; o banco guarda o dia 1º.
+  if (!/^\d{4}-\d{2}(-01)?$/.test(mes)) return { ok: false, erro: "Mês inválido." };
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("marcar_pagamento_professor", {
     p_estudio: estudioId,
     p_personal: personalId,
-    p_mes: mes,
+    p_mes: `${mes.slice(0, 7)}-01`,
     p_valor_centavos: valorCentavos,
   });
   return error ? { ok: false, erro: doBanco(error.message, "Não foi possível registrar.") } : { ok: true };

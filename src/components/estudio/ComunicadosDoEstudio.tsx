@@ -86,7 +86,10 @@ export function ComunicadosDoEstudio({
               maxLength={600}
               rows={4}
               value={texto}
-              onChange={(e) => setTexto(e.target.value)}
+              onChange={(e) => {
+                  setTexto(e.target.value);
+                  setErro(null);
+                }}
               className={ESTILO_CAIXA + " min-h-28 py-3"}
             />
             <fieldset className="flex flex-col gap-1.5">
@@ -155,7 +158,7 @@ export function ComunicadosDoEstudio({
             <li key={c.id} className="flex flex-col gap-0.5 py-2">
               <span className="line-clamp-2 text-[15px]">{c.texto}</span>
               <span className="text-[13px] text-ink-3">
-                {dataCurta(emBrasilia(c.criadoEm).data)} · lido por {c.lidos} de {c.enviados} no app
+                {dataCurta(emBrasilia(c.criadoEm).data)} · para {c.enviados} {c.enviados === 1 ? "aluno" : "alunos"} · {c.lidos === 0 ? "ninguém abriu no app ainda" : `${c.lidos} ${c.lidos === 1 ? "abriu" : "abriram"} no app`}
               </span>
             </li>
           ))}

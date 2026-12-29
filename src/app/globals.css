@@ -927,3 +927,8 @@ body:has(.area-nova, .area-aluno) .folha-de-confirmacao :is([role="alertdialog"]
 :is(.area-aluno, .area-nova) button:is(.font-bold, .font-semibold):not([class*="min-h-"], [class*="rounded"], [class*="size-"], [class*="absolute"], [aria-label]) {
   min-height: 44px;
 }
+/* O exemplo dentro do campo não pode parecer um valor já digitado. */
+:is(.area-aluno, .area-nova) :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--ink-3) 65%, transparent);
+  font-style: italic;
+}

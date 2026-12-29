@@ -16,7 +16,7 @@ export function ResumoDoMes({ mes, resumo }: { mes: string; resumo: Resumo }) {
     {
       rotulo: "Experimentais",
       valor: `${resumo.matricularam} de ${resumo.experimentais}`,
-      detalhe: resumo.experimentais > 0 ? `${Math.round((resumo.matricularam / resumo.experimentais) * 100)}% viraram matrícula` : "Nenhuma no mês",
+      detalhe: resumo.experimentais > 0 ? `${Math.round((resumo.matricularam / resumo.experimentais) * 100)}% das feitas no mês viraram matrícula` : "Nenhuma no mês",
     },
     {
       rotulo: "Frequência",

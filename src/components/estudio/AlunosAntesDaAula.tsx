@@ -12,7 +12,7 @@ import { Interruptor } from "../Interruptor";
 import { ReposicaoDaFalta } from "./ReposicaoDaFalta";
 import { agoraEmBrasilia, ondeRepoe } from "@/lib/expediente";
 
-const BOTAO = "shrink-0 rounded-[16px] border px-2.5 py-1 text-[13px] font-semibold";
+const BOTAO = "min-h-11 shrink-0 rounded-[16px] border px-3 text-[15px] font-semibold";
 
 /**
  * Antes da chamada: a lista da aula. O professor avisa a falta de um aluno por ele ou, decisão 100,
@@ -65,8 +65,9 @@ export function AlunosAntesDaAula({
           const daTurma = !a.reposicao && !a.experimental && !a.troca;
           return (
             <li key={a.id} className="flex flex-col gap-2 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Decisão 183: no celular o nome fica numa linha só dele, sem cortar. */}
+                <span className="min-w-0 flex-1 basis-full sm:basis-0">
                   <NomeQueAbreFicha nome={a.nome} aberta={aberto === a.id} alternar={() => setAberto(aberto === a.id ? null : a.id)} />
                   {r && <span className={`block text-[13px] font-semibold ${r.cor}`}>{r.texto}</span>}
                   {/* Decisão 106: o treino do aluno neste dia. */}

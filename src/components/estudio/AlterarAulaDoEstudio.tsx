@@ -33,10 +33,11 @@ export function AlterarAulaDoEstudio({
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
-  const [alcance, setAlcance] = useState<AlcanceDaAula>("semana");
+  const [alcance, setAlcance] = useState<AlcanceDaAula>("dia");
   const [professor, setProfessor] = useState(aula.professorId ?? "");
   const [modalidade, setModalidade] = useState(aula.modalidade);
   const [vagas, setVagas] = useState(aula.vagas);
+  const [salvo, setSalvo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const dia = DIAS.find((d) => d.valor === aula.diaSemana)?.nome.toLowerCase() ?? "";
@@ -60,6 +61,7 @@ export function AlterarAulaDoEstudio({
       // Removida da grade: a aula some, volta para a agenda.
       if (acao === "remover" && !soDia) return router.replace(`/estudio/${aula.estudioId}?aba=agenda`);
       setAberto(false);
+      setSalvo(true);
       router.refresh();
     });
 
@@ -67,7 +69,10 @@ export function AlterarAulaDoEstudio({
   if (!aberto)
     return (
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => setAberto(true)} className="text-[15px] font-bold text-brand">
+        <button type="button" onClick={() => {
+            setSalvo(false);
+            setAberto(true);
+          }} className="text-[15px] font-bold text-brand">
           Alterar ou remover esta aula
         </button>
         {aula.cancelada && (
@@ -87,6 +92,7 @@ export function AlterarAulaDoEstudio({
             Reativar esta aula
           </button>
         )}
+        {salvo && <Aviso tipo="ok">Salvo.</Aviso>}
         <Aviso>{erro}</Aviso>
       </div>
     );

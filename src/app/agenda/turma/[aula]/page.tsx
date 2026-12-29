@@ -50,6 +50,9 @@ async function Conteudo({ params }: { params: PageProps<"/agenda/turma/[aula]">[
             ? `Turno de trabalho · ${textoDaAula(aula.inicio, null).split(" às ")[0]}, ${emBrasilia(aula.inicio).hora} às ${emBrasilia(aula.fim).hora}`
             : `${textoDaAula(aula.inicio, null)} · ${aula.alunos.length} de ${aula.vagas} vagas`}
         </span>
+        {!aula.cancelada && (
+          <span className="text-[15px] font-semibold">{estudio?.equipe.find((m) => m.personalId === aula.professorId)?.nome ?? "Sem professor"}</span>
+        )}
         {aula.chamadaEm && !aula.turno && <span className="mt-1 text-[13px] font-bold">Chamada feita</span>}
       </section>
       {/* Decisão 127: tocou a aula na agenda → marca a reposição de um aluno aqui. */}

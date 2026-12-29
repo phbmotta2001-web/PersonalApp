@@ -30,8 +30,9 @@ export function filtrar(turmas: TurmaDoEstudio[], f: Filtro) {
   );
 }
 
-export function useFiltro() {
-  return useState<Filtro>(FILTRO_INICIAL);
+/** `dias`: os que já vêm marcados (na remoção, nenhum). */
+export function useFiltro(dias = FILTRO_INICIAL.dias) {
+  return useState<Filtro>({ ...FILTRO_INICIAL, dias });
 }
 
 /** Quais horários da semana (decisão 68): tipo, modalidade, dias e "começando das … às …". */

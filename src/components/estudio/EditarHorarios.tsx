@@ -53,13 +53,15 @@ export function EditarHorarios({ estudio, hoje, atualizar }: { estudio: EstudioC
 
 function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atualizar: () => void; fechar: () => void }) {
   const [extras, setExtras] = useState(false);
-  const [filtro, setFiltro] = useFiltro();
+  // Decisão 183: nada marcado no começo, para não apagar a grade inteira por engano.
+  const [filtro, setFiltro] = useFiltro([]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const alvo = filtrar(estudio.turmas, filtro);
   const comAlunos = alvo.filter((t) => t.alunos.length > 0).length;
+  const quantos = new Set(alvo.flatMap((t) => t.alunos)).size;
   const remover = async (ids: string[], pergunta: string, depois?: () => void) => {
-    if (!(await confirmar(pergunta))) return;
+    if (!(await confirmar(pergunta, { botao: "Remover", perigo: true }))) return;
     iniciar(async () => {
       setAviso(null);
       const r = await encerrarTurmas(ids);
@@ -110,14 +112,16 @@ function Remover({ estudio, atualizar, fechar }: { estudio: EstudioCompleto; atu
         <>
           <FiltroDeHorarios turmas={estudio.turmas} valor={filtro} mudar={setFiltro} />
           <p className="text-[15px] text-ink-2">
-            {alvo.length === 0
+            {filtro.dias.length === 0
+              ? "Escolha os dias para ver o que sai da grade."
+              : alvo.length === 0
               ? "Nenhum horário encontrado com essas escolhas."
-              : `Vai remover ${plural(alvo.length, "horário", "horários")} que se repetem toda semana${comAlunos ? ` (${comAlunos} com alunos, que saem da turma)` : ""}.`}
+              : `Vai remover ${plural(alvo.length, "horário", "horários")} que ${alvo.length === 1 ? "se repete" : "se repetem"} toda semana${comAlunos ? ` (${comAlunos} com alunos, que saem da turma)` : ""}.`}
           </p>
           <button
             type="button"
             disabled={ocupado || alvo.length === 0}
-            onClick={() => remover(alvo.map((t) => t.id), `Remover ${plural(alvo.length, "horário", "horários")}? Não dá para desfazer.`, fechar)}
+            onClick={() => remover(alvo.map((t) => t.id), `Remover ${plural(alvo.length, "horário", "horários")}? ${quantos ? `${plural(quantos, "aluno sai", "alunos saem")} dessas turmas. ` : ""}Não dá para desfazer.`, fechar)}
             className={BOTAO_VERMELHO}
           >
             {ocupado ? "Removendo…" : "Remover"}

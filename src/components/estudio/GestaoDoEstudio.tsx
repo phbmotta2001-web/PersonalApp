@@ -4,7 +4,7 @@ import { CampoDeHora, CampoDeOpcao } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
 import { confirmar } from "../Confirmacao";
 import { ConvidarParaOPBellNoEstudio } from "../ConvidarParaOPBell";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   convidarProfessor,
   removerAlunoEstudio,
@@ -46,6 +46,7 @@ export function GestaoDoEstudio({
   financeiro,
   agenda,
   complemento,
+  urgente,
   resumo,
   pagamentos,
   professores,
@@ -62,6 +63,8 @@ export function GestaoDoEstudio({
   agenda?: React.ReactNode;
   /** Partes montadas no servidor que vão junto da aba (férias e faltas, reposição). */
   complemento?: React.ReactNode;
+  /** Pedidos de substituição que ninguém assumiu ainda (Agenda e Professores): no topo. */
+  urgente?: React.ReactNode;
   /** Alunos: quem precisa de atenção e os comunicados. Financeiro: os números do mês. */
   resumo?: React.ReactNode;
   /** Só na aba Financeiro: o mês ("AAAA-MM"), hoje e os dados. */
@@ -90,18 +93,22 @@ export function GestaoDoEstudio({
                 alunoId={id}
                 turmas={estudio.turmas.filter((t) => t.tipo === "turma")}
                 escolhidas={[]}
-                atualizar={() => router.refresh()}
+                // Decisão 183: cadastrou, vai para a ficha do aluno, onde se começa a cobrar.
+                atualizar={() => router.push(`/estudio/${estudio.id}?aba=alunos&cadastrar=${id}`)}
                 gravar={matricularExperimental}
               />
             )}
           />
         </>
       )}
+      {/* Decisão 183: aula sem professor por falta ou férias é urgente, vem antes de tudo. */}
+      {aba === "agenda" && urgente}
       {/* Decisão 182: a grade primeiro; dia fechado, reposições e faltas vêm depois dela. */}
       {aba === "agenda" && agenda}
       {/* Decisão 68: sem lista de turmas; a agenda mostra tudo e "Editar" adiciona, remove e dá professor. */}
       {aba === "agenda" && <EditarHorarios estudio={estudio} hoje={hoje} atualizar={() => router.refresh()} />}
       {aba === "agenda" && complemento}
+      {aba === "equipe" && urgente}
       {aba === "equipe" && <Equipe estudio={estudio} resumo={professores ?? []} atualizar={() => router.refresh()} />}
       {aba === "alunos" && <Alunos estudio={estudio} pagamentos={pagamentos} hoje={hoje} cadastrar={cadastrar} resumo={resumo} atualizar={() => router.refresh()} />}
       {aba === "financeiro" && financeiro && <FinanceiroDoEstudio estudio={estudio} {...financeiro} resumo={resumo} />}
@@ -337,7 +344,17 @@ function Alunos({
 }) {
   const [texto, setTexto] = useState("");
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
-  const [aberto, setAberto] = useState<string | null>(null);
+  // Decisão 183: recém-cadastrado pela aula experimental: a ficha dele já abre, para começar a cobrar.
+  const [novo, setNovo] = useState<string | null>(estudio.alunos.some((a) => a.id === cadastrar) ? cadastrar! : null);
+  const [aberto, setAberto] = useState<string | null>(novo);
+  useEffect(() => {
+    if (novo) document.getElementById(`aluno-${novo}`)?.scrollIntoView({ block: "start" });
+  }, [novo, estudio.alunos.length]);
+  const terminouCadastro = (id: string) => {
+    setNovo(id);
+    setAberto(id);
+    atualizar();
+  };
   const [filtro, setFiltro] = useState<PagamentoDoAluno["situacao"] | null>(null);
   const [busca, setBusca] = useState("");
   const [erroPagamento, setErroPagamento] = useState<string | null>(null);
@@ -409,7 +426,7 @@ function Alunos({
         inicial={cadastrar}
         atualizar={atualizar}
         escolherTurmas={(id) => (
-          <TurmasDoAluno alunoId={id} turmas={estudio.turmas.filter((t) => t.tipo === "turma")} escolhidas={[]} atualizar={atualizar} gravar={matricularExperimental} />
+          <TurmasDoAluno alunoId={id} turmas={estudio.turmas.filter((t) => t.tipo === "turma")} escolhidas={[]} atualizar={() => terminouCadastro(id)} gravar={matricularExperimental} />
         )}
       />
 
@@ -417,7 +434,7 @@ function Alunos({
 
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-[17px] font-bold">
-          {filtro ? `${SITUACAO_PAGAMENTO[filtro].rotulo} (${lista.length})` : `Alunos (${estudio.alunos.length})`}
+          {filtro ? `${SITUACAO_PAGAMENTO[filtro].rotulo} (${lista.length})` : `Alunos (${lista.length})`}
         </h2>
         {filtro && (
           <button type="button" onClick={() => setFiltro(null)} className="min-h-11 text-[15px] font-bold text-brand">
@@ -441,7 +458,7 @@ function Alunos({
             const cobrar = p && (p.situacao === "devendo" || p.situacao === "vencendo") && p.cobrancaId;
             const fimPlano = estudio.config.tipo === "estudio" ? fimDoPlano(a.planoMeses, a.planoInicio, hoje) : null;
             return (
-              <li key={a.id} className={`flex flex-col gap-2 rounded-[24px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
+              <li key={a.id} id={`aluno-${a.id}`} className={`flex scroll-mt-4 flex-col gap-2 rounded-[24px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
                 <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setAberto(aberto === a.id ? null : a.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <span className="min-w-0 flex-1">
@@ -450,7 +467,12 @@ function Alunos({
                       {professoresDe(a.turmas) && <span className="font-normal text-ink-2"> · {professoresDe(a.turmas)}</span>}
                     </span>
                     <span className="block text-[13px] text-ink-3">
-                      {a.turmas.length ? a.turmas.map((id) => (turmaPorId.get(id) ? rotuloDaTurma(turmaPorId.get(id)!) : "")).join(" · ") : "Sem turma"}
+                      {a.turmas.length ? [...a.turmas]
+                            .map((id) => turmaPorId.get(id))
+                            .filter((t) => !!t)
+                            .sort((x, y) => x.diaSemana - y.diaSemana || x.inicioMin - y.inicioMin)
+                            .map((t) => rotuloDaTurma(t))
+                            .join(" · ") : "Sem turma"}
                     </span>
                   </span>
                   <span className="text-ink-3" aria-hidden="true">
@@ -501,9 +523,15 @@ function Alunos({
                 )}
                 {aberto === a.id && (
                   <div className="flex flex-col gap-2.5 rounded-[16px] bg-surface-2 p-3">
-                    <FichaDoAlunoEstudio alunoId={a.id} />
                     {!a.comApp && <ConviteDoAlunoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} />}
+                    {novo === a.id && (
+                      <Aviso tipo="ok">
+                        {a.nome.split(" ")[0]} já está na turma.{estudio.config.tipo === "estudio" && !a.diaVencimento ? " Falta só começar a cobrar a mensalidade, aqui embaixo." : ""}
+                      </Aviso>
+                    )}
+                    {/* Decisão 183: a mensalidade antes das anotações, é o que a recepção mais usa. */}
                     {estudio.config.tipo === "estudio" && <MensalidadeDoAluno estudio={estudio} aluno={a} />}
+                    <FichaDoAlunoEstudio alunoId={a.id} />
                     <RemoverAluno alunoId={a.id} nome={a.nome} comApp={a.comApp} atualizar={atualizar} />
                   </div>
                 )}
@@ -542,7 +570,7 @@ function Alunos({
               const fora = r.linhas - r.criados;
               setAviso({
                 tipo: "ok",
-                texto: `${r.criados} aluno${r.criados === 1 ? "" : "s"} cadastrado${r.criados === 1 ? "" : "s"}.${fora > 0 ? ` ${fora} já estavam na lista ou sem nome válido.` : ""} Toque no nome de cada um, na lista acima, para escolher dia e horário.`,
+                texto: `${r.criados} aluno${r.criados === 1 ? "" : "s"} cadastrado${r.criados === 1 ? "" : "s"}.${fora > 0 ? ` ${fora} ${fora === 1 ? "já estava" : "já estavam"} na lista ou sem nome válido.` : ""} Toque no nome de cada um, na lista acima, para escolher dia e horário.`,
               });
               setTexto("");
               atualizar();

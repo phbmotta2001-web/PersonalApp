@@ -816,7 +816,8 @@ function contasDoMes(estudio: EstudioCompleto, mes: string, hoje: string, dados:
       ? []
       : estudio.alunos
           // Todo aluno ativo com plano entra na previsão do mês, mesmo sem dia de vencimento (vencimento vazio).
-          .filter((x) => cobrancaNoMes(estudio, x, mes) > 0 && !ativas.some((c) => c.alunoId === x.id))
+          // Decisão 183: quem teve a mensalidade cancelada neste mês não volta como previsão.
+          .filter((x) => cobrancaNoMes(estudio, x, mes) > 0 && !dados.mensalidades.some((c) => c.alunoId === x.id))
           .map((x) => ({
             id: `prevista-${x.id}`,
             alunoId: x.id,
@@ -1170,7 +1171,7 @@ export function FinanceiroDoEstudio({
         )}
       </div>
 
-      <div role="tablist" aria-label="Partes do financeiro" className="flex gap-1.5 *:flex-auto">
+      <div role="tablist" aria-label="Partes do financeiro" className="flex gap-1 *:min-w-0 *:flex-auto min-[375px]:gap-1.5">
         {(
           [
             ["resumo", "Resumo"],
@@ -1187,7 +1188,7 @@ export function FinanceiroDoEstudio({
               role="tab"
               aria-selected={parte === v}
               onClick={() => setParte(v)}
-              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-2 text-[15px] font-bold ${parte === v ? "border-estudio bg-estudio text-white dark:bg-estudio-fundo" : "border-line bg-surface text-ink-2"}`}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-1 text-[14px] font-bold min-[375px]:px-2 min-[375px]:text-[15px] ${parte === v ? "border-estudio bg-estudio text-white dark:bg-estudio-fundo" : "border-line bg-surface text-ink-2"}`}
             >
               {rotulo}
               {v === "receber" && semPagar > 0 && (
@@ -1214,7 +1215,7 @@ export function FinanceiroDoEstudio({
       )}
       {parte === "pagar" && (
         <>
-          <Professores estudio={estudio} mes={mes} dados={dados} atualizar={() => router.refresh()} />
+          <Professores estudio={estudio} mes={mes} hoje={hoje} dados={dados} atualizar={() => router.refresh()} />
           {!academia && <CustoComProfissionais estudio={estudio} custos={custos} previsto={previsao != null} receita={receitaPrevista} />}
         </>
       )}
@@ -1248,7 +1249,7 @@ function baseDoPercentual(estudio: EstudioCompleto, professorId: string) {
   return { alunos, base: Math.round(base) };
 }
 
-function Professores({ estudio, mes, dados, atualizar }: { estudio: EstudioCompleto; mes: string; dados: FinanceiroDoMes; atualizar: () => void }) {
+function Professores({ estudio, mes, hoje, dados, atualizar }: { estudio: EstudioCompleto; mes: string; hoje: string; dados: FinanceiroDoMes; atualizar: () => void }) {
   const [ocupado, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const modelo = estudio.config.pagamentoModelo;
@@ -1257,6 +1258,8 @@ function Professores({ estudio, mes, dados, atualizar }: { estudio: EstudioCompl
     const aulas = `${p.aulas} aula${p.aulas === 1 ? "" : "s"}`;
     if (modelo === "hora") return `${aulas} · ${horas} h`;
     if (modelo === "aula_comissao") return `${aulas} · ${p.presencas} presença${p.presencas === 1 ? "" : "s"}`;
+    // Decisão 183: num mês que já passou, as turmas de hoje não explicam aquele valor.
+    if (mes < hoje.slice(0, 7)) return "Pelas turmas e mensalidades daquele mês";
     // Decisão 86: a conta do percentual, por extenso (alunos, % e a base), e o que vem à parte.
     const b = baseDoPercentual(estudio, p.personalId);
     const pct = estudio.equipe.find((m) => m.personalId === p.personalId)?.valores.percentual ?? estudio.config.valores.percentual ?? 0;

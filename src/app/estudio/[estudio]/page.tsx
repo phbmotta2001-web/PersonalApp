@@ -113,6 +113,7 @@ async function Conteudo({
           cadastrar={typeof cadastrar === "string" ? cadastrar : undefined}
           agenda={qual === "agenda" ? await agendaDaAba(estudio, hoje, dia, semana, ver === "fixa") : undefined}
           complemento={await complementoDaAba(estudio, qual)}
+          urgente={qual === "agenda" || qual === "equipe" ? <ReposicoesAbertas reposicoes={await reposicoesAbertas(estudio.id)} podeAssumir={false} /> : undefined}
         />
         </>
         )}
@@ -160,15 +161,13 @@ async function complementoDaAba(estudio: NonNullable<Awaited<ReturnType<typeof l
   if (aba !== "agenda" && aba !== "equipe") return null;
   const hoje = emBrasilia(new Date().toISOString()).data;
   // Fechar o estúdio num dia é coisa do dia a dia: fica na Agenda (Ajustes é para o padrão).
-  const [ausencias, reposicoes, fechados] = await Promise.all([
+  const [ausencias, fechados] = await Promise.all([
     ausenciasDoEstudio(estudio.id),
-    reposicoesAbertas(estudio.id),
     aba === "agenda" ? lerDiasFechados(estudio.id, hoje) : Promise.resolve(null),
   ]);
   return (
     <>
       {fechados && <DiasFechados estudioId={estudio.id} hoje={hoje} dias={fechados} />}
-      <ReposicoesAbertas reposicoes={reposicoes} podeAssumir={false} />
       <AusenciasDoEstudio
         estudioId={estudio.id}
         estudioNome={estudio.nome}

@@ -42,7 +42,7 @@ export function FichaDoAlunoEstudio({ alunoId }: { alunoId: string }) {
   if (!ficha) return <p className="text-[15px] text-ink-3">Abrindo a ficha…</p>;
 
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
       {/* Decisão 100: quantas reposições o aluno tem para usar. */}
       {ficha.reposicoes && (
       <div className={CAIXA + " sm:col-span-2"}>
