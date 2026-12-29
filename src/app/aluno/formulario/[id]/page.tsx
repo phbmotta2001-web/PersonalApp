@@ -21,7 +21,7 @@ const AJUDA = {
 // Decisão 97: o aluno responde um formulário do estúdio (ParQ, anamnese ou pesquisa).
 export default function PaginaFormulario({ params }: PageProps<"/aluno/formulario/[id]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <TopoDoAluno titulo="Formulário" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />

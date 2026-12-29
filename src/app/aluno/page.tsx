@@ -241,7 +241,7 @@ async function Conteudo() {
   const urgente = (c: (typeof cobrancas)[number]) => situacaoDaCobranca(c, hoje) === "atrasada" && !c.alunoAvisouEm;
 
   return (
-    <div className="flex flex-1 flex-col pb-28">
+    <div className="flex flex-1 flex-col pb-28 lg:pb-12">
       <FaixaDoTopo nome={conta.perfil.nomeCompleto.split(" ")[0]} data={`${DIAS[diaDaSemana(hoje)].curto.toLowerCase()}, ${dataCurta(hoje)}`} />
       {/* Atualiza sozinho quando a aula começa ou termina. */}
       <AtualizarNaHora
@@ -250,7 +250,9 @@ async function Conteudo() {
       />
 
       {/* Decisões 108 e 113: a aula acontecendo agora e tudo o que precisa do aluno, antes de qualquer outra coisa. */}
-      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 py-5 empty:hidden">
+      {/* Decisão 187: no computador, os pedidos em cima e, embaixo, a próxima aula ao lado do resto. */}
+      <div className="contents lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8 lg:pt-8">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 py-5 empty:hidden lg:col-span-2 lg:-mb-4 lg:block lg:max-w-none lg:columns-2 lg:p-0 lg:*:mb-4 lg:*:break-inside-avoid lg:has-[>:only-child]:columns-1">
       {/* Decisão 171: criou a conta pelo link do personal e ainda não aceitou. */}
       {convite && <ConvitePendente codigo={convite.codigo} personal={convite.personal} falta={perfilCompleto(conta) ? null : juntarComE(faltaNoPerfil(conta))} />}
 
@@ -381,7 +383,7 @@ async function Conteudo() {
         <DestaqueSemAula titulo="Nenhuma aula marcada" texto="Quando houver uma aula sua, ela aparece aqui." />
       )}
 
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-5 text-white *:empty:hidden">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-5 text-white *:empty:hidden lg:max-w-none lg:p-0">
         {(personais.length > 0 || estudios.length > 0) && <SemanaDoAluno hoje={diaDaSemana(hoje)} dias={semana} />}
         <NumerosDoAluno lista={numeros} />
         {cobrancas.filter((c) => !urgente(c)).map(cobranca)}
@@ -421,6 +423,7 @@ async function Conteudo() {
         })}
 
         <SeusProfessores lista={professores} conversa={Object.fromEntries(personais.map((p) => [p.vinculoId, linkWhatsapp(p.whatsapp, `Oi, ${p.nome.split(" ")[0]}!`)]))} />
+      </div>
       </div>
     </div>
   );

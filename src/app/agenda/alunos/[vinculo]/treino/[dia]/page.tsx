@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 // Decisões 114 e 136: um treino do aluno (nome, dias da semana, o que será trabalhado e os exercícios).
 export default function PaginaTreinoDoDia({ params, searchParams }: PageProps<"/agenda/alunos/[vinculo]/treino/[dia]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
       </Suspense>

@@ -1148,7 +1148,7 @@ export function FinanceiroDoEstudio({
           <Link href={link(-1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line font-bold" aria-label="Mês anterior">
             ‹
           </Link>
-          <h2 className="flex-1 text-center first-letter:uppercase">
+          <h2 className="flex-1 text-center first-letter:uppercase lg:w-56 lg:flex-none">
             {NOMES_MES[m - 1]} de {a}
           </h2>
           <Link href={link(1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line font-bold" aria-label="Próximo mês">

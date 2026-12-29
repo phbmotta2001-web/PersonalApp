@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // Decisão 105: ParQ e anamnese do personal, na mesma tela dos formulários do estúdio.
 export default function PaginaFormularios() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Cabecalho titulo="ParQ e anamnese">
         <BotaoVoltar reserva="/agenda/conta" className="hover:bg-surface-2" />
       </Cabecalho>

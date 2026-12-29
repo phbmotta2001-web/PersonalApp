@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 // as configurações da conta ficam no botão de cima.
 export default function PaginaMeuPerfil() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-3xl lg:pt-6">
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>

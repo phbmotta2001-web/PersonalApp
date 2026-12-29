@@ -14,13 +14,13 @@ export interface ProximaAula {
 }
 
 const FAIXA = "bg-lime text-[#12261b]";
-const DENTRO = "mx-auto w-full max-w-md px-5";
+const DENTRO = "mx-auto w-full max-w-md px-5 lg:max-w-5xl lg:px-8";
 
 export function FaixaDoTopo({ nome, data }: { nome: string; data: string }) {
   return (
     <header className={FAIXA}>
-      <div className={`${DENTRO} flex justify-between pt-5 pb-1 text-[17px] font-semibold`}>
-        <h1 className="inicio-texto">Bora, {nome}</h1>
+      <div className={`${DENTRO} flex justify-between pt-5 pb-1 text-[17px] lg:items-baseline lg:pt-7 lg:pb-6 font-semibold`}>
+        <h1 className="inicio-texto lg:text-[22px]">Bora, {nome}</h1>
         <p>{data}</p>
       </div>
     </header>
@@ -29,7 +29,7 @@ export function FaixaDoTopo({ nome, data }: { nome: string; data: string }) {
 
 function Fundo({ children, rotulo }: { children: React.ReactNode; rotulo: string }) {
   return (
-    <section className={`${FAIXA} relative overflow-hidden`} style={{ marginTop: -1 }} aria-label={rotulo}>
+    <section className={`${FAIXA} relative overflow-hidden lg:rounded-[6px]`} style={{ marginTop: -1 }} aria-label={rotulo}>
       <div className={`${DENTRO} relative pt-6 pb-6`}>
         {/* O sino do símbolo do P-Bell, bem grande, saindo da tela. */}
         <svg viewBox="500 525 360 355" aria-hidden="true" className="absolute -top-4 -right-20 w-[330px] fill-[#b3dc50]">
@@ -49,7 +49,7 @@ export function DestaqueDaAula({ aula }: { aula: ProximaAula }) {
     <Fundo rotulo="Próxima aula">
       <p className="letra text-[40px] leading-none">{aula.dia}</p>
       <p className="letra -ml-1 flex items-baseline gap-2 leading-[0.86]" aria-label={`às ${aula.hora}`}>
-        <span className="text-[190px] tracking-[-0.04em]">{Number(h)}</span>
+        <span className="text-[190px] tracking-[0.03em]">{Number(h)}</span>
         <span className="text-[76px]">h{m !== "00" && m}</span>
       </p>
       <p className="letra mt-3 text-[30px] leading-[1.05] break-words">{aula.titulo}</p>

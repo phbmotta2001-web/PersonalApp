@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PaginaHorarios() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Cabecalho titulo="Horários de trabalho">
         <BotaoVoltar reserva="/agenda/conta" className="hover:bg-surface-2" />
       </Cabecalho>

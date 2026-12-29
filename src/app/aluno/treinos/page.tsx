@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function PaginaTreinosDoAluno() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
       <TopoDoAluno titulo="Treinos" />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
@@ -62,14 +62,15 @@ async function Conteudo() {
   const variosPersonais = comTreino.length > 1;
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
+    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:px-8 lg:pt-8 lg:pb-12">
       {comTreino.length === 0 && (
-        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
+        <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3 lg:col-span-2">
           {personais.length === 0
             ? "Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal."
             : "Seu personal ainda não montou seus treinos. Quando montar, eles aparecem aqui."}
         </p>
       )}
+      <div className="contents lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-5">
       {comTreino.flatMap(({ p, treino, feitos }) =>
         [...treino.treinos]
           .filter((t) => t.foco || (treino.exercicios[t.n]?.length ?? 0) > 0)
@@ -103,9 +104,11 @@ async function Conteudo() {
             );
           }),
       )}
+      </div>
 
       {historico.length > 0 && (
         <>
+          <div className="contents lg:flex lg:flex-col lg:gap-4">
           <h2 className="letra pt-4 text-[34px] leading-none">Minha evolução</h2>
           <div className="grid grid-cols-2 gap-5">
             <div className="flex flex-col">
@@ -124,9 +127,12 @@ async function Conteudo() {
             </div>
           </div>
           <EvolucaoDasCargas pontos={pontos} destaque />
+          </div>
 
+          <div className="contents lg:flex lg:flex-col lg:gap-4">
           <h2 className="letra pt-4 text-[34px] leading-none">Treinos feitos</h2>
           <TreinosFeitosLista itens={historico} hoje={hoje} quem="aluno" />
+          </div>
         </>
       )}
     </div>

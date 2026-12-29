@@ -202,7 +202,7 @@ async function Conteudo() {
             <Icone nome="certo" className="size-4" /> Tudo em dia por aqui.
           </p>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-1.5 lg:grid lg:grid-cols-2">
             {recemChegados.map((a) => (
               <Pendencia key={a.vinculoId} href={`/agenda/alunos/${a.vinculoId}/matricula`} icone="calendario" tom="text-brand">
                 {a.semConta ? (
@@ -344,7 +344,7 @@ async function Conteudo() {
             <div>
               <p className="text-[15px] font-semibold text-lime">{quando(turma.inicio, turma.fim)}</p>
               <div className="mt-1 flex items-center gap-4">
-                <p className="letra shrink-0 text-[72px] leading-[0.9] tabular-nums" aria-label={`às ${emBrasilia(turma.inicio).hora}`}>
+                <p className="letra shrink-0 text-[72px] leading-[0.9] tracking-[0.07em]" aria-label={`às ${emBrasilia(turma.inicio).hora}`}>
                   {horaCurta(emBrasilia(turma.inicio).hora)}
                 </p>
                 <div className="min-w-0 flex-1">
@@ -370,7 +370,7 @@ async function Conteudo() {
             <div>
               <p className="text-[15px] font-semibold text-lime">{quando(proxima.inicio, proxima.fim)}</p>
               <div className="mt-1 flex items-center gap-4">
-                <p className="letra shrink-0 text-[72px] leading-[0.9] tabular-nums" aria-label={`às ${emBrasilia(proxima.inicio).hora}`}>
+                <p className="letra shrink-0 text-[72px] leading-[0.9] tracking-[0.07em]" aria-label={`às ${emBrasilia(proxima.inicio).hora}`}>
                   {horaCurta(emBrasilia(proxima.inicio).hora)}
                 </p>
                 <div className="min-w-0 flex-1">
@@ -458,7 +458,7 @@ async function Conteudo() {
                     <span className="block truncate text-[15px] font-semibold">{a.nome}</span>
                     {a.detalhe && <span className="block truncate text-[13px] text-ink-3">{a.detalhe}</span>}
                   </span>
-                  <span className="letra shrink-0 text-[24px] tabular-nums">{horaCurta(emBrasilia(a.inicio).hora)}</span>
+                  <span className="letra shrink-0 text-[24px] tracking-[0.05em]">{horaCurta(emBrasilia(a.inicio).hora)}</span>
                 </Link>
               </li>
             ))}

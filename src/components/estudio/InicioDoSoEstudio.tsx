@@ -35,7 +35,7 @@ export function InicioDoSoEstudio({
   return (
     <>
     <TopoDaArea titulo={`Olá, ${nome.split(" ")[0]}`} sub={estudios.map((e) => e.nome).join(" · ")} />
-    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:mx-auto lg:w-full lg:max-w-2xl lg:px-8 lg:pt-6">
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:w-full lg:max-w-3xl lg:px-8 lg:pt-6">
 
       {/* Decisão 108: o que precisa do professor fica em cima. */}
       {emAndamento}
@@ -43,7 +43,7 @@ export function InicioDoSoEstudio({
 
       {proxima && (
         <Link href={`/agenda/turma/${proxima.id}`} className="flex items-center gap-4 rounded-[24px] bg-deep p-5 text-on-deep">
-          <span className="letra shrink-0 text-[64px] leading-[0.9] tabular-nums">{emBrasilia(proxima.inicio).hora}</span>
+          <span className="letra shrink-0 text-[64px] leading-[0.9] tracking-[0.07em]">{emBrasilia(proxima.inicio).hora}</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold text-lime">Próxima aula</span>
             <span className="letra block text-[26px] leading-tight break-words">{proxima.modalidade}</span>

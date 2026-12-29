@@ -34,8 +34,8 @@ export function PaginaDePerfil({
   const cursos = linhas(p.cursos);
   const detalhes = [papel, p.idade != null && `${p.idade} anos`, p.cref && `CREF ${p.cref}`].filter(Boolean).join(" · ");
   return (
-    <article className="flex flex-col pb-28">
-      <div className="relative h-36 overflow-hidden bg-gradient-to-br from-brand to-deep lg:rounded-b-[24px]">
+    <article className="flex flex-col pb-28 lg:pb-12">
+      <div className="relative h-36 overflow-hidden bg-gradient-to-br from-brand to-deep lg:h-48 lg:rounded-[6px]">
         {p.principal && (
           // eslint-disable-next-line @next/next/no-img-element -- a própria foto, desfocada, vira a capa
           <img src={enderecoDaFoto(p.principal)} alt="" className="size-full scale-125 object-cover opacity-70 blur-xl" />

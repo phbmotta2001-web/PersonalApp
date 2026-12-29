@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 // Decisão 117: o relatório do mês de um aluno, para o personal ver e escolher se envia.
 export default function PaginaRelatorioDoAluno({ params, searchParams }: PageProps<"/agenda/alunos/[vinculo]/relatorio">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
       </Suspense>

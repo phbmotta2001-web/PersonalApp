@@ -20,13 +20,15 @@ export const metadata: Metadata = {
 export default function PaginaPerfilAluno({ searchParams }: PageProps<"/perfil">) {
   return (
     <AreaDoAluno>
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
       {/* O perfil depende de quem está logado, então é lido a cada visita. */}
       <TopoDoAluno titulo="Perfil" />
+      <div className="flex flex-1 flex-col lg:max-w-2xl lg:px-[14px] lg:pt-4">
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
-      <div className="h-20" aria-hidden="true" />
+      </div>
+      <div className="h-20 lg:h-12" aria-hidden="true" />
       <BarraDoAluno />
     </div>
     </AreaDoAluno>

@@ -64,11 +64,13 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
       </nav>
 
       {/* A faixa de cima: o nome da tela e, no celular, a saída (no computador ela fica na coluna). */}
+      <div className={`mx-auto w-full ${aba === "agenda" ? "" : "max-w-6xl"}`}>
       <TopoDaArea
         sobre={`${nome} · Coordenação`}
         titulo={ABAS_DA_COORDENACAO.find((a) => a.valor === aba)?.rotulo}
         aoLado={<div className="self-start lg:hidden">{saida}</div>}
       />
+      </div>
 
       {/* Celular: barra de abas */}
       <NavGrudada

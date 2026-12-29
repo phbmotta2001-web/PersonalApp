@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function PaginaDoProfessor({ params }: PageProps<"/aluno/professor/[id]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-3xl lg:pt-6">
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>

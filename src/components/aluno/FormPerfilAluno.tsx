@@ -469,7 +469,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
         </Link>
       </div>
 
-      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto flex flex-col gap-2 border-t border-line bg-surface px-[18px] pt-3 pb-3.5">
+      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] lg:bottom-4 lg:mx-[18px] lg:rounded-[6px] lg:border-t-0 mt-auto flex flex-col gap-2 border-t border-line bg-surface px-[18px] pt-3 pb-3.5">
         {voltar && completo && !mudouAlgo && estudioDoConvite ? (
           <EntrarNoEstudioPeloPerfil voltar={voltar} codigo={estudioDoConvite.codigo} geral={estudioDoConvite.geral} />
         ) : voltar && completo && !mudouAlgo ? (
@@ -481,7 +481,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
             {ocupado ? "Salvando…" : "Salvar"}
           </button>
         )}
-        <p aria-live="polite" className="min-h-4 text-center text-[13px] text-ink-3">
+        <p aria-live="polite" className="min-h-4 text-center text-[13px] text-ink-3 lg:min-h-0 lg:empty:-mt-2">
           {problemas.length > 0
             ? `Para salvar: ${frase(problemas)}`
             : aviso && !(aviso.tipo === "ok" && mudouAlgo)

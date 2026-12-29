@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PaginaEditarAlunoSemConta({ params }: PageProps<"/agenda/alunos/[vinculo]/editar">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>

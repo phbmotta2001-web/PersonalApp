@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function PaginaFichaDoAluno({ params }: PageProps<"/agenda/alunos/[vinculo]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-4xl">
       <Cabecalho titulo="Aluno">
         <BotaoVoltar reserva="/agenda/alunos" className="hover:bg-surface-2" />
       </Cabecalho>
@@ -131,8 +131,8 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   return (
     <>
     {/* Decisão 182: o nome na faixa, com o que mais se faz a partir da ficha a um toque. */}
-    <div className="topo-area flex flex-col gap-3 px-[18px] pt-1 pb-4">
-      <div className="flex items-center gap-3">
+    <div className="topo-area flex flex-col gap-3 px-[18px] pt-1 pb-4 xl:flex-row xl:flex-wrap xl:items-center">
+      <div className="flex items-center gap-3 xl:flex-1">
         <Avatar nome={a.nomeCompleto} cor="av6" tamanho="medio" />
         <div className="min-w-0 flex-1">
           <h2 className="text-[30px]! leading-none! break-words">{a.nomeCompleto}</h2>
@@ -142,14 +142,14 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         </div>
       </div>
       {suspensaDesde ? (
-        <p className="text-[15px] font-bold text-bad">
+        <p className="text-[15px] font-bold text-bad xl:order-last xl:basis-full">
           Matrícula suspensa desde {new Date(`${suspensaDesde}T12:00:00`).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} · marque a
           mensalidade como paga para liberar
         </p>
       ) : (
-        atrasado && <p className="text-[15px] font-bold text-bad">Mensalidade atrasada</p>
+        atrasado && <p className="text-[15px] font-bold text-bad xl:order-last xl:basis-full">Mensalidade atrasada</p>
       )}
-      <div className="flex gap-2 *:flex-1">
+      <div className="flex gap-2 *:flex-1 xl:shrink-0 xl:*:px-5 xl:*:whitespace-nowrap">
         {a.whatsapp && (
           <a
             href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
@@ -172,11 +172,12 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
           {
             valor: "resumo",
             rotulo: "Resumo",
+            emColunas: true,
             conteudo: (
               <>
       {/* Restrições primeiro: é o que o personal precisa ver antes de tudo. */}
       <section
-        className={`flex items-start gap-3 rounded-[24px] p-4 ${a.restricoes ? "bg-gold-soft text-gold" : "bg-ok-soft text-ok"}`}
+        className={`flex items-start gap-3 rounded-[24px] p-4 lg:col-span-2 ${a.restricoes ? "bg-gold-soft text-gold" : "bg-ok-soft text-ok"}`}
       >
         <Icone nome="escudo" className="mt-0.5 size-5" />
         <div className="text-[15px]">
@@ -249,7 +250,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         </section>
       )}
 
-      <section className="grid grid-cols-2 gap-2" aria-label="Este mês">
+      <section className="grid grid-cols-2 gap-2 lg:col-span-2 xl:grid-cols-4" aria-label="Este mês">
         <Numero titulo="Aulas dadas no mês" valor={resumo.dadas} />
         <Numero titulo="Faltas no mês" valor={resumo.faltas} />
         <Numero titulo="Canceladas no mês" valor={resumo.canceladas} />
@@ -264,7 +265,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       <ReposicoesDoAluno lista={reposicoes} />
       <ReposicoesGuardadas lista={guardadas} />
 
-      <Link href={`/agenda/historico?aluno=${vinculo}`} className="self-end text-[15px] font-semibold text-brand">
+      <Link href={`/agenda/historico?aluno=${vinculo}`} className="self-end text-[15px] font-semibold text-brand lg:col-span-2 lg:justify-self-end">
         Ver calendário de aulas ›
       </Link>
 

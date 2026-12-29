@@ -84,8 +84,8 @@ export function FormulariosDoEstudio({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-[15px] text-ink-2">
+    <div className={`flex flex-col gap-3 ${personal ? "" : "lg:grid lg:grid-cols-2 lg:items-start"}`}>
+      <p className="text-[15px] text-ink-2 lg:col-span-2">
         {personal
           ? "O aluno responde no app e as respostas ficam na ficha dele. Aluno sem o app não recebe."
           : "Só a coordenação cria e edita. O aluno responde no app; você e os professores dele veem as respostas na ficha do aluno."}
@@ -97,7 +97,7 @@ export function FormulariosDoEstudio({
       <button
         type="button"
         onClick={() => setEditando("novo")}
-        className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand"
+        className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-dashed border-brand text-[15px] font-bold text-brand lg:col-span-2"
       >
         <Icone nome="mais" className="size-4" /> Novo formulário (pesquisa)
       </button>

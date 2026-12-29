@@ -131,7 +131,7 @@ export function SemanaDoEstudio({
         <Link href={linkSemana(somarDias(segunda, -7))} scroll={false} replace className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Semana anterior">
           ‹
         </Link>
-        <h2 className="flex-1 text-center text-[17px] font-extrabold">
+        <h2 className="flex-1 text-center text-[17px] font-extrabold lg:w-44 lg:flex-none">
           {dataCurta(segunda)} a {dataCurta(fim)}
         </h2>
         <Link href={linkSemana(somarDias(segunda, 7))} scroll={false} replace className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Próxima semana">

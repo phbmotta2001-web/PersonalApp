@@ -179,7 +179,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
               >
                 ‹
               </Link>
-              <h2 className="flex-1 text-center">{maiuscula(nomeDoMes)}</h2>
+              <h2 className="flex-1 text-center lg:w-56 lg:flex-none">{maiuscula(nomeDoMes)}</h2>
               {mes < ultimoMes ? (
                 <Link
                   href={`/agenda/calendario?ver=mes&mes=${somarMes(mes, 1)}`}
@@ -194,7 +194,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
               )}
             </>
           ) : (
-            <h2 className="flex-1">
+            <h2 className="flex-1 lg:flex-none lg:pr-3">
               {semanaN === 0 ? "Próximos 7 dias" : `${dataCurta(inicioSemana)} a ${dataCurta(somarDias(inicioSemana, 6))}`}
             </h2>
           )}

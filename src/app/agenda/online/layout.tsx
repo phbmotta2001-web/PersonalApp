@@ -8,7 +8,7 @@ import { ListaOnline } from "@/components/online/ListaOnline";
 export default function LayoutOnline({ children }: LayoutProps<"/agenda/online">) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row-reverse lg:items-start">
-      <div className="sem-sangria flex min-w-0 flex-col lg:flex-1 lg:px-8 lg:py-6">{children}</div>
+      <div className="sem-sangria flex min-w-0 flex-col lg:flex-1 lg:px-8 lg:pb-6">{children}</div>
       <ColunaDaLista raiz="/agenda/online">
         <Suspense fallback={<Carregando />}>
           <ListaOnline />

@@ -55,9 +55,30 @@ function Barra({ caminho }: { caminho: string }) {
   // A barra fica no layout da área: some nos formulários, questionários e no treino do dia.
   if (caminho && !TELAS_COM_BARRA.test(caminho)) return null;
   return (
+    <>
+    {/* Decisão 187: no computador, as abas viram um trilho à esquerda, como o do professor. */}
+    <nav aria-label="Principal" className="trilho-do-aluno fixed inset-y-0 left-0 z-20 hidden w-[96px] flex-col items-center gap-1.5 bg-[#0d2c21] py-5 text-[#c9e4d6] lg:flex">
+      <Link href="/aluno" aria-label="P-Bell" className="letra mb-4 grid size-11 place-items-center rounded-[6px] bg-lime text-[24px] text-[#12261b]">
+        P
+      </Link>
+      {ABAS.map((a, i) => (
+        <Link
+          key={a.href}
+          href={a.href}
+          onClick={() => tocar(a.href)}
+          aria-current={i === indice ? "page" : undefined}
+          className={`flex w-[84px] flex-col items-center gap-1 rounded-[6px] py-2.5 text-[13px] font-semibold ${
+            i === indice ? "bg-white/12 text-white shadow-[inset_4px_0_0_#c8f06a]" : "hover:bg-white/8 hover:text-white"
+          }`}
+        >
+          <Icone nome={a.icone} className="size-6" />
+          {a.rotulo}
+        </Link>
+      ))}
+    </nav>
     <NavGrudada
       aria-label="Principal"
-      className={`${teclado ? "hidden" : ""} barra-do-aluno barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
+      className={`${teclado ? "hidden" : ""} barra-do-aluno barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden`}
     >
       <ul className="relative mx-auto grid max-w-md grid-cols-5">
         <PilulaDasAbas indice={indice} total={ABAS.length} chave="aluno" />
@@ -81,5 +102,6 @@ function Barra({ caminho }: { caminho: string }) {
         })}
       </ul>
     </NavGrudada>
+    </>
   );
 }

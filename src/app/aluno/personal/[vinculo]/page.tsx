@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function PaginaMeuPersonal({ params }: PageProps<"/aluno/personal/[vinculo]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28 lg:max-w-2xl lg:pb-12">
       <TopoDoAluno titulo="Seu personal" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />

@@ -60,7 +60,7 @@ export function AgendarExperimental({
 
   if (!aberto)
     return (
-      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info">
+      <button type="button" onClick={() => setAberto(true)} className="rounded-[16px] border border-info bg-info-soft px-4 py-3 text-left font-bold text-info lg:self-start">
         + Agendar aula experimental
       </button>
     );

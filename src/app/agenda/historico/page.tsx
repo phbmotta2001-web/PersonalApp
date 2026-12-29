@@ -22,7 +22,7 @@ const dataValida = (d: unknown): d is string => typeof d === "string" && /^\d{4}
 
 export default function PaginaCalendario({ searchParams }: PageProps<"/agenda/historico">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-2xl">
       <Cabecalho titulo="Calendário de aulas">
         <BotaoVoltar reserva="/agenda/alunos" className="hover:bg-surface-2" />
       </Cabecalho>

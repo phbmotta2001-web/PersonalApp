@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function PaginaAulasDoAluno() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
       <TopoDoAluno titulo="Aulas" />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
@@ -57,7 +57,7 @@ async function Conteudo() {
   const agora = new Date().toISOString();
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
+    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:px-8 lg:pt-8 lg:pb-12 lg:[&>:only-child]:col-span-2">
       {blocos.length === 0 && estudios.length === 0 && (
         <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal.

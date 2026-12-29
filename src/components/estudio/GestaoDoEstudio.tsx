@@ -75,7 +75,7 @@ export function GestaoDoEstudio({
 }) {
   const router = useRouter();
   return (
-    <div className={`flex flex-col ${aba === "ajustes" ? "gap-2.5" : "gap-4"}`}>
+    <div className={`flex flex-col ${aba === "ajustes" ? "gap-2.5 lg:grid lg:grid-cols-2 lg:items-start" : "gap-4"}`}>
       {aba === "agenda" && (
         <>
           <AgendarExperimental
@@ -220,9 +220,9 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
   return (
     <section className="flex flex-col gap-3" aria-label="Professores">
       <h2 className="text-[17px] font-bold">Professores ({estudio.equipe.length})</h2>
-      <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
+      <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-0 lg:bg-transparent! lg:px-0">
         {estudio.equipe.map((m) => (
-          <li key={m.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
+          <li key={m.personalId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 lg:content-start lg:rounded-[6px] lg:bg-surface lg:p-4">
             <CorNaAgenda estudio={estudio} personalId={m.personalId} nome={m.nome} atualizar={atualizar} />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="font-semibold">{m.nome}</span>
@@ -285,7 +285,7 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
                 setCopiado(false);
               })
             }
-            className={ESTILO_BOTAO_PRINCIPAL + " sm:w-auto"}
+            className={ESTILO_BOTAO_PRINCIPAL + " lg:w-auto lg:self-start lg:px-8"}
           >
             {ocupado ? "Criando…" : "Criar link de convite"}
           </button>
@@ -451,14 +451,14 @@ function Alunos({
       {lista.length === 0 ? (
         <p className="text-ink-3">{filtro ? "Ninguém nesta situação." : busca ? "Nenhum aluno com esse nome." : "Nenhum aluno ainda."}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3">
           {lista.map((a) => {
             const p = pagamentos?.[a.id];
             const s = SITUACAO_PAGAMENTO[p?.situacao ?? "em_dia"];
             const cobrar = p && (p.situacao === "devendo" || p.situacao === "vencendo") && p.cobrancaId;
             const fimPlano = estudio.config.tipo === "estudio" ? fimDoPlano(a.planoMeses, a.planoInicio, hoje) : null;
             return (
-              <li key={a.id} id={`aluno-${a.id}`} className={`flex scroll-mt-4 flex-col gap-2 rounded-[24px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
+              <li key={a.id} id={`aluno-${a.id}`} className={`${aberto === a.id ? "lg:col-span-2" : ""} flex scroll-mt-4 flex-col gap-2 rounded-[24px] border border-l-[5px] border-line bg-surface px-4 py-3 ${pagamentos ? s.borda : ""}`}>
                 <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setAberto(aberto === a.id ? null : a.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <span className="min-w-0 flex-1">
