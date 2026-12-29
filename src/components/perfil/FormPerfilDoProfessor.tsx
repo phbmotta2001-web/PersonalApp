@@ -27,9 +27,17 @@ export function FormPerfilDoProfessor({ perfil }: { perfil: PerfilDoProfessor })
   const alternar = (e: string) =>
     mudar({ especializacoes: d.especializacoes.includes(e) ? d.especializacoes.filter((x) => x !== e) : [...d.especializacoes, e] });
   const cheia = d.especializacoes.length >= MAXIMO_DE_ESPECIALIZACOES;
+  /** As escolhidas mais a que está escrita em "Outra" (com a grafia da lista, se já existir nela). */
+  const comAOutra = () => {
+    const escrita = outra.trim();
+    if (!escrita) return d.especializacoes;
+    const igual = (x: string) => x.toLowerCase() === escrita.toLowerCase();
+    if (d.especializacoes.some(igual)) return d.especializacoes;
+    return [...d.especializacoes, ESPECIALIZACOES.find(igual) ?? escrita[0].toUpperCase() + escrita.slice(1)];
+  };
   const incluirOutra = () => {
-    const nome = outra.trim();
-    if (nome && !cheia && !d.especializacoes.some((x) => x.toLowerCase() === nome.toLowerCase())) mudar({ especializacoes: [...d.especializacoes, nome] });
+    if (cheia) return;
+    mudar({ especializacoes: comAOutra() });
     setOutra("");
   };
 
@@ -43,10 +51,14 @@ export function FormPerfilDoProfessor({ perfil }: { perfil: PerfilDoProfessor })
         className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
+          // Decisão 186: quem escreveu a especialização e foi direto em Salvar não perde o que escreveu.
+          const especializacoes = comAOutra();
+          if (especializacoes.length > MAXIMO_DE_ESPECIALIZACOES)
+            return setErro(`São até ${MAXIMO_DE_ESPECIALIZACOES} especializações. Tire uma para incluir "${outra.trim()}".`);
           iniciar(async () => {
             setErro(null);
             try {
-              const r = await salvarPerfilDeProfessor(d);
+              const r = await salvarPerfilDeProfessor({ ...d, especializacoes });
               if (!r.ok) return setErro(r.erro);
               router.replace("/agenda/perfil");
               router.refresh();
