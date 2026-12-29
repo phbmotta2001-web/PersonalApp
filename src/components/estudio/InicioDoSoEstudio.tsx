@@ -19,6 +19,7 @@ export function InicioDoSoEstudio({
   agora,
   emAndamento,
   experimentais,
+  semana,
 }: {
   nome: string;
   estudios: MeuEstudio[];
@@ -28,6 +29,8 @@ export function InicioDoSoEstudio({
   emAndamento?: React.ReactNode;
   /** Experimentais concluídas esperando a coordenação (decisão 93). */
   experimentais?: React.ReactNode;
+  /** Decisão 188: a semana aberta, só no computador. */
+  semana?: React.ReactNode;
 }) {
   const doDia = aulasHoje.filter((a) => !a.cancelada && Date.parse(a.fim) > agora.getTime());
   const proxima = doDia[0];
@@ -35,12 +38,15 @@ export function InicioDoSoEstudio({
   return (
     <>
     <TopoDaArea titulo={`Olá, ${nome.split(" ")[0]}`} sub={estudios.map((e) => e.nome).join(" · ")} />
-    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:w-full lg:max-w-3xl lg:px-8 lg:pt-6">
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-6 lg:pb-12">
 
       {/* Decisão 108: o que precisa do professor fica em cima. */}
+      <div className="flex flex-col gap-4 empty:hidden lg:col-span-2">
       {emAndamento}
       {experimentais}
+      </div>
 
+      <div className="flex flex-col gap-4">
       {proxima && (
         <Link href={`/agenda/turma/${proxima.id}`} className="flex items-center gap-4 rounded-[24px] bg-deep p-5 text-on-deep">
           <span className="letra shrink-0 text-[64px] leading-[0.9] tracking-[0.07em]">{emBrasilia(proxima.inicio).hora}</span>
@@ -83,11 +89,13 @@ export function InicioDoSoEstudio({
             ))}
           </ul>
         )}
-        <Link href="/agenda/calendario" className="flex min-h-11 items-center text-[15px] font-semibold text-brand">
+        <Link href="/agenda/calendario" className="flex min-h-11 items-center text-[15px] font-semibold text-brand lg:hidden">
           Ver a semana ›
         </Link>
       </section>
+      </div>
 
+      <div className="flex flex-col gap-4">
       <EstudioNoInicio estudios={estudios} aulasHoje={aulasHoje} agora={agora} />
       <InstalarApp />
       <AtivarNotificacoes texto="Receba os avisos do estúdio no celular." />
@@ -106,6 +114,8 @@ export function InicioDoSoEstudio({
           </span>
         </span>
       </Link>
+      </div>
+      {semana && <div className="hidden lg:contents">{semana}</div>}
     </div>
     </>
   );

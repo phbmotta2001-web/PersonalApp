@@ -15,11 +15,12 @@ export interface DiaDaSemanaNoInicio {
 }
 
 /** Decisão 175: os dias desta semana no Início; tocar abre o dia, com os horários livres para marcar reposição. */
-export function DiasDaSemana({ dias, hoje }: { dias: DiaDaSemanaNoInicio[]; hoje: string }) {
+export function DiasDaSemana({ dias, hoje, soAulas = false }: { dias: DiaDaSemanaNoInicio[]; hoje: string; /** Quem só dá aula no estúdio não marca aula: sem horários livres nem folga. */ soAulas?: boolean }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const d = dias.find((x) => x.data === aberto);
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-3" aria-label="Esta semana">
+    <>
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-3 lg:hidden" aria-label="Esta semana">
       <div className="grid grid-cols-7 gap-1">
         {dias.map((x) => (
           <button
@@ -89,5 +90,50 @@ export function DiasDaSemana({ dias, hoje }: { dias: DiaDaSemanaNoInicio[]; hoje
         </div>
       )}
     </section>
+
+    {/* Decisão 188: no computador, a semana inteira aberta, com as aulas de cada dia. */}
+    <section className="hidden rounded-[24px] border border-line bg-surface p-4 lg:order-last lg:col-span-2 lg:flex lg:flex-col lg:gap-3" aria-label="Esta semana">
+      <div className="flex items-baseline">
+        <h2 className="flex-1">Esta semana</h2>
+        <Link href="/agenda/calendario?ver=semana" className="text-[15px] font-semibold text-brand">
+          Agenda ›
+        </Link>
+      </div>
+      <ol className="grid grid-cols-7 gap-2">
+        {dias.map((x) => (
+          <li key={x.data} className={`flex min-h-52 min-w-0 flex-col gap-1.5 rounded-[6px] p-2 ${x.data === hoje ? "bg-brand-soft" : "bg-surface-2"}`}>
+            <Link
+              href={`/agenda/calendario?dia=${x.data}`}
+              aria-current={x.data === hoje ? "date" : undefined}
+              className={`flex items-baseline justify-between gap-1 px-1 pb-1 ${x.data === hoje ? "text-brand" : x.data < hoje ? "text-ink-3" : ""}`}
+            >
+              <span className="text-[15px] font-bold">{DIAS[diaDaSemana(x.data)].curto}</span>
+              <span className="letra text-[22px] leading-none">{Number(x.data.slice(8))}</span>
+            </Link>
+            {x.feriado && <p className="px-1 text-[13px] font-semibold text-gold">{x.feriado}</p>}
+            {x.aulas.map((a) => (
+              <Link
+                key={a.id}
+                href={a.href}
+                title={a.nome}
+                className={`block rounded-[4px] border-l-[3px] bg-surface px-2 py-1.5 hover:brightness-95 ${a.estudio ? "border-estudio" : "border-brand"}`}
+              >
+                <span className="block text-[13px] font-extrabold tabular-nums">{a.hora}</span>
+                <span className={`block truncate text-[14px] font-semibold ${a.estudio ? "text-estudio" : ""}`}>{a.nome}</span>
+                {a.detalhe && <span className="block text-[13px] text-ink-3">{a.detalhe}</span>}
+              </Link>
+            ))}
+            {soAulas ? null : x.data >= hoje && x.livres.length > 0 ? (
+              <Link href={`/agenda/calendario?dia=${x.data}`} className="mt-auto px-1 py-1 text-[13px] font-semibold text-brand">
+                {x.livres.length} {x.livres.length === 1 ? "horário livre" : "horários livres"} ›
+              </Link>
+            ) : (
+              !x.trabalha && x.aulas.length === 0 && !x.feriado && <p className="px-1 text-[13px] text-ink-3">Folga</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+    </>
   );
 }

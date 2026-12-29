@@ -87,6 +87,11 @@ async function Conteudo() {
             {concluidas.length > 0 && <ExperimentaisConcluidas lista={concluidas} />}
           </>
         }
+        semana={
+          <Suspense fallback={null}>
+            <EstaSemana hoje={hoje} soAulas />
+          </Suspense>
+        }
       />
     );
   }
@@ -283,8 +288,8 @@ async function Conteudo() {
       </section>
   );
 
-  // No computador (opção C): à esquerda o que precisa de você; à direita a próxima aula,
-  // o dinheiro do mês e o resto do dia. No celular, uma coluna só (a ordem vem do "order").
+  // Decisão 188, no computador: à esquerda o dia (próxima aula e as outras); à direita o dinheiro do
+  // mês, reposições e aniversários; embaixo, a semana inteira com as aulas de cada dia. No celular, uma coluna só (a ordem vem do "order").
   return (
     <>
     <TopoDaArea
@@ -312,8 +317,8 @@ async function Conteudo() {
         </Link>
       }
     />
-    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-6 lg:pb-12">
-      <div className="flex flex-col gap-4 lg:col-span-2">
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-6 lg:pb-12">
+      <div className="flex flex-col gap-4 lg:col-span-2 lg:empty:hidden">
 
       {/* Decisão 108: tudo o que precisa do professor fica em cima, antes de qualquer outra coisa. */}
       {/* Atualiza sozinho quando a aula particular (ou a turma do estúdio) começa ou termina. */}
@@ -336,7 +341,7 @@ async function Conteudo() {
 
       </div>
 
-      <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
       {/* Próxima aula em destaque. */}
       <section className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
         {turma ? (
@@ -466,15 +471,20 @@ async function Conteudo() {
         </section>
       )}
 
+      </div>
+
       {/* Decisão 175: os dias desta semana, para marcar reposição com um toque. Carrega à parte, sem atrasar o Início. */}
-      <Suspense fallback={<div className="h-[70px] rounded-[24px] border border-line bg-surface" />}>
+      <Suspense fallback={<div className="h-[70px] rounded-[24px] border border-line bg-surface lg:order-last lg:col-span-2 lg:h-[300px]" />}>
         <EstaSemana hoje={hoje} />
       </Suspense>
 
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:order-1 lg:flex lg:flex-col lg:gap-4 lg:empty:hidden">
       <InstalarApp />
       <AtivarNotificacoes texto="Receba na hora os pedidos e avisos dos alunos, os pagamentos e as mensalidades que vencem hoje." />
+      </div>
 
-      <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
+      <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:-order-1" aria-label="Financeiro do mês">
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
           <span className="font-display text-[28px] leading-tight font-extrabold whitespace-nowrap text-ok tabular-nums">
@@ -486,9 +496,7 @@ async function Conteudo() {
           <span className="font-display text-[28px] leading-tight font-extrabold whitespace-nowrap tabular-nums">{centavosParaReais(financeiro.aReceber)}</span>
         </span>
       </Link>
-      </div>
 
-      <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
       {!temPendencia && precisaDeVoce}
 
       {pendentes.length > 0 && (
@@ -574,7 +582,7 @@ async function Conteudo() {
 }
 
 /** Decisão 175: de domingo a sábado desta semana, com as aulas e os horários livres de cada dia. */
-async function EstaSemana({ hoje }: { hoje: string }) {
+async function EstaSemana({ hoje, soAulas }: { hoje: string; soAulas?: boolean }) {
   const domingo = somarDias(hoje, -diaDaSemana(hoje));
   const [de, ate] = [instante(domingo, 0).toISOString(), instante(somarDias(domingo, 7), 0).toISOString()];
   const [expediente, bloqueios, aulas, turmas] = await Promise.all([lerExpediente(), listarBloqueios(), listarAulas(de, ate), aulasDeTurmaParaMim(de, ate)]);
@@ -608,7 +616,7 @@ async function EstaSemana({ hoje }: { hoje: string }) {
       .sort((x, y) => Date.parse(x.inicio) - Date.parse(y.inicio))
       .map(({ inicio, ...a }) => ({ ...a, hora: emBrasilia(inicio).hora })),
   }));
-  return <DiasDaSemana dias={dias} hoje={hoje} />;
+  return <DiasDaSemana dias={dias} hoje={hoje} soAulas={soAulas} />;
 }
 
 /** "qui 23/10" */
