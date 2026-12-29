@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { assinaturaDoContrato } from "@/data/contrato";
 import { Suspense } from "react";
+import { AnotacoesDoAluno } from "@/components/agenda/AnotacoesDoAluno";
+import { listarAnotacoes } from "@/data/anotacoes";
 import { AbasDaFicha } from "@/components/agenda/AbasDaFicha";
 import { RespostasDosQuestionarios } from "@/components/online/RespostasDosQuestionarios";
 import { listarCheckins } from "@/data/questionarios";
@@ -61,7 +63,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   const { vinculo } = await params;
   await exigirPersonal(`/agenda/alunos/${vinculo}`);
   const hojeBr = agoraEmBrasilia().data;
-  const [a, matricula, proximas, { disponiveis: reposicoes, guardadas }, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario, checkins] = await Promise.all([
+  const [a, matricula, proximas, { disponiveis: reposicoes, guardadas }, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario, checkins, anotacoes] = await Promise.all([
     lerFichaDoAluno(vinculo),
     lerMatricula(vinculo),
     proximaAulaPorAluno(),
@@ -81,6 +83,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
     treinosFeitos(vinculo),
     calendarioDeTreinos(vinculo, hojeBr.slice(0, 7)),
     listarCheckins(vinculo),
+    listarAnotacoes(vinculo),
   ]);
   const fimDoPlanoAtual = matricula ? fimDaMatricula(matricula, hojeBr) : null;
   const suspensaDesde = suspensas[vinculo];
@@ -299,6 +302,11 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       />
               </>
             ),
+          },
+          {
+            valor: "anotacoes",
+            rotulo: "Anotações",
+            conteudo: <AnotacoesDoAluno vinculoId={vinculo} lista={anotacoes} />,
           },
           {
             valor: "questionarios",

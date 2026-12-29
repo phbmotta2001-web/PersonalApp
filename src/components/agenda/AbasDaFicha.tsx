@@ -13,8 +13,8 @@ export function AbasDaFicha({ abas }: { abas: { valor: string; rotulo: string; a
   const ir = (valor: string) => window.history.replaceState(null, "", valor === abas[0].valor ? window.location.pathname : `?aba=${valor}`);
   return (
     <>
-      <div className="grid grid-cols-3 gap-1 rounded-[24px] border border-line bg-surface p-1" role="tablist" aria-label="Partes da ficha">
-        {abas.map((a) => (
+      <div className="grid grid-cols-12 gap-y-1 rounded-[24px] border border-line bg-surface p-1" role="tablist" aria-label="Partes da ficha">
+        {abas.map((a, i) => (
           <button
             key={a.valor}
             type="button"
@@ -23,7 +23,8 @@ export function AbasDaFicha({ abas }: { abas: { valor: string; rotulo: string; a
             aria-selected={a.valor === atual}
             aria-controls={`painel-${a.valor}`}
             onClick={() => ir(a.valor)}
-            className={`flex min-h-11 items-center justify-center gap-1 rounded-full px-1 text-[14px] font-bold ${
+            // Sete abas em duas linhas: quatro em cima (nomes curtos) e três embaixo.
+            className={`${i < 4 ? "col-span-3" : "col-span-4"} flex min-h-11 items-center justify-center gap-1 rounded-full text-[14px] font-bold ${
               a.valor === atual ? "bg-brand text-brand-ink shadow-sm" : "text-ink-2"
             }`}
           >
