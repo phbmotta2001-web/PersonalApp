@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AulaNaAgendaDoEstudio, EstudioCompleto } from "@/data/estudio";
 import { coresDaEquipe } from "@/lib/cores-professor";
-import { PX_POR_MIN, emFaixas, faixaDeHorarios, fimEmMinutos, minutoDe } from "@/lib/grade-da-semana";
+import { emFaixas, escalaDaGrade, faixaDeHorarios, fimEmMinutos, minutoDe } from "@/lib/grade-da-semana";
 import { DIAS, dataCurta, diaDaSemana, emBrasilia, minParaHora, somarDias } from "@/lib/expediente";
 import { SeletorDaAgenda } from "./SeletorDaAgenda";
 
@@ -70,7 +70,11 @@ export function SemanaDoEstudio({
   }).filter((d) => !definido || d.aberto || d.doDia.length > 0);
 
   // Faixa de horários: do primeiro que abre ao último que fecha (e o que tiver de aula fora).
-  const { de, ate, altura, horas } = faixaDeHorarios(dias.map((d) => d.aberto), aulas);
+  const { de, ate, horas: todasAsHoras } = faixaDeHorarios(dias.map((d) => d.aberto), aulas);
+  // Decisão 185: vendo só os horários dele, as horas em que o professor não dá aula encolhem.
+  const { y, escondida, vazios } = escalaDaGrade(de, ate, aulas, soMeus);
+  const horas = todasAsHoras.filter((h) => !escondida(h));
+  const altura = y(ate);
 
   const ativas = aulas.filter((a) => !a.cancelada);
   const turmas = ativas.filter((a) => a.tipo === "turma");
@@ -170,6 +174,9 @@ export function SemanaDoEstudio({
           </p>
         </div>
 
+        {soMeus && aulas.length === 0 ? (
+          <p className="rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-2">{permanente ? "Você não tem horários fixos neste estúdio." : "Você não tem aulas nesta semana."}</p>
+        ) : (
         <div ref={grade} className="relative max-h-[calc(100dvh-120px)] isolate overflow-auto rounded-[24px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `48px repeat(${dias.length}, minmax(104px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
@@ -193,7 +200,7 @@ export function SemanaDoEstudio({
 
             <div className="sticky left-0 z-10 bg-surface" style={{ height: altura }}>
               {horas.map((h) => (
-                <span key={h} className={`absolute right-1.5 text-[11.5px] text-ink-3 ${h === de ? "translate-y-0.5" : "-translate-y-1/2"}`} style={{ top: (h - de) * PX_POR_MIN }}>
+                <span key={h} className={`absolute right-1.5 text-[11.5px] text-ink-3 ${h === de ? "translate-y-0.5" : "-translate-y-1/2"}`} style={{ top: y(h) }}>
                   {minParaHora(h)}
                 </span>
               ))}
@@ -207,10 +214,13 @@ export function SemanaDoEstudio({
               return (
                 <div key={d.data} className="relative border-l border-line" style={{ height: altura }}>
                   {/* Fechado e linhas das horas */}
-                  {d.aberto && d.aberto.inicio > de && <div className="absolute inset-x-0 top-0 bg-surface-2" style={{ height: (d.aberto.inicio - de) * PX_POR_MIN }} />}
-                  {d.aberto && d.aberto.fim < ate && <div className="absolute inset-x-0 bottom-0 bg-surface-2" style={{ height: (ate - d.aberto.fim) * PX_POR_MIN }} />}
+                  {d.aberto && d.aberto.inicio > de && <div className="absolute inset-x-0 top-0 bg-surface-2" style={{ height: y(d.aberto.inicio) }} />}
+                  {d.aberto && d.aberto.fim < ate && <div className="absolute inset-x-0 bottom-0 bg-surface-2" style={{ height: altura - y(d.aberto.fim) }} />}
                   {horas.map((h) => (
-                    <div key={h} className="absolute inset-x-0 border-t border-line/60" style={{ top: (h - de) * PX_POR_MIN }} />
+                    <div key={h} className="absolute inset-x-0 border-t border-line/60" style={{ top: y(h) }} />
+                  ))}
+                  {vazios.map((v) => (
+                    <div key={v.de} className="absolute inset-x-0 bg-surface-2" style={{ top: y(v.de), height: y(v.ate) - y(v.de) }} />
                   ))}
                   {/* Turnos: o horário pintado com a cor clara do professor */}
                   {turnos.map((t) => {
@@ -225,8 +235,8 @@ export function SemanaDoEstudio({
                         title={`Turno ${t.modalidade}: ${nomeCurto.get(t.professorId ?? "") ?? "sem professor"}, ${emBrasilia(t.inicio).hora}–${emBrasilia(t.fim).hora}`}
                         className="absolute"
                         style={{
-                          top: (ini - de) * PX_POR_MIN,
-                          height: (fimDe(t) - ini) * PX_POR_MIN,
+                          top: y(ini),
+                          height: y(fimDe(t)) - y(ini),
                           left: `${(faixa / total) * 100}%`,
                           width: `${100 / total}%`,
                           background: c?.turno ?? "color-mix(in srgb, var(--bad) 10%, transparent)",
@@ -256,8 +266,8 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
                           a.cancelada ? "text-ink-3 line-through" : "text-ink"
                         } ${tocada === a.id ? "ring-2 ring-brand" : ""}`}
                         style={{
-                          top: (ini - de) * PX_POR_MIN + 2,
-                          height: (fimA - ini) * PX_POR_MIN - 4,
+                          top: y(ini) + 2,
+                          height: y(fimA) - y(ini) - 4,
                           left: `calc(${(faixa / total) * 100}% + ${total > 1 ? 1 : 10}px)`,
                           width: `calc(${100 / total}% - ${total > 1 ? 2 : 13}px)`,
                           background: a.cancelada ? "var(--surface-2)" : (c?.aula ?? "color-mix(in srgb, var(--bad) 16%, var(--surface))"),
@@ -305,6 +315,7 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
             })}
           </div>
         </div>
+        )}
       </div>
 
       {sel && (

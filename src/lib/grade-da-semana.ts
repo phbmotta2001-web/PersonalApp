@@ -55,3 +55,33 @@ export function faixaDeHorarios(abertos: ({ inicio: number; fim: number } | unde
   const horas = Array.from({ length: Math.ceil((ate - de) / 60) }, (_, i) => Math.ceil(de / 60) * 60 + i * 60).filter((h) => h < ate);
   return { de, ate, altura: (ate - de) * PX_POR_MIN, horas };
 }
+
+/** Altura da tira que fica no lugar das horas sem aula. */
+const TIRA = 30;
+
+/**
+ * Decisão 185: a escala da grade. Com `encolher`, cada sequência de horas sem nenhuma aula na
+ * semana vira uma tira fina; as horas com aula ficam do tamanho normal.
+ */
+export function escalaDaGrade(de: number, ate: number, aulas: { inicio: string; fim: string }[], encolher: boolean) {
+  const vazios: { de: number; ate: number }[] = [];
+  if (encolher) {
+    // De hora cheia em hora cheia, mesmo que o estúdio abra às 6h30.
+    for (let h = de, fim = 0; h < ate; h = fim) {
+      fim = Math.min(Math.floor(h / 60) * 60 + 60, ate);
+      if (aulas.some((a) => minutoDe(a.inicio) < fim && Math.max(minutoDe(a.inicio) + 30, fimEmMinutos(a)) > h)) continue;
+      const ultimo = vazios[vazios.length - 1];
+      if (ultimo && ultimo.ate === h) ultimo.ate = fim;
+      else vazios.push({ de: h, ate: fim });
+    }
+  }
+  /** Distância do alto da grade até o minuto. */
+  const y = (min: number) =>
+    vazios.reduce((soma, v) => {
+      if (min <= v.de) return soma;
+      const dentro = Math.min(min, v.ate) - v.de;
+      return soma - dentro * PX_POR_MIN + (dentro / (v.ate - v.de)) * TIRA;
+    }, (min - de) * PX_POR_MIN);
+  const escondida = (h: number) => vazios.some((v) => h > v.de && h < v.ate);
+  return { y, escondida, vazios };
+}
