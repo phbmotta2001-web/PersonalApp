@@ -5,7 +5,8 @@ import { AulasDoAluno } from "@/components/aluno/AulasDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { regrasParaAluno } from "@/data/aluno-aulas";
-import { reposicoesDisponiveis } from "@/data/aulas";
+import { ReposicoesGuardadas } from "@/components/ReposicoesGuardadas";
+import { reposicoesDoVinculo } from "@/data/aulas";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { lerMatricula, matriculasSuspensas, pedidosRecusadosDoAluno, proximasAulasDoAluno } from "@/data/matriculas";
@@ -31,14 +32,14 @@ async function Conteudo() {
   const [personais, suspensas] = await Promise.all([listarMeusPersonais(), matriculasSuspensas()]);
   const blocos = await Promise.all(
     personais.map(async (p) => {
-      const [matricula, aulas, reposicoes, regras, recusados] = await Promise.all([
+      const [matricula, aulas, { disponiveis: reposicoes, guardadas }, regras, recusados] = await Promise.all([
         lerMatricula(p.vinculoId),
         proximasAulasDoAluno(p.vinculoId),
-        reposicoesDisponiveis(p.vinculoId),
+        reposicoesDoVinculo(p.vinculoId),
         regrasParaAluno(p.vinculoId),
         pedidosRecusadosDoAluno(p.vinculoId),
       ]);
-      return { p, matricula, aulas, reposicoes, regras, recusados };
+      return { p, matricula, aulas, reposicoes, guardadas, regras, recusados };
     }),
   );
   const agora = new Date().toISOString();
@@ -51,7 +52,7 @@ async function Conteudo() {
           Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal.
         </p>
       )}
-      {blocos.map(({ p, matricula, aulas, reposicoes, regras, recusados }) => {
+      {blocos.map(({ p, matricula, aulas, reposicoes, guardadas, regras, recusados }) => {
         const primeiro = p.nome.split(" ")[0];
         return (
           <section key={p.vinculoId} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label={`Aulas com ${primeiro}`}>
@@ -70,6 +71,7 @@ async function Conteudo() {
                 Detalhes ›
               </Link>
             </div>
+            {!suspensas[p.vinculoId] && <ReposicoesGuardadas lista={guardadas} />}
             {suspensas[p.vinculoId] ? (
               <Link
                 href="/aluno/pagamentos"

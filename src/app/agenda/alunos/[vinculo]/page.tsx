@@ -13,7 +13,8 @@ import { Avatar } from "@/components/Avatar";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
-import { aulasDoMes, reposicoesDisponiveis } from "@/data/aulas";
+import { ReposicoesGuardadas } from "@/components/ReposicoesGuardadas";
+import { aulasDoMes, reposicoesDoVinculo } from "@/data/aulas";
 import { ReposicoesDoAluno } from "@/components/agenda/ReposicoesDoAluno";
 import { lerRegras } from "@/data/aulas";
 import { listarCobrancas } from "@/data/cobrancas";
@@ -57,11 +58,11 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   const { vinculo } = await params;
   await exigirPersonal(`/agenda/alunos/${vinculo}`);
   const hojeBr = agoraEmBrasilia().data;
-  const [a, matricula, proximas, reposicoes, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario] = await Promise.all([
+  const [a, matricula, proximas, { disponiveis: reposicoes, guardadas }, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario] = await Promise.all([
     lerFichaDoAluno(vinculo),
     lerMatricula(vinculo),
     proximaAulaPorAluno(),
-    reposicoesDisponiveis(vinculo),
+    reposicoesDoVinculo(vinculo),
     aulasDoMes(vinculo),
     listarCobrancas(vinculo),
     matriculasSuspensas(),
@@ -278,6 +279,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
 
       {/* Decisão 145: cada reposição com um "x" (combinou outra coisa com o aluno). */}
       <ReposicoesDoAluno lista={reposicoes} />
+      <ReposicoesGuardadas lista={guardadas} />
 
       {cobrancas.length > 0 && (
         <section className="flex flex-col gap-1.5" aria-label="Cobranças">

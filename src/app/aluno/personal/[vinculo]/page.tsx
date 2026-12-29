@@ -11,7 +11,8 @@ import { exigirAluno } from "@/data/exigir-aluno";
 import { AulasDoAluno } from "@/components/aluno/AulasDoAluno";
 import { CobrancasDoAluno } from "@/components/aluno/CobrancasDoAluno";
 import { regrasParaAluno } from "@/data/aluno-aulas";
-import { reposicoesDisponiveis } from "@/data/aulas";
+import { ReposicoesGuardadas } from "@/components/ReposicoesGuardadas";
+import { reposicoesDoVinculo } from "@/data/aulas";
 import { cobrancasDoAluno, pixDaCobranca, pixParaAluno } from "@/data/cobrancas";
 import { checkinsPendentesDoAluno } from "@/data/questionarios";
 import { evolucaoDoTreino, meusRelatorios } from "@/data/treino";
@@ -63,10 +64,10 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
     );
 
   const primeiro = p.nome.split(" ")[0];
-  const [matricula, aulas, reposicoes, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, evolucao, avaliacoes, pedidoAvaliacao, relatorios] = await Promise.all([
+  const [matricula, aulas, { disponiveis: reposicoes, guardadas }, regras, recusados, cobrancas, pixDoPersonal, questionarios, suspensas, evolucao, avaliacoes, pedidoAvaliacao, relatorios] = await Promise.all([
     lerMatricula(vinculo),
     proximasAulasDoAluno(vinculo),
-    reposicoesDisponiveis(vinculo),
+    reposicoesDoVinculo(vinculo),
     regrasParaAluno(vinculo),
     pedidosRecusadosDoAluno(vinculo),
     cobrancasDoAluno(vinculo),
@@ -193,6 +194,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
         {/* Decisões 105 e 107: a evolução; o aluno também registra, e vê o pedido do personal. */}
         {!pedidoAvaliacao?.pedidaEm && <AvaliacaoFisica vinculoId={vinculo} lista={avaliacoes} hoje={hoje} quem="aluno" pedido={pedidoAvaliacao} />}
 
+        {!suspensaDesde && <ReposicoesGuardadas lista={guardadas} />}
         {!suspensaDesde && (aulas.length > 0 || reposicoes.length > 0 || recusados.length > 0) && (
           <section className="rounded-[24px] border border-line bg-surface p-4">
             <AulasDoAluno

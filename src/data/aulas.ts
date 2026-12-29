@@ -266,8 +266,12 @@ export interface Reposicao {
   aulaPerdida?: string;
 }
 
-/** Reposições ainda não usadas e dentro da validade (do vínculo, para o personal ou o aluno). */
-export async function reposicoesDisponiveis(vinculoId: string): Promise<Reposicao[]> {
+/**
+ * Reposições ainda não usadas e dentro da validade (do vínculo, para o personal ou o aluno).
+ * Decisão 148: só podem ser usadas depois do horário da aula perdida. Decisão 173: até lá, vêm em
+ * `guardadas`, com a hora em que liberam.
+ */
+export async function reposicoesDoVinculo(vinculoId: string): Promise<{ disponiveis: Reposicao[]; guardadas: { id: string; liberaEm: string }[] }> {
   const supabase = await criarClienteSupabase();
   const hoje = agoraEmBrasilia().data;
   const { data } = await supabase
@@ -277,20 +281,20 @@ export async function reposicoesDisponiveis(vinculoId: string): Promise<Reposica
     .is("usado_em_aula_id", null)
     .gte("valido_ate", hoje)
     .order("valido_ate");
-  const liberadas = await soDeAulasPassadas(supabase, data ?? []);
-  return liberadas.map((c) => ({ id: c.id, validoAte: c.valido_ate }));
-}
-
-/** Decisão 148: deixa só as reposições cuja aula perdida já passou (desmarcar uma aula futura guarda a reposição para depois). */
-async function soDeAulasPassadas<T extends { aula_origem_id: string }>(supabase: Awaited<ReturnType<typeof criarClienteSupabase>>, creditos: T[]): Promise<T[]> {
-  if (creditos.length === 0) return creditos;
-  const { data } = await supabase.from("aulas").select("id, inicio").in("id", creditos.map((c) => c.aula_origem_id));
-  const inicioDe = new Map((data ?? []).map((a) => [a.id, a.inicio as string]));
+  const creditos = data ?? [];
+  if (creditos.length === 0) return { disponiveis: [], guardadas: [] };
+  const { data: perdidas } = await supabase.from("aulas").select("id, inicio").in("id", creditos.map((c) => c.aula_origem_id));
+  const inicioDe = new Map((perdidas ?? []).map((a) => [a.id, a.inicio as string]));
   const agora = Date.now();
-  return creditos.filter((c) => {
-    const ini = inicioDe.get(c.aula_origem_id);
-    return !ini || new Date(ini).getTime() <= agora;
-  });
+  const disponiveis: Reposicao[] = [];
+  const guardadas: { id: string; liberaEm: string }[] = [];
+  for (const c of creditos) {
+    const inicio = inicioDe.get(c.aula_origem_id);
+    if (inicio && Date.parse(inicio) > agora) guardadas.push({ id: c.id, liberaEm: inicio });
+    else disponiveis.push({ id: c.id, validoAte: c.valido_ate });
+  }
+  guardadas.sort((a, b) => Date.parse(a.liberaEm) - Date.parse(b.liberaEm));
+  return { disponiveis, guardadas };
 }
 
 /** Reposições disponíveis de todos os alunos do personal, por vínculo. */

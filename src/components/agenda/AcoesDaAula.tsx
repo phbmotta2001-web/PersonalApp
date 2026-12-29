@@ -105,7 +105,7 @@ export function AcoesDaAula({
             {aula.porFeriado
               ? "Cancelada sozinha: feriado em que você não trabalha."
               : `Cancelada ${aula.canceladaPor === "personal" ? "por você" : "pelo aluno, com antecedência"}.`}{" "}
-            {primeiro} ganhou uma reposição.
+            {primeiro} ganhou uma reposição{jaComecou ? "." : ", guardada até o horário desta aula passar."}
           </p>
         )}
         {aula.situacao === "cancelada_em_cima" && !aula.descontada && (
