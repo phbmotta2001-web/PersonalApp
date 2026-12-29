@@ -5,6 +5,7 @@ import { InstalarApp } from "@/components/InstalarApp";
 import type { AulaDeTurma, MeuEstudio } from "@/data/estudio";
 import { PRIMEIRO_ACESSO } from "@/data/exigir-personal";
 import { emBrasilia } from "@/lib/expediente";
+import { TopoDaArea } from "../TopoDaArea";
 import { EstudioNoInicio } from "./EstudioNoInicio";
 
 /**
@@ -29,29 +30,39 @@ export function InicioDoSoEstudio({
   experimentais?: React.ReactNode;
 }) {
   const doDia = aulasHoje.filter((a) => !a.cancelada && Date.parse(a.fim) > agora.getTime());
+  const proxima = doDia[0];
+  const depois = doDia.slice(1);
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:mx-auto lg:w-full lg:max-w-2xl lg:px-8 lg:pt-8">
-      <header>
-        <p className="text-[15px] text-ink-3">{estudios.map((e) => e.nome).join(" · ")}</p>
-        <h1 className="text-[24px] font-extrabold">Olá, {nome.split(" ")[0]}</h1>
-      </header>
+    <>
+    <TopoDaArea titulo={`Olá, ${nome.split(" ")[0]}`} sub={estudios.map((e) => e.nome).join(" · ")} />
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:mx-auto lg:w-full lg:max-w-2xl lg:px-8 lg:pt-6">
 
       {/* Decisão 108: o que precisa do professor fica em cima. */}
       {emAndamento}
       {experimentais}
 
-      <InstalarApp />
-      <AtivarNotificacoes texto="Receba os avisos do estúdio no celular." />
-
-      <EstudioNoInicio estudios={estudios} aulasHoje={aulasHoje} agora={agora} />
+      {proxima && (
+        <Link href={`/agenda/turma/${proxima.id}`} className="flex items-center gap-4 rounded-[24px] bg-deep p-5 text-on-deep">
+          <span className="letra shrink-0 text-[64px] leading-[0.9] tabular-nums">{emBrasilia(proxima.inicio).hora}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-lime">Próxima aula</span>
+            <span className="letra block text-[26px] leading-tight break-words">{proxima.modalidade}</span>
+            {!proxima.turno && (
+              <span className="block text-[15px] text-on-deep-2">
+                {proxima.alunos} de {proxima.vagas} alunos
+              </span>
+            )}
+          </span>
+        </Link>
+      )}
 
       <section className="flex flex-col gap-2" aria-label="Hoje">
-        <h2 className="text-[15px] font-extrabold tracking-[0.04em] text-ink-3 uppercase">Hoje</h2>
-        {doDia.length === 0 ? (
+        <h2>{proxima ? "Ainda hoje" : "Hoje"}</h2>
+        {depois.length === 0 ? (
           <p className="text-ink-3">Nada mais no estúdio hoje.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
-            {doDia.map((a) => (
+            {depois.map((a) => (
               <li key={a.id}>
                 <Link
                   href={`/agenda/turma/${a.id}`}
@@ -72,10 +83,14 @@ export function InicioDoSoEstudio({
             ))}
           </ul>
         )}
-        <Link href="/agenda/calendario" className="text-[15px] font-semibold text-brand">
-          Ver a semana
+        <Link href="/agenda/calendario" className="flex min-h-11 items-center text-[15px] font-semibold text-brand">
+          Ver a semana ›
         </Link>
       </section>
+
+      <EstudioNoInicio estudios={estudios} aulasHoje={aulasHoje} agora={agora} />
+      <InstalarApp />
+      <AtivarNotificacoes texto="Receba os avisos do estúdio no celular." />
 
       <Link
         href={PRIMEIRO_ACESSO}
@@ -92,5 +107,6 @@ export function InicioDoSoEstudio({
         </span>
       </Link>
     </div>
+    </>
   );
 }

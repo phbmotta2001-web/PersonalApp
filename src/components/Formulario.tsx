@@ -58,7 +58,7 @@ export function Carregando() {
 
 export function Cabecalho({ titulo, children }: { titulo: string; children?: React.ReactNode }) {
   return (
-    <header className="flex items-center gap-2.5 pt-3.5 pr-3.5 pb-2 pl-2">
+    <header className="cabecalho flex items-center gap-2.5 pt-3.5 pr-3.5 pb-2 pl-2">
       {children}
       <h1 className="text-[20px] font-semibold">{titulo}</h1>
     </header>

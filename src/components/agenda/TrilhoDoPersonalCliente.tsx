@@ -56,7 +56,7 @@ function Trilho({ caminho, soEstudio }: { caminho: string; soEstudio: boolean })
             href={a.href}
             aria-current={ativa ? "page" : undefined}
             className={`flex w-[72px] flex-col items-center gap-1 rounded-[16px] py-2.5 text-[12px] font-semibold ${
-              ativa ? "bg-white/12 text-on-deep" : "hover:bg-white/6 hover:text-on-deep"
+              ativa ? "bg-white/12 text-on-deep shadow-[inset_4px_0_0_#c8f06a]" : "hover:bg-white/6 hover:text-on-deep"
             }`}
           >
             <Icone nome={a.icone} className="size-6" />

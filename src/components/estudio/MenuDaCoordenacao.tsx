@@ -3,11 +3,12 @@ import { sair } from "@/data/conta";
 import { Icone, type NomeIcone } from "../Icone";
 import { PilulaDasAbas } from "../PilulaDasAbas";
 import type { Aba } from "./GestaoDoEstudio";
+import { TopoDaArea } from "../TopoDaArea";
 import { NavGrudada } from "../NavGrudada";
 
 // Decisão 62: o painel da coordenação é só do estúdio (administração, financeiro e agenda),
 // com o menu inteiro em verde-petróleo. No computador, uma coluna fixa à esquerda; no celular, uma faixa
-// roxa em cima com o nome do estúdio e a barra de abas embaixo.
+// em cima com o nome da tela (decisão 182) e a barra de abas embaixo.
 export const ABAS_DA_COORDENACAO: { valor: Aba; rotulo: string; curto: string; icone: NomeIcone }[] = [
   { valor: "agenda", rotulo: "Agenda", curto: "Agenda", icone: "calendario" },
   { valor: "equipe", rotulo: "Professores", curto: "Equipe", icone: "pessoas" },
@@ -60,19 +61,17 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
         <div className="mt-auto">{saida}</div>
       </nav>
 
-      {/* Celular: faixa de cima */}
-      <header className="flex items-center gap-2 bg-estudio-fundo px-[18px] pt-[calc(env(safe-area-inset-top)+14px)] pb-3.5 text-on-estudio lg:hidden">
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-bold tracking-[0.06em] text-on-estudio-2 uppercase">Coordenação</p>
-          <p className="truncate font-display text-[20px] leading-tight font-extrabold">{nome}</p>
-        </div>
-        {saida}
-      </header>
+      {/* A faixa de cima: o nome da tela e, no celular, a saída (no computador ela fica na coluna). */}
+      <TopoDaArea
+        sobre={`${nome} · Coordenação`}
+        titulo={ABAS_DA_COORDENACAO.find((a) => a.valor === aba)?.rotulo}
+        aoLado={<div className="self-start lg:hidden">{saida}</div>}
+      />
 
       {/* Celular: barra de abas */}
       <NavGrudada
         aria-label="Coordenação"
-        className="barra-fixa z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
+        className="barra-fixa barra-escura z-20 bg-estudio-fundo pb-[env(safe-area-inset-bottom)] text-on-estudio-2 lg:hidden"
       >
         <ul className="relative mx-auto grid max-w-lg grid-cols-6">
           {/* Decisão 147: a pílula desliza até a aba escolhida. */}
@@ -85,7 +84,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
                   href={href(a.valor)}
                   scroll={false}
                   aria-current={ativa ? "page" : undefined}
-                  className={`flex min-h-[62px] flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[10.5px] ${
+                  className={`flex min-h-[62px] flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[clamp(10px,2.85vw,12px)] ${
                     ativa ? "font-bold text-on-estudio" : "font-semibold"
                   }`}
                 >

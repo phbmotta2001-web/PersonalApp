@@ -10,12 +10,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AgendaDoEstudio } from "@/components/estudio/AgendaDoEstudio";
 import { SemanaDoEstudio } from "@/components/estudio/SemanaDoEstudio";
-import { ABAS_DA_COORDENACAO, MenuDaCoordenacao } from "@/components/estudio/MenuDaCoordenacao";
+import { MenuDaCoordenacao } from "@/components/estudio/MenuDaCoordenacao";
 import { GestaoDoEstudio, type Aba } from "@/components/estudio/GestaoDoEstudio";
+import { LETRAS } from "@/components/letras";
 import { Carregando } from "@/components/Formulario";
 import { souContaEmpresa } from "@/data/conta";
 import { agendaPermanenteDoEstudio, aulasDoEstudio, lerDiasFechados, lerEstudio, lerFeriadosDoEstudio, salvarFeriadosDoEstudio } from "@/data/estudio";
 import { DiasFechados } from "@/components/estudio/DiasFechados";
+import { GrupoDeAjuste } from "@/components/estudio/GrupoDeAjuste";
 import { FormFeriados } from "@/components/agenda/FormFeriados";
 import { feriadosEntre } from "@/lib/feriados";
 import { crescimentoDoEstudio, historicoDoEstudio, lerFinanceiroDoMes, pagamentosDosAlunos, previsaoDosProfessores, resumoDosProfessores } from "@/data/estudio-financeiro";
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function PaginaEstudio({ params, searchParams }: PageProps<"/estudio/[estudio]">) {
   return (
-    <div className="painel-estudio flex w-full flex-1 flex-col lg:pl-60">
+    <div className={`area-nova painel-estudio ${LETRAS} w-full lg:pl-60`}>
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
@@ -71,13 +73,11 @@ async function Conteudo({
       : undefined;
   const pagamentos = qual === "alunos" && estudio.config.tipo === "estudio" ? await pagamentosDosAlunos(estudio.id, hoje) : undefined;
   const professores = qual === "equipe" ? await resumoDosProfessores(estudio.id, hoje, abertos.length ? abertos : null) : undefined;
-  const titulo = ABAS_DA_COORDENACAO.find((a) => a.valor === qual)!.rotulo;
   return (
     <>
       <MenuDaCoordenacao estudioId={estudio.id} nome={estudio.nome} aba={qual} empresa={empresa} />
       {/* A agenda usa a largura toda (uma coluna por profissional); as outras abas ficam centradas. */}
-      <main className={`mx-auto flex w-full flex-col gap-4 px-[18px] pt-5 pb-28 lg:px-8 lg:pt-8 lg:pb-12 ${qual === "agenda" ? "" : "max-w-6xl"}`}>
-        <h1 className="text-[24px] leading-tight font-extrabold">{titulo}</h1>
+      <main className={`mx-auto flex w-full flex-col gap-4 px-[18px] pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-12 ${qual === "agenda" ? "" : "max-w-6xl"}`}>
         {qual === "formularios" ? (
           <FormulariosDoEstudio
             estudioId={estudio.id}
@@ -87,20 +87,25 @@ async function Conteudo({
           />
         ) : (
         <>
-        {/* Decisão 101: quem precisa de atenção (aba Alunos) e o resumo do mês (aba Financeiro). */}
-        {qual === "alunos" && <AtencaoAosAlunos estudio={estudio.nome} alunos={await alunosEmAtencao(estudio.id)} />}
-        {qual === "alunos" && (
+        <GestaoDoEstudio
+          estudio={estudio}
+          aba={qual}
+          // Decisão 101: quem precisa de atenção (aba Alunos) e o resumo do mês (aba Financeiro).
+          resumo={
+            qual === "alunos" ? (
+              <>
+          <AtencaoAosAlunos estudio={estudio.nome} alunos={await alunosEmAtencao(estudio.id)} />
           <ComunicadosDoEstudio
             estudioId={estudio.id}
             estudio={estudio.nome}
             alunos={estudio.alunos.map((a) => ({ id: a.id, nome: a.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))}
             enviados={await comunicadosDoEstudio(estudio.id)}
           />
-        )}
-        {qual === "financeiro" && <ResumoDoMesDaAba estudioId={estudio.id} mes={mesEscolhido} />}
-        <GestaoDoEstudio
-          estudio={estudio}
-          aba={qual}
+              </>
+            ) : qual === "financeiro" ? (
+              <ResumoDoMesDaAba estudioId={estudio.id} mes={mesEscolhido} />
+            ) : undefined
+          }
           financeiro={financeiro}
           pagamentos={pagamentos}
           professores={professores}
@@ -132,6 +137,7 @@ async function complementoDaAba(estudio: NonNullable<Awaited<ReturnType<typeof l
     ]);
     return (
       <>
+        <GrupoDeAjuste titulo="Feriados" resumo="Quais o estúdio trabalha">
         <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Feriados">
           <h2 className="font-bold">Feriados</h2>
           <FormFeriados
@@ -141,8 +147,13 @@ async function complementoDaAba(estudio: NonNullable<Awaited<ReturnType<typeof l
             estudio
           />
         </section>
+        </GrupoDeAjuste>
+        <GrupoDeAjuste titulo="Faltas e reposições" resumo={`Avisar até ${estudio.antecedenciaFaltaH} h antes · reposição vale ${estudio.validadeReposicaoDias ? `${estudio.validadeReposicaoDias} dias` : "até o fim do mês"}`}>
         <RegrasDosAlunos estudioId={estudio.id} faltaH={estudio.antecedenciaFaltaH} marcarH={marcarH} validadeDias={estudio.validadeReposicaoDias} />
+        </GrupoDeAjuste>
+        <GrupoDeAjuste titulo="Aula de reposição" resumo="Quanto o professor recebe">
         <ValorDaReposicao estudioId={estudio.id} config={config} />
+        </GrupoDeAjuste>
       </>
     );
   }

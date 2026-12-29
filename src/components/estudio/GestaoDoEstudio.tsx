@@ -2,6 +2,7 @@
 
 import { CampoDeHora, CampoDeOpcao } from "@/components/Escolhas";
 import { useRouter } from "next/navigation";
+import { confirmar } from "../Confirmacao";
 import { ConvidarParaOPBellNoEstudio } from "../ConvidarParaOPBell";
 import { useState, useTransition } from "react";
 import {
@@ -24,7 +25,7 @@ import { juntarComE } from "@/lib/formato";
 import { dataCompleta, fimDoPlano, NOME_DO_PLANO } from "@/lib/plano";
 import { DIAS, minParaHora } from "@/lib/expediente";
 import { corDoProfessor, indiceDaCor, TOTAL_DE_CORES } from "@/lib/cores-professor";
-import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO } from "../Formulario";
+import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_BOTAO_SECUNDARIO, ESTILO_CAIXA } from "../Formulario";
 import { ConviteDoAlunoEstudio } from "./ConviteDoAlunoEstudio";
 import { LinkDeAlunos } from "./LinkDeAlunos";
 import { AlunosEmExperimental, ConversaoDasExperimentais } from "./ExperimentaisDoEstudio";
@@ -45,6 +46,7 @@ export function GestaoDoEstudio({
   financeiro,
   agenda,
   complemento,
+  resumo,
   pagamentos,
   professores,
   hoje,
@@ -60,6 +62,8 @@ export function GestaoDoEstudio({
   agenda?: React.ReactNode;
   /** Partes montadas no servidor que vão junto da aba (férias e faltas, reposição). */
   complemento?: React.ReactNode;
+  /** Alunos: quem precisa de atenção e os comunicados. Financeiro: os números do mês. */
+  resumo?: React.ReactNode;
   /** Só na aba Financeiro: o mês ("AAAA-MM"), hoje e os dados. */
   financeiro?: { mes: string; hoje: string; dados: FinanceiroDoMes; historico: MesDoEstudio[]; crescimento: MesDeAlunos[]; previsao: Record<string, number> | null };
   /** Só na aba Alunos (estúdio que cobra mensalidade): a situação de pagamento de cada aluno. */
@@ -68,7 +72,7 @@ export function GestaoDoEstudio({
 }) {
   const router = useRouter();
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex flex-col ${aba === "ajustes" ? "gap-2.5" : "gap-4"}`}>
       {aba === "agenda" && (
         <>
           <AgendarExperimental
@@ -93,13 +97,14 @@ export function GestaoDoEstudio({
           />
         </>
       )}
-      {aba === "agenda" && complemento}
+      {/* Decisão 182: a grade primeiro; dia fechado, reposições e faltas vêm depois dela. */}
       {aba === "agenda" && agenda}
       {/* Decisão 68: sem lista de turmas; a agenda mostra tudo e "Editar" adiciona, remove e dá professor. */}
       {aba === "agenda" && <EditarHorarios estudio={estudio} hoje={hoje} atualizar={() => router.refresh()} />}
+      {aba === "agenda" && complemento}
       {aba === "equipe" && <Equipe estudio={estudio} resumo={professores ?? []} atualizar={() => router.refresh()} />}
-      {aba === "alunos" && <Alunos estudio={estudio} pagamentos={pagamentos} hoje={hoje} cadastrar={cadastrar} atualizar={() => router.refresh()} />}
-      {aba === "financeiro" && financeiro && <FinanceiroDoEstudio estudio={estudio} {...financeiro} />}
+      {aba === "alunos" && <Alunos estudio={estudio} pagamentos={pagamentos} hoje={hoje} cadastrar={cadastrar} resumo={resumo} atualizar={() => router.refresh()} />}
+      {aba === "financeiro" && financeiro && <FinanceiroDoEstudio estudio={estudio} {...financeiro} resumo={resumo} />}
       {aba === "ajustes" && <AjustesDoEstudio estudio={estudio} />}
       {aba !== "agenda" && complemento}
     </div>
@@ -118,35 +123,26 @@ function NumerosDoProfessor({ estudio, personalId, resumo }: { estudio: EstudioC
   // Alunos diferentes nas turmas do professor (decisão 112): quem faz duas turmas com ele conta uma vez.
   const alunos = new Set(turmas.flatMap((t) => t.alunos)).size;
   return (
-    <span className="grid basis-full grid-cols-2 gap-1.5 text-[13px] sm:grid-cols-4">
-      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
-        <span className="text-ink-3">Alunos</span>
-        <b className="text-[15px]">{alunos}</b>
-        <span className="text-ink-3">
-          em {turmas.length} {turmas.length === 1 ? "turma" : "turmas"}
+    <span className="flex basis-full flex-col gap-2">
+      <span className="flex items-end gap-3">
+        <span className="flex-1">
+          <span className="letra block text-[34px] leading-none tabular-nums">{resumo?.previsto != null ? centavosParaReais(resumo.previsto) : "—"}</span>
+          <span className="text-[13px] text-ink-3">a receber no mês (previsto)</span>
         </span>
-      </span>
-      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
-        <span className="text-ink-3">Faltas no mês</span>
-        <b className={`text-[15px] ${faltas > 0 ? "text-bad" : ""}`}>{faltas}</b>
-      </span>
-      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
-        <span className="text-ink-3">Ocupação</span>
-        {vagas ? (
-          <>
-            <b className="text-[15px]">{pct}%</b>
-            <span className="text-ink-3">
-              {vagas - ocupadas} {vagas - ocupadas === 1 ? "vaga livre" : "vagas livres"} de {vagas}
-            </span>
-          </>
-        ) : (
-          <b className="text-[15px]">—</b>
+        {faltas > 0 && (
+          <span className="rounded-full bg-bad/10 px-2.5 py-1 text-[13px] font-bold text-bad">
+            {faltas} {faltas === 1 ? "falta" : "faltas"} no mês
+          </span>
         )}
       </span>
-      <span className="flex flex-col rounded-[16px] bg-surface-2 px-2 py-1.5">
-        <span className="text-ink-3">A receber</span>
-        <b className="text-[15px]">{resumo?.previsto != null ? centavosParaReais(resumo.previsto) : "—"}</b>
-        <span className="text-ink-3">previsto no mês</span>
+      {vagas > 0 && (
+        <span className="h-2 overflow-hidden rounded-[2px] bg-surface-2" aria-hidden="true">
+          <span className="block h-full bg-estudio" style={{ width: `${pct}%` }} />
+        </span>
+      )}
+      <span className="text-[15px] text-ink-2">
+        {alunos} {alunos === 1 ? "aluno" : "alunos"} em {turmas.length} {turmas.length === 1 ? "turma" : "turmas"}
+        {vagas > 0 && ` · ${pct}% ocupado, ${vagas - ocupadas} ${vagas - ocupadas === 1 ? "vaga livre" : "vagas livres"}`}
       </span>
     </span>
   );
@@ -225,21 +221,20 @@ function Equipe({ estudio, resumo, atualizar }: { estudio: EstudioCompleto; resu
               <span className="font-semibold">{m.nome}</span>
               <ValorDoProfessor estudio={estudio} membro={m} />
             </span>
-            <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-2">
-              {m.papel === "coordenacao" ? "coordenação" : "professor"}
-            </span>
+            {m.papel === "coordenacao" && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-2">coordenação</span>}
             {m.papel === "professor" && (
               <button
                 type="button"
                 disabled={ocupado}
-                onClick={() =>
+                onClick={async () => {
+                  if (!(await confirmar(`Remover ${m.nome.split(" ")[0]} da equipe? As turmas ficam sem professor e o acesso à agenda do estúdio acaba.`, { botao: "Remover da equipe", perigo: true }))) return;
                   iniciar(async () => {
                     const r = await removerDaEquipe(estudio.id, m.personalId);
                     if (!r.ok) return setErro(r.erro);
                     atualizar();
-                  })
-                }
-                className="text-[15px] font-semibold text-ink-3"
+                  });
+                }}
+                className="min-h-11 text-[15px] font-semibold text-ink-3"
               >
                 Remover
               </button>
@@ -323,23 +318,28 @@ function mensagemDeCobrancaDoEstudio(estudio: EstudioCompleto, aluno: AlunoDoEst
   return linhas.join("\n");
 }
 
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 function Alunos({
   estudio,
   pagamentos,
   hoje,
   cadastrar,
+  resumo,
   atualizar,
 }: {
   estudio: EstudioCompleto;
   pagamentos?: Record<string, PagamentoDoAluno>;
   hoje: string;
   cadastrar?: string;
+  resumo?: React.ReactNode;
   atualizar: () => void;
 }) {
   const [texto, setTexto] = useState("");
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<PagamentoDoAluno["situacao"] | null>(null);
+  const [busca, setBusca] = useState("");
   const [erroPagamento, setErroPagamento] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const turmaPorId = new Map(estudio.turmas.map((t) => [t.id, t]));
@@ -356,7 +356,7 @@ function Alunos({
   // Quem deve vem primeiro, depois quem vence logo; os demais em ordem alfabética.
   const ORDEM = { devendo: 0, vencendo: 1, em_dia: 2, pago: 3 } as const;
   const lista = estudio.alunos
-    .filter((a) => !filtro || situacao(a.id) === filtro)
+    .filter((a) => (!filtro || situacao(a.id) === filtro) && semAcento(a.nome).includes(semAcento(busca.trim())))
     .sort((x, y) => (pagamentos ? ORDEM[situacao(x.id)] - ORDEM[situacao(y.id)] : 0));
 
   const recebido = (cobrancaId: string) =>
@@ -392,6 +392,17 @@ function Alunos({
         </div>
       )}
 
+      {estudio.alunos.length > 6 && (
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar aluno"
+          aria-label="Buscar aluno"
+          className={ESTILO_CAIXA}
+        />
+      )}
+
       <AlunosEmExperimental
         estudio={estudio}
         hoje={hoje}
@@ -402,19 +413,26 @@ function Alunos({
         )}
       />
 
+      {!busca && resumo}
+
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-[17px] font-bold">
           {filtro ? `${SITUACAO_PAGAMENTO[filtro].rotulo} (${lista.length})` : `Alunos (${estudio.alunos.length})`}
         </h2>
         {filtro && (
-          <button type="button" onClick={() => setFiltro(null)} className="text-[15px] font-bold text-brand">
+          <button type="button" onClick={() => setFiltro(null)} className="min-h-11 text-[15px] font-bold text-brand">
             Ver todos
           </button>
+        )}
+        {!filtro && (
+          <a href="#cadastrar-alunos" className="flex min-h-11 items-center rounded-full border border-line bg-surface px-3.5 text-[15px] font-bold">
+            + Novo aluno
+          </a>
         )}
       </div>
       <Aviso>{erroPagamento}</Aviso>
       {lista.length === 0 ? (
-        <p className="text-ink-3">{filtro ? "Ninguém nesta situação." : "Nenhum aluno ainda."}</p>
+        <p className="text-ink-3">{filtro ? "Ninguém nesta situação." : busca ? "Nenhum aluno com esse nome." : "Nenhum aluno ainda."}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {lista.map((a) => {
@@ -439,8 +457,6 @@ function Alunos({
                     {aberto === a.id ? "▴" : "▾"}
                   </span>
                 </button>
-                {/* Decisão 122: sem app, o convite fica ao lado do nome. */}
-                {!a.comApp && <ConvidarParaOPBellNoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} jaUsa={a.jaUsaOApp} />}
                 </div>
                 {p && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -477,6 +493,12 @@ function Alunos({
                     )}
                   </div>
                 )}
+                {/* Decisão 122: sem app, o convite fica à vista (embaixo do nome, para não o espremer). */}
+                {!a.comApp && (
+                  <div className="self-start">
+                    <ConvidarParaOPBellNoEstudio alunoId={a.id} nome={a.nome} whatsapp={a.whatsapp} estudio={estudio.nome} jaUsa={a.jaUsaOApp} />
+                  </div>
+                )}
                 {aberto === a.id && (
                   <div className="flex flex-col gap-2.5 rounded-[16px] bg-surface-2 p-3">
                     <FichaDoAlunoEstudio alunoId={a.id} />
@@ -493,7 +515,7 @@ function Alunos({
 
       <ConversaoDasExperimentais estudio={estudio} />
 
-      <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
+      <div id="cadastrar-alunos" className="flex scroll-mt-4 flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
         <h2 className="font-bold">Cadastrar alunos</h2>
         <LinkDeAlunos estudioId={estudio.id} estudio={estudio.nome} />
         <p className="mt-2 text-[15px] text-ink-3">

@@ -50,7 +50,7 @@ function Coluna({ naRaiz, larga, children }: { naRaiz: boolean; larga: boolean; 
 /** O detalhe ao lado da lista: com a lista larga, no computador some enquanto nada está aberto. */
 export function DetalheDaLista({ raiz, children }: { raiz: string; children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="flex min-w-0 flex-1 flex-col lg:px-8 lg:py-6">{children}</div>}>
+    <Suspense fallback={<div className="sem-sangria flex min-w-0 flex-1 flex-col lg:px-8 lg:py-6">{children}</div>}>
       <DetalheNoCaminho raiz={raiz}>{children}</DetalheNoCaminho>
     </Suspense>
   );
@@ -58,7 +58,7 @@ export function DetalheDaLista({ raiz, children }: { raiz: string; children: Rea
 
 function DetalheNoCaminho({ raiz, children }: { raiz: string; children: React.ReactNode }) {
   const naRaiz = usePathname() === raiz;
-  return <div className={`flex min-w-0 flex-1 flex-col lg:px-8 lg:py-6 ${naRaiz ? "lg:hidden" : ""}`}>{children}</div>;
+  return <div className={`sem-sangria flex min-w-0 flex-1 flex-col lg:px-8 lg:py-6 ${naRaiz ? "lg:hidden" : ""}`}>{children}</div>;
 }
 
 /** Item da coluna que fica destacado enquanto o detalhe dele está aberto ao lado. */

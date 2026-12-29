@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LETRAS } from "./letras";
 
 // Decisão 138: a confirmação do próprio app (folha que sobe de baixo), no lugar da janela
 // cinza do celular. Em qualquer tela: `if (!(await confirmar("Pergunta? Explicação."))) return;`
@@ -70,7 +71,7 @@ export function ConfirmacaoNaTela() {
     setPedido(null);
   }
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center" onClick={() => responder(false)}>
+    <div className={`folha-de-confirmacao ${LETRAS} fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center`} onClick={() => responder(false)}>
       <div
         role="alertdialog"
         aria-modal="true"

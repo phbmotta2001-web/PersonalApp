@@ -104,7 +104,7 @@ export function Alunos({
   }
 
   return (
-    <div className="larga-conteudo flex flex-col gap-5 px-[18px] pt-2 pb-6">
+    <div className="larga-conteudo flex flex-col gap-5 px-[18px] pt-4 pb-28 lg:pb-6">
       {novo && (
         <section className="larga-estreito flex flex-col gap-3 rounded-[24px] border-[1.5px] border-brand bg-surface p-4">
           <p className="font-bold">Convite criado para {novo.nome}</p>

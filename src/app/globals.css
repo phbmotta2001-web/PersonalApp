@@ -733,3 +733,170 @@ input[type="checkbox"]:checked {
 .area-aluno .bg-gradient-to-br {
   background: #c8f06a;
 }
+
+/* ─── Área do professor e painel da coordenação (decisão 182) ────────────────
+   A mesma letra e os mesmos blocos retos do aluno, mas mais calma: fundo claro, faixa verde
+   (professor) ou verde-petróleo (coordenação) no alto e o limão só no que é para tocar ou
+   acompanhar. Continua com modo escuro. Para voltar: desfazer os commits da decisão 182. */
+.area-nova {
+  --font-nunito: var(--font-barlow);
+  --fundo: #123b2c;
+  --fundo-2: #c9e4d6;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  background: var(--app);
+  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+.painel-estudio.area-nova,
+.area-coordenacao {
+  --fundo: #17474f;
+  --fundo-2: #c4e0e4;
+}
+@media (prefers-color-scheme: dark) {
+  .area-nova {
+    --fundo: #0f2d21;
+  }
+  .painel-estudio.area-nova,
+  .area-coordenacao {
+    --fundo: #133a40;
+  }
+}
+.area-nova .letra,
+.area-nova .font-display,
+.area-nova :is(h2, h3) {
+  font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  font-weight: 800;
+}
+/* Os títulos dos blocos têm todos o mesmo tamanho. */
+.area-nova :is(h2, h3) {
+  font-size: 23px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.area-nova :is(h2, h3).uppercase {
+  color: var(--ink);
+}
+.area-nova :is(h2, h3) > span {
+  font-family: var(--font-barlow), sans-serif;
+}
+/* A faixa do alto e o cabeçalho das telas de dentro. */
+.area-nova :is(.topo-area, .cabecalho) {
+  position: relative;
+  background: var(--fundo);
+  color: #ffffff;
+  box-shadow: 0 0 0 100vmax var(--fundo);
+  clip-path: inset(0 -100vmax);
+}
+.area-nova :is(.topo-area, .cabecalho) > * {
+  position: relative;
+}
+.area-nova :is(.topo-area, .cabecalho)::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 0 auto;
+  width: 150px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='500 525 360 355' fill='%23fff' fill-opacity='.07'%3E%3Ccircle cx='680' cy='555' r='26'/%3E%3Cpath d='M503 800L575 680A105 105 0 0 1 785 680L857 800Z'/%3E%3Ccircle cx='680' cy='845' r='32'/%3E%3C/svg%3E") right top / 150px no-repeat;
+  pointer-events: none;
+}
+.area-nova .cabecalho {
+  min-height: 72px;
+}
+.area-nova .cabecalho h1 {
+  font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+.area-nova .cabecalho button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+/* A faixa que continua a de cima (ex.: o nome do aluno na ficha) não repete o sino. */
+.area-nova .cabecalho + .topo-area {
+  margin-top: -1px;
+}
+.area-nova .cabecalho + .topo-area::before {
+  content: none;
+}
+.area-nova .topo-area {
+  --ink: #ffffff;
+  --ink-2: var(--fundo-2);
+  --ink-3: var(--fundo-2);
+  --on-deep-2: var(--fundo-2);
+  --line: rgb(255 255 255 / 0.28);
+  --ok: #c8f06a;
+  --bad: #ffb3a9;
+  --surface: rgb(255 255 255 / 0.1);
+  --surface-2: rgb(255 255 255 / 0.18);
+}
+.area-nova :is(.rounded-\[28px\], .rounded-\[24px\], .rounded-\[20px\], .rounded-\[16px\], .rounded-2xl) {
+  border-radius: 6px;
+}
+.area-nova :is(:is(a, button).rounded-full:not(.grid, [role="switch"], [class*="size-"]), .rounded-full[class*="px-"], nav.rounded-full, nav .rounded-full:not([class*="size-"])) {
+  border-radius: 4px;
+}
+.area-nova :is(.bg-surface, .bg-brand, .botao-macio, .botao-macio-claro, .chip-macio) {
+  box-shadow: none;
+  background-image: none;
+}
+@media (prefers-color-scheme: light) {
+  .area-nova :is(section, div, li, form, dl, ul, nav, a, details).rounded-\[24px\].border-line.bg-surface {
+    border-color: transparent;
+  }
+}
+/* O botão que flutua (nova aula, novo aluno, cobrança): o limão da marca. */
+.area-nova .botao-macio.fixed {
+  background: #c8f06a;
+  color: #12261b;
+}
+/* A barra de abas: escura, com um traço limão na aba atual. */
+.area-nova .barra-escura {
+  --ink-3: var(--fundo-2);
+  --brand: #ffffff;
+  background: var(--fundo);
+  border-color: var(--fundo);
+  backdrop-filter: none;
+}
+.area-nova .pilula-aba {
+  top: 0;
+  bottom: auto;
+  height: 4px;
+  padding: 0 14%;
+  padding-inline: 14px;
+}
+.area-nova .pilula-aba > span {
+  border-radius: 0;
+  background: #c8f06a;
+}
+/* No computador, o detalhe ao lado da lista: a faixa fica na largura da coluna. */
+@media (min-width: 64rem) {
+  .area-nova .sem-sangria :is(.topo-area, .cabecalho) {
+    clip-path: inset(0);
+  }
+}
+.area-nova .topo-segue::before {
+  content: none;
+}
+.area-nova .grupo-ajuste > div > section.rounded-\[24px\] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.area-nova .grupo-ajuste > div > section > h2:first-child,
+.area-nova .grupo-ajuste > div > section > div:first-child > h2 {
+  display: none;
+}
+.area-nova .grupo-ajuste > div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* A folha de confirmação fica fora das áreas: acompanha a letra e os cantos delas. */
+body:has(.area-nova, .area-aluno) .folha-de-confirmacao {
+  --font-nunito: var(--font-barlow);
+  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+body:has(.area-nova, .area-aluno) .folha-de-confirmacao :is([role="alertdialog"], button) {
+  border-radius: 6px;
+}

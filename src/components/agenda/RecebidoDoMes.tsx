@@ -22,10 +22,10 @@ export function RecebidoDoMes({ recebido, total }: { recebido: number; total: nu
     return () => clearTimeout(id);
   }, [girando, completo, texto]);
   return (
-    <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface px-4 py-3.5">
-      <span className="text-[13px] text-ink-3">Recebido no mês</span>
+    <div className="flex flex-col gap-2">
+      <span className="text-[15px] text-ink-3">Recebido no mês</span>
       <div
-        className="relative h-2.5 overflow-hidden rounded-full bg-surface-2"
+        className="relative h-3 overflow-hidden rounded-[2px] bg-surface-2"
         role="progressbar"
         aria-label="Recebido do total do mês"
         aria-valuemin={0}
@@ -33,7 +33,7 @@ export function RecebidoDoMes({ recebido, total }: { recebido: number; total: nu
         aria-valuenow={Math.round(parte * 100)}
       >
         <div
-          className="h-full rounded-full bg-ok"
+          className="h-full bg-lime"
           style={{
             width: `${(girando ? parte : 0) * 100}%`,
             transitionProperty: "width",
@@ -44,10 +44,10 @@ export function RecebidoDoMes({ recebido, total }: { recebido: number; total: nu
         <span ref={fimDaBarra} aria-hidden="true" className="absolute top-0 right-0 h-full w-1" />
       </div>
       <p className="flex flex-wrap items-baseline gap-x-1.5">
-        <span className="font-display text-[30px] leading-tight font-extrabold text-ok tabular-nums">
+        <span className="font-display text-[52px] leading-none font-extrabold tabular-nums">
           <Odometro texto={texto} aoGirar={() => setGirando(true)} />
         </span>
-        <span className="text-[17px] font-bold text-ink-3 tabular-nums">/ {centavosParaReais(total).replace(/^R\$\s?/, "")}</span>
+        <span className="text-[17px] font-semibold text-ink-3 tabular-nums">de {centavosParaReais(total)}</span>
       </p>
     </div>
   );

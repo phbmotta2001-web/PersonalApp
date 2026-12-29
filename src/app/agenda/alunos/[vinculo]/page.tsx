@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 export default function PaginaFichaDoAluno({ params }: PageProps<"/agenda/alunos/[vinculo]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <Cabecalho titulo="Ficha do aluno">
+      <Cabecalho titulo="Aluno">
         <BotaoVoltar reserva="/agenda/alunos" className="hover:bg-surface-2" />
       </Cabecalho>
       <Suspense fallback={<Carregando />}>
@@ -126,25 +126,43 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   const endereco = [a.endereco, a.bairro, a.cidade, a.cep].filter(Boolean).join(" · ");
 
   return (
-    <div className="flex flex-col gap-5 px-[18px] pt-2 pb-6">
-      <div className="flex flex-col items-center gap-1 text-center">
-        <Avatar nome={a.nomeCompleto} cor="av6" tamanho="grande" />
-        <h2 className={`mt-1 text-[20px] font-extrabold ${atrasado ? "text-bad" : ""}`}>{a.nomeCompleto}</h2>
-        {suspensaDesde ? (
-          <p className="text-[13px] font-bold text-bad">
-            Matrícula suspensa desde {new Date(`${suspensaDesde}T12:00:00`).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} · marque a
-            mensalidade como paga para liberar
+    <>
+    {/* Decisão 182: o nome na faixa, com o que mais se faz a partir da ficha a um toque. */}
+    <div className="topo-area flex flex-col gap-3 px-[18px] pt-1 pb-4">
+      <div className="flex items-center gap-3">
+        <Avatar nome={a.nomeCompleto} cor="av6" tamanho="medio" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[30px]! leading-none! break-words">{a.nomeCompleto}</h2>
+          <p className="mt-1 text-[15px] text-ink-3">
+            {[`${a.idade} anos${a.semConta?.menor ? " (menor)" : ""}`, a.semConta ? "não usa o app" : rotuloGenero(a.genero), `desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" })}`].join(" · ")}
           </p>
-        ) : (
-          atrasado && <p className="text-[13px] font-bold text-bad">Mensalidade atrasada</p>
-        )}
-        <p className="text-[15px] text-ink-3">
-          {a.semConta
-            ? `${a.idade} anos${a.semConta.menor ? " (menor)" : ""} · não usa o app · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
-            : `${a.idade} anos · ${rotuloGenero(a.genero)} · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`}
-        </p>
+        </div>
       </div>
-
+      {suspensaDesde ? (
+        <p className="text-[15px] font-bold text-bad">
+          Matrícula suspensa desde {new Date(`${suspensaDesde}T12:00:00`).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} · marque a
+          mensalidade como paga para liberar
+        </p>
+      ) : (
+        atrasado && <p className="text-[15px] font-bold text-bad">Mensalidade atrasada</p>
+      )}
+      <div className="flex gap-2 *:flex-1">
+        {a.whatsapp && (
+          <a
+            href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-lime px-3 text-[15px] font-bold text-lime-ink"
+          >
+            <Icone nome="conversa" className="size-4" /> {a.semConta?.menor ? "Responsável" : "WhatsApp"}
+          </a>
+        )}
+        <Link href={`/agenda/aula/nova?aluno=${vinculo}`} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[15px] font-bold">
+          <Icone nome="mais" className="size-4" /> Marcar aula
+        </Link>
+      </div>
+    </div>
+    <div className="flex flex-col gap-5 px-[18px] pt-4 pb-6">
       {/* Decisão 175: a ficha em abas, para não ser uma lista só. */}
       <AbasDaFicha
         abas={[
@@ -247,16 +265,6 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         Ver calendário de aulas ›
       </Link>
 
-      {a.whatsapp && (
-        <a
-          href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[15px] font-bold"
-        >
-          <Icone nome="conversa" className="size-4" /> {a.semConta?.menor ? "Conversar com o responsável" : "Abrir conversa no WhatsApp"}
-        </a>
-      )}
               </>
             ),
           },
@@ -501,6 +509,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         ]}
       />
     </div>
+    </>
   );
 }
 

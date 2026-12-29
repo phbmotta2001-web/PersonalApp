@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AulaNaAgendaDoEstudio, EstudioCompleto } from "@/data/estudio";
 import { coresDaEquipe } from "@/lib/cores-professor";
 import { PX_POR_MIN, emFaixas, faixaDeHorarios, fimEmMinutos, minutoDe } from "@/lib/grade-da-semana";
@@ -41,6 +41,13 @@ export function SemanaDoEstudio({
   useEffect(() => {
     if (tocada) document.getElementById("horario-fixo")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [tocada]);
+  // Decisão 182: no celular a grade já abre no dia de hoje, não no domingo.
+  const grade = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const g = grade.current;
+    const dia = g?.querySelector<HTMLElement>("[data-hoje]");
+    if (g && dia) g.scrollLeft = dia.offsetLeft - 48;
+  }, []);
   const soMeus = !!meu && !todos;
   const aulas = soMeus ? todasAsAulas.filter((a) => a.professorId === meu) : todasAsAulas;
   const cores = coresDaEquipe(estudio.equipe);
@@ -144,15 +151,15 @@ export function SemanaDoEstudio({
         </Link>
       )}
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 divide-x divide-line rounded-[24px] border border-line bg-surface py-3">
         <Numero rotulo={soMeus ? "Minhas aulas" : permanente ? "Aulas por semana" : "Aulas na semana"} valor={String(turmas.length)} />
         <Numero rotulo="Alunos / vagas" valor={vagas ? `${alunos}/${vagas}` : "—"} />
         <Numero rotulo="Sem professor" valor={String(semProfessor)} alerta={semProfessor > 0} />
       </div>
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_200px] lg:items-start">
-        <div className="rounded-[16px] border border-line bg-surface p-3 lg:order-2 lg:sticky lg:top-4">
-          <p className="mb-2 text-[13px] font-bold tracking-[0.05em] text-ink-3 uppercase">Professores</p>
+        <div className="order-2 rounded-[16px] border border-line bg-surface p-3 lg:sticky lg:top-4">
+          <p className="mb-2 text-[15px] font-bold">Professores</p>
           {legenda}
           <p className="mt-3 text-[13px] text-ink-3">
             {permanente
@@ -163,17 +170,18 @@ export function SemanaDoEstudio({
           </p>
         </div>
 
-        <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface lg:order-1">
+        <div ref={grade} className="relative max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `48px repeat(${dias.length}, minmax(104px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {dias.map((d) => permanente ? (
-              <div key={d.data} className="sticky top-0 z-20 border-b border-l border-line bg-surface py-2.5 text-center text-[14px] font-bold">
+              <div key={d.data} data-hoje={d.valor === diaDaSemana(hoje) || undefined} className="sticky top-0 z-20 border-b border-l border-line bg-surface py-2.5 text-center text-[14px] font-bold">
                 {d.curto}
               </div>
             ) : (
               <Link
                 key={d.data}
                 href={linkDia(d.data)}
+                data-hoje={d.data === hoje || undefined}
                 // Decisão 165: na página do professor o dia leva à mesma semana; sem empilhar no "voltar".
                 replace={!!base}
                 className={`sticky top-0 z-20 flex flex-col items-center border-b border-l border-line bg-surface py-2 text-[13px] font-bold hover:bg-surface-2 ${d.data === hoje ? "text-brand" : "text-ink"}`}
@@ -370,9 +378,9 @@ function Bloco({
 
 function Numero({ rotulo, valor, alerta = false }: { rotulo: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="rounded-[24px] border border-line bg-surface p-3">
-      <p className="text-[13px] text-ink-3">{rotulo}</p>
-      <p className={`text-[20px] font-extrabold ${alerta ? "text-bad" : ""}`}>{valor}</p>
+    <div className="px-3">
+      <p className={`letra text-[30px] leading-none tabular-nums ${alerta ? "text-bad" : ""}`}>{valor}</p>
+      <p className="mt-0.5 text-[13px] text-ink-3">{rotulo}</p>
     </div>
   );
 }

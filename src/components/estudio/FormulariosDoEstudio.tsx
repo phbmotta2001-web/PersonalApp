@@ -154,8 +154,13 @@ function CartaoDoFormulario({
           {f.perguntas.length} pergunta{f.perguntas.length === 1 ? "" : "s"} · {f.respondidos} resposta{f.respondidos === 1 ? "" : "s"}
           {f.pendentes > 0 && ` · ${f.pendentes} aguardando`}
         </p>
+        {f.respondidos + f.pendentes > 0 && (
+          <div className="mt-2 h-2 overflow-hidden rounded-[2px] bg-surface-2" aria-hidden="true">
+            <div className="h-full bg-brand" style={{ width: `${Math.round((f.respondidos / (f.respondidos + f.pendentes)) * 100)}%` }} />
+          </div>
+        )}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-bold">
+      <div className="flex flex-wrap gap-2 text-[15px] font-bold *:min-h-11 *:rounded-[4px] *:border *:border-line *:px-3.5">
         <button type="button" onClick={editar} className="text-brand">
           Editar
         </button>

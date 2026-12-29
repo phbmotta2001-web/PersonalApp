@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { escolher } from "@/components/Confirmacao";
+import { confirmar, escolher } from "@/components/Confirmacao";
 import { salvarFuncionamento, type AlunoDoEstudio, type EstudioCompleto, type MembroDaEquipe, type ModeloDePagamento, type ValoresDePagamento } from "@/data/estudio";
 import { FUNCIONAMENTO_PADRAO } from "@/lib/funcionamento";
+import { GrupoDeAjuste } from "./GrupoDeAjuste";
 import { HorarioDeFuncionamento } from "./HorarioDeFuncionamento";
 import {
   gerarMensalidadesAgora,
@@ -29,7 +30,7 @@ import { centavosParaCampo, centavosParaReais, reaisParaCentavos } from "@/lib/m
 import { pixCopiaECola, TIPOS_CHAVE_PIX, type TipoChavePix } from "@/lib/pix";
 import { VEZES_POR_SEMANA } from "@/lib/precos";
 import { dataCompleta, fimDoPlano } from "@/lib/plano";
-import { agoraEmBrasilia } from "@/lib/expediente";
+import { agoraEmBrasilia, minParaHora } from "@/lib/expediente";
 import { Chip } from "../Chip";
 import { TransitoLivreDoEstudio } from "./TransitoLivre";
 import { Aviso, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
@@ -155,8 +156,10 @@ export function AjustesDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
   const [ocupado, iniciar] = useTransition();
   const modeloEfetivo = tipo === "academia" ? "hora" : modelo;
 
+  const precos = Object.values(c.precos).filter((v): v is number => v != null);
   return (
-    <div className="flex flex-col gap-4">
+    <>
+      <GrupoDeAjuste titulo="Estúdio e pagamento dos professores" resumo={`${estudio.nome} · ${MODELOS.find((m) => m.valor === (c.tipo === "academia" ? "hora" : c.pagamentoModelo))?.rotulo}`}>
       <section className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-4" aria-label="Estúdio e professores">
         <label className={ROTULO}>
           Nome
@@ -211,13 +214,36 @@ export function AjustesDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
         </button>
       </section>
 
-      <FuncionamentoDoEstudio estudio={estudio} />
-      <TransitoLivreDoEstudio estudioId={estudio.id} ligado={c.transitoLivre} />
-      {c.tipo === "estudio" && <TabelaDeMensalidades estudio={estudio} />}
-      {c.tipo === "estudio" && <PlanosDoEstudio estudio={estudio} />}
-      {c.tipo === "estudio" && <PixDoEstudio estudio={estudio} />}
-    </div>
+      </GrupoDeAjuste>
+      <GrupoDeAjuste titulo="Dias e horários de funcionamento" resumo={resumoDoFuncionamento(c.funcionamento)}>
+        <FuncionamentoDoEstudio estudio={estudio} />
+      </GrupoDeAjuste>
+      <GrupoDeAjuste titulo="Trânsito dos alunos" resumo={c.transitoLivre ? "Livre: o aluno marca em qualquer turma com vaga" : "Desligado"}>
+        <TransitoLivreDoEstudio estudioId={estudio.id} ligado={c.transitoLivre} />
+      </GrupoDeAjuste>
+      {c.tipo === "estudio" && (
+        <GrupoDeAjuste
+          titulo="Mensalidades e planos"
+          resumo={precos.length === 0 ? "Tabela ainda vazia" : precos.length === 1 ? centavosParaReais(precos[0]) : `De ${centavosParaReais(Math.min(...precos))} a ${centavosParaReais(Math.max(...precos))}`}
+        >
+          <TabelaDeMensalidades estudio={estudio} />
+          <PlanosDoEstudio estudio={estudio} />
+        </GrupoDeAjuste>
+      )}
+      {c.tipo === "estudio" && (
+        <GrupoDeAjuste titulo="Pix do estúdio" resumo={c.pix?.chave || "Sem chave cadastrada"}>
+          <PixDoEstudio estudio={estudio} />
+        </GrupoDeAjuste>
+      )}
+    </>
   );
+}
+
+/** "Seg a Sáb, 06:00 às 21:00" ou "6 dias por semana, das 06:00 às 21:00". */
+function resumoDoFuncionamento(f: EstudioCompleto["config"]["funcionamento"]): string {
+  const dias = Object.values(f).filter((d) => !!d);
+  if (dias.length === 0) return "Ainda não definido";
+  return `${dias.length} ${dias.length === 1 ? "dia" : "dias"} por semana, das ${minParaHora(Math.min(...dias.map((d) => d.inicio)))} às ${minParaHora(Math.max(...dias.map((d) => d.fim)))}`;
 }
 
 function FuncionamentoDoEstudio({ estudio }: { estudio: EstudioCompleto }) {
@@ -822,7 +848,7 @@ function mensagemDeCobranca(estudio: EstudioCompleto, nome: string, valor: numbe
   return linhas.join("\n");
 }
 
-function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto; mes: string; hoje: string; dados: FinanceiroDoMes }) {
+function QuemFaltaPagar({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto; mes: string; hoje: string; dados: FinanceiroDoMes }) {
   const router = useRouter();
   const [todos, setTodos] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -837,8 +863,16 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
       if (!r.ok) return setErro(r.erro);
       router.refresh();
     });
-  const { arrecadado, total, falta, devendo } = contasDoMes(estudio, mes, hoje, dados);
-  const pct = total ? Math.min(100, Math.round((arrecadado / total) * 100)) : 0;
+  const cancelar = async (c: { id: string; aluno: string; valor: number }) => {
+    if (!(await confirmar(`Cancelar esta mensalidade? ${c.aluno} deixa de dever ${centavosParaReais(c.valor)}. Dá para desfazer na lista de baixo.`, { botao: "Cancelar mensalidade", perigo: true }))) return;
+    iniciar(async () => {
+      setErro(null);
+      const x = await marcarMensalidade(c.id, "cancelada");
+      if (!x.ok) return setErro(x.erro);
+      router.refresh();
+    });
+  };
+  const { devendo } = contasDoMes(estudio, mes, hoje, dados);
   // Por padrão, só quem vence em até 7 dias (ou já venceu); "Ver todos" mostra o resto.
   const [ah, mh, dh] = hoje.split("-").map(Number);
   const limite = new Date(Date.UTC(ah, mh - 1, dh + 7)).toISOString().slice(0, 10);
@@ -846,20 +880,11 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
   const mostrar = todos ? devendo : proximos;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Projeção do mês">
-      <span className="text-[15px] font-semibold opacity-85">Projeção do mês</span>
-      <p className="font-display leading-none font-extrabold">
-        <span className="text-[34px] sm:text-[44px]">{centavosParaReais(arrecadado)}</span>
-        <span className="text-[20px] opacity-75 sm:text-[24px]"> / {centavosParaReais(total)}</span>
-      </p>
-      <div className="h-3 overflow-hidden rounded-full bg-white/25" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="text-[17px] font-bold">{falta > 0 ? `Faltam ${centavosParaReais(falta)}` : total > 0 ? "Tudo recebido!" : "Nenhuma mensalidade neste mês."}</p>
-
+    <section className="flex flex-col gap-2" aria-label="Quem falta pagar">
+      {devendo.length === 0 && <p className="text-ink-2">Ninguém devendo neste mês.</p>}
       {devendo.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-[24px] bg-surface p-3.5 text-ink">
-          <h3 className="text-[15px] font-bold">Alunos que ainda não pagaram ({devendo.length})</h3>
+        <div className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface p-4">
+          <h3 className="font-bold">Falta pagar ({devendo.length})</h3>
           {mostrar.length === 0 && <p className="py-1 text-[15px] text-ink-3">Ninguém vence nos próximos 7 dias.</p>}
           <ul className="flex flex-col divide-y divide-line">
             {mostrar.map((c) => {
@@ -867,32 +892,38 @@ function ProjecaoDoMes({ estudio, mes, hoje, dados }: { estudio: EstudioCompleto
               const aluno = estudio.alunos.find((x) => x.id === c.alunoId);
               const cobrar = c.vencimento !== "" && c.vencimento <= limite && aluno;
               return (
-                <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 text-[15px]">
-                  <span className="min-w-0 flex-1 font-semibold">{c.aluno}</span>
-                  <span className="font-extrabold tabular-nums">{centavosParaReais(c.valor)}</span>
-                  {cobrar && (
-                    <a
-                      href={linkWhatsapp(aluno.whatsapp ?? "", mensagemDeCobranca(estudio, aluno.nome, c.valor, c.vencimento, hoje))}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-estudio dark:bg-estudio-fundo px-3 py-1 text-[13px] font-bold text-white"
-                    >
-                      Cobrar no WhatsApp
-                    </a>
-                  )}
-                  {(cobrar || !c.id.startsWith("prevista-")) && (
-                    <button
-                      type="button"
-                      disabled={ocupado}
-                      onClick={() => recebido(c)}
-                      className="rounded-full border border-estudio px-3 py-1 text-[13px] font-bold text-estudio"
-                    >
-                      Recebido
-                    </button>
-                  )}
-                  <span className={`basis-full text-[13px] ${atrasada ? "font-semibold text-bad" : "text-ink-3"}`}>
-                    {!c.vencimento ? "sem dia de vencimento" : atrasada ? `venceu em ${dataBr(c.vencimento)}` : c.vencimento === hoje ? "vence hoje" : `vence em ${dataBr(c.vencimento)}`}
-                    {c.alunoAvisou && " · avisou que pagou"}
+                <li key={c.id} className="flex flex-col gap-2 py-3 text-[15px]">
+                  <span className="flex items-start gap-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{c.aluno}</span>
+                      <span className={`block text-[13px] ${atrasada ? "font-semibold text-bad" : "text-ink-3"}`}>
+                        {!c.vencimento ? "sem dia de vencimento" : atrasada ? `venceu em ${dataBr(c.vencimento)}` : c.vencimento === hoje ? "vence hoje" : `vence em ${dataBr(c.vencimento)}`}
+                        {c.alunoAvisou && " · avisou que pagou"}
+                      </span>
+                    </span>
+                    <span className="letra text-[22px] leading-none tabular-nums">{centavosParaReais(c.valor)}</span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-2 *:min-h-10">
+                    {(cobrar || !c.id.startsWith("prevista-")) && (
+                      <button type="button" disabled={ocupado} onClick={() => recebido(c)} className="rounded-full bg-brand px-3.5 font-bold text-brand-ink">
+                        Recebido
+                      </button>
+                    )}
+                    {cobrar && (
+                      <a
+                        href={linkWhatsapp(aluno.whatsapp ?? "", mensagemDeCobranca(estudio, aluno.nome, c.valor, c.vencimento, hoje))}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center rounded-full border border-line px-3.5 font-bold"
+                      >
+                        Cobrar no WhatsApp
+                      </a>
+                    )}
+                    {!c.id.startsWith("prevista-") && (
+                      <button type="button" disabled={ocupado} onClick={() => cancelar(c)} className="ml-auto px-1 text-ink-3">
+                        Cancelar
+                      </button>
+                    )}
                   </span>
                 </li>
               );
@@ -1080,7 +1111,10 @@ export function FinanceiroDoEstudio({
   historico,
   crescimento,
   previsao,
+  resumo,
 }: {
+  /** O resumo do mês, montado no servidor (decisão 101). */
+  resumo?: React.ReactNode;
   estudio: EstudioCompleto;
   mes: string;
   hoje: string;
@@ -1096,37 +1130,105 @@ export function FinanceiroDoEstudio({
   // Custo de cada profissional: a previsão do mês (migração 46) ou, sem ela, o que já foi dado.
   const custos = previsao ?? Object.fromEntries(dados.professores.map((p) => [p.personalId, p.valorPago ?? p.valor]));
   const custo = Object.values(custos).reduce((s, v) => s + v, 0);
-  const receitaPrevista = contasDoMes(estudio, mes, hoje, dados).total;
+  const contas = contasDoMes(estudio, mes, hoje, dados);
+  const receitaPrevista = contas.total;
+  // Decisão 182: a página ficou em quatro abas, com o recebido do mês sempre em cima.
+  const [parte, setParte] = useState<"resumo" | "receber" | "pagar" | "historico">("resumo");
+  const pct = contas.total ? Math.min(100, Math.round((contas.arrecadado / contas.total) * 100)) : 0;
+  const semPagar = contas.devendo.filter((c) => c.vencimento !== "" && c.vencimento < hoje).length;
   const mesAtualOuFuturo = mes >= hoje.slice(0, 7);
   const comPlano = estudio.alunos.map((x) => mensalidadeDe(estudio, x)).filter((v) => v > 0);
   const ticket = comPlano.length ? Math.round(comPlano.reduce((s, v) => s + v, 0) / comPlano.length) : 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <nav className="flex items-center gap-2" aria-label="Mês">
-        <Link href={link(-1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Mês anterior">
-          ‹
-        </Link>
-        <h2 className="flex-1 text-center text-[17px] font-bold first-letter:uppercase">
-          {NOMES_MES[m - 1]} de {a}
-        </h2>
-        <Link href={link(1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Próximo mês">
-          ›
-        </Link>
-      </nav>
+      <div className="topo-area topo-segue -mt-[17px] flex flex-col gap-3 pb-4 lg:-mt-[25px]">
+        <nav className="flex items-center gap-2" aria-label="Mês">
+          <Link href={link(-1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line font-bold" aria-label="Mês anterior">
+            ‹
+          </Link>
+          <h2 className="flex-1 text-center first-letter:uppercase">
+            {NOMES_MES[m - 1]} de {a}
+          </h2>
+          <Link href={link(1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line font-bold" aria-label="Próximo mês">
+            ›
+          </Link>
+        </nav>
+        {!academia && (
+          <div className="flex flex-col gap-2">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="letra text-[48px] leading-none tabular-nums">{centavosParaReais(contas.arrecadado)}</span>
+              <span className="text-[15px] text-ink-3">recebidos de {centavosParaReais(contas.total)}</span>
+            </p>
+            <div className="h-3 overflow-hidden rounded-[2px] bg-surface-2" role="progressbar" aria-label="Recebido do previsto no mês" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full bg-lime" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-[15px] font-semibold">
+              {contas.falta > 0 ? `Faltam ${centavosParaReais(contas.falta)}` : contas.total > 0 ? "Tudo recebido!" : "Nenhuma mensalidade neste mês."}
+            </p>
+          </div>
+        )}
+      </div>
 
-      {!academia && <ProjecaoDoMes estudio={estudio} mes={mes} hoje={hoje} dados={dados} />}
-      {!academia && <VisaoGeral estudio={estudio} custo={custo} />}
-      <CustoComProfissionais estudio={estudio} custos={custos} previsto={previsao != null} receita={academia ? null : receitaPrevista} />
-      {!academia && <GraficoDeCrescimento crescimento={crescimento} ticket={ticket} />}
-      <GraficoDoEstudio
-        historico={historico}
-        academia={academia}
-        mes={mes}
-        previsto={mesAtualOuFuturo && !academia ? { receita: receitaPrevista, professores: custo } : null}
-      />
-      <Professores estudio={estudio} mes={mes} dados={dados} atualizar={() => router.refresh()} />
-      {!academia && <Mensalidades estudio={estudio} hoje={hoje} dados={dados} atualizar={() => router.refresh()} />}
+      <div role="tablist" aria-label="Partes do financeiro" className="flex gap-1.5 *:flex-auto">
+        {(
+          [
+            ["resumo", "Resumo"],
+            ["receber", "Receber"],
+            ["pagar", "Pagar"],
+            ["historico", "Histórico"],
+          ] as const
+        )
+          .filter(([v]) => !academia || v !== "receber")
+          .map(([v, rotulo]) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={parte === v}
+              onClick={() => setParte(v)}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-2 text-[15px] font-bold ${parte === v ? "border-estudio bg-estudio text-white dark:bg-estudio-fundo" : "border-line bg-surface text-ink-2"}`}
+            >
+              {rotulo}
+              {v === "receber" && semPagar > 0 && (
+                <span className="grid min-w-5 place-items-center rounded-full bg-bad px-1 text-[13px] text-white" aria-label={`${semPagar} em atraso`}>
+                  {semPagar}
+                </span>
+              )}
+            </button>
+          ))}
+      </div>
+
+      {parte === "resumo" && (
+        <>
+          {resumo}
+          {!academia && <VisaoGeral estudio={estudio} custo={custo} />}
+          {academia && <CustoComProfissionais estudio={estudio} custos={custos} previsto={previsao != null} receita={null} />}
+        </>
+      )}
+      {parte === "receber" && !academia && (
+        <>
+          <QuemFaltaPagar estudio={estudio} mes={mes} hoje={hoje} dados={dados} />
+          <Mensalidades estudio={estudio} hoje={hoje} dados={dados} atualizar={() => router.refresh()} />
+        </>
+      )}
+      {parte === "pagar" && (
+        <>
+          <Professores estudio={estudio} mes={mes} dados={dados} atualizar={() => router.refresh()} />
+          {!academia && <CustoComProfissionais estudio={estudio} custos={custos} previsto={previsao != null} receita={receitaPrevista} />}
+        </>
+      )}
+      {parte === "historico" && (
+        <>
+          <GraficoDoEstudio
+            historico={historico}
+            academia={academia}
+            mes={mes}
+            previsto={mesAtualOuFuturo && !academia ? { receita: receitaPrevista, professores: custo } : null}
+          />
+          {!academia && <GraficoDeCrescimento crescimento={crescimento} ticket={ticket} />}
+        </>
+      )}
     </div>
   );
 }
@@ -1230,8 +1332,10 @@ function Professores({ estudio, mes, dados, atualizar }: { estudio: EstudioCompl
 function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCompleto; hoje: string; dados: FinanceiroDoMes; atualizar: () => void }) {
   const [ocupado, iniciar] = useTransition();
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  // Decisão 182: as que faltam pagar já estão na lista de cima; aqui ficam só as pagas e as canceladas.
+  const resolvidas = dados.mensalidades.filter((c) => c.situacao !== "aberta");
   const semVencimento = estudio.alunos.filter((a) => a.turmas.length > 0 && a.diaVencimento == null).length;
-  const marcar = (id: string, s: "aberta" | "paga" | "cancelada") =>
+  const marcar = (id: string, s: "aberta") =>
     iniciar(async () => {
       const r = await marcarMensalidade(id, s);
       if (!r.ok) return setAviso({ tipo: "erro", texto: r.erro });
@@ -1240,7 +1344,7 @@ function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCom
   return (
     <section className="flex flex-col gap-2" aria-label="Mensalidades dos alunos">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="flex-1 text-[17px] font-bold">Mensalidades dos alunos</h3>
+        <h3 className="flex-1 text-[17px] font-bold">Já resolvidas</h3>
         <button
           type="button"
           disabled={ocupado}
@@ -1261,11 +1365,11 @@ function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCom
           {semVencimento} aluno{semVencimento === 1 ? "" : "s"} sem dia de vencimento: abra em Alunos para começar a cobrar.
         </p>
       )}
-      {dados.mensalidades.length === 0 ? (
-        <p className="text-ink-3">Nenhuma mensalidade neste mês. Elas aparecem 7 dias antes do vencimento.</p>
+      {resolvidas.length === 0 ? (
+        <p className="text-ink-3">{dados.mensalidades.length === 0 ? "Nenhuma mensalidade neste mês. Elas aparecem 7 dias antes do vencimento." : "Nenhuma paga ainda neste mês."}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4">
-          {dados.mensalidades.map((c) => {
+          {resolvidas.map((c) => {
             const s = situacaoDaCobranca(c, hoje);
             return (
               <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
@@ -1273,26 +1377,14 @@ function Mensalidades({ estudio, hoje, dados, atualizar }: { estudio: EstudioCom
                   <span className="block font-semibold">{c.aluno}</span>
                   <span className="block text-[13px] text-ink-3">
                     vence {dataBr(c.vencimento)}
-                    {c.alunoAvisou && c.situacao === "aberta" && " · aluno avisou que pagou"}
                   </span>
                 </span>
                 <span className="font-extrabold">{centavosParaReais(c.valor)}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[s]}`}>{ROTULO_COBRANCA[s]}</span>
                 <span className="flex gap-3 text-[13px] font-semibold">
-                  {c.situacao === "aberta" ? (
-                    <>
-                      <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "paga")} className="rounded-full bg-brand px-3 py-1.5 font-bold text-brand-ink">
-                        Recebido
-                      </button>
-                      <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "cancelada")} className="text-ink-3">
-                        Cancelar
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "aberta")} className="text-ink-3">
-                      desfazer
-                    </button>
-                  )}
+                  <button type="button" disabled={ocupado} onClick={() => marcar(c.id, "aberta")} className="min-h-10 px-1 text-ink-3">
+                    Desfazer
+                  </button>
                 </span>
               </li>
             );

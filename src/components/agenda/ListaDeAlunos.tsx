@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alunos, type DetalheDoAluno, type FiltroAluno } from "@/components/agenda/Alunos";
+import { TopoDaArea } from "@/components/TopoDaArea";
 import { Icone } from "@/components/Icone";
 import { listarMeusAlunos } from "@/data/convites";
 import { alunosComAtraso } from "@/data/cobrancas";
@@ -73,12 +74,13 @@ export async function ListaDeAlunos() {
 
   return (
     <>
-      <h1 className="larga-conteudo px-[18px] pt-5 text-[24px] font-extrabold">Alunos</h1>
+      <TopoDaArea titulo="Alunos">
       {online > 0 && (
-        <Link href="/agenda/online" className="mx-[18px] mt-2 flex items-center gap-2 text-[15px] font-semibold text-info lg:hidden">
+        <Link href="/agenda/online" className="flex min-h-11 items-center gap-2 self-start rounded-full bg-surface px-3.5 text-[15px] font-bold lg:hidden">
           <Icone nome="conversa" className="size-4" /> Acompanhamento online e check-ins ›
         </Link>
       )}
+      </TopoDaArea>
       {/* Alunos das turmas dele em cada estúdio: uma opção com o nome do estúdio nos filtros (decisão 121). */}
       <Alunos alunos={alunos} origem={origem} detalhes={detalhes} estudios={doEstudio} />
     </>

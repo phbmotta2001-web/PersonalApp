@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TopoDaArea } from "@/components/TopoDaArea";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Carregando } from "@/components/Formulario";
@@ -154,8 +155,75 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
   const totalLivres = semana.reduce((n, d) => n + d.livres.length, 0);
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-32 lg:px-8 lg:pt-8 lg:pb-12">
-      <h1 className="text-[24px] font-extrabold">Agenda</h1>
+    <>
+    <TopoDaArea titulo="Agenda">
+        <div className="flex items-center gap-2">
+          {expandida ? (
+            <>
+              <Link
+                href={`/agenda/calendario?ver=mes&mes=${somarMes(mes, -1)}`}
+                scroll={false}
+                aria-label="Mês anterior"
+                className="grid size-10 place-items-center rounded-full border border-line bg-surface"
+              >
+                ‹
+              </Link>
+              <h2 className="flex-1 text-center">{maiuscula(nomeDoMes)}</h2>
+              {mes < ultimoMes ? (
+                <Link
+                  href={`/agenda/calendario?ver=mes&mes=${somarMes(mes, 1)}`}
+                  scroll={false}
+                  aria-label="Próximo mês"
+                  className="grid size-10 place-items-center rounded-full border border-line bg-surface"
+                >
+                  ›
+                </Link>
+              ) : (
+                <span className="size-10" />
+              )}
+            </>
+          ) : (
+            <h2 className="flex-1">
+              {semanaN === 0 ? "Próximos 7 dias" : `${dataCurta(inicioSemana)} a ${dataCurta(somarDias(inicioSemana, 6))}`}
+            </h2>
+          )}
+          {!expandida && (
+            <span className="hidden gap-1 lg:flex">
+              <Link
+                href={`/agenda/calendario?ver=semana&dia=${somarDias(inicioSemana, -7)}`}
+                scroll={false}
+                aria-label="Semana anterior"
+                className="grid size-10 place-items-center rounded-full border border-line bg-surface"
+              >
+                ‹
+              </Link>
+              {semanaN !== 0 && (
+                <Link href="/agenda/calendario?ver=semana" scroll={false} className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold">
+                  Hoje
+                </Link>
+              )}
+              {somarDias(inicioSemana, 7).slice(0, 7) <= ultimoMes && (
+                <Link
+                  href={`/agenda/calendario?ver=semana&dia=${somarDias(inicioSemana, 7)}`}
+                  scroll={false}
+                  aria-label="Próxima semana"
+                  className="grid size-10 place-items-center rounded-full border border-line bg-surface"
+                >
+                  ›
+                </Link>
+              )}
+            </span>
+          )}
+          <Link
+            href={expandida ? `/agenda/calendario?ver=semana&dia=${dia}` : `/agenda/calendario?dia=${dia}`}
+            scroll={false}
+            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold"
+          >
+            {expandida ? "Ver semana" : "Ver mês"}
+          </Link>
+        </div>
+    </TopoDaArea>
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-32 lg:px-8 lg:pt-6 lg:pb-12">
       {/* Decisão 160: o professor de estúdio abre a agenda completa do estúdio (todos os professores). */}
       {estudios.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -173,71 +241,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
 
       {/* No computador (opção C): a semana em grade à esquerda e o dia escolhido à direita. */}
       <section className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-6 lg:gap-y-4" aria-label="Agenda da semana">
-        <div className="flex items-center gap-2 lg:col-span-2">
-          {expandida ? (
-            <>
-              <Link
-                href={`/agenda/calendario?ver=mes&mes=${somarMes(mes, -1)}`}
-                scroll={false}
-                aria-label="Mês anterior"
-                className="grid size-9 place-items-center rounded-full border border-line bg-surface"
-              >
-                ‹
-              </Link>
-              <h2 className="flex-1 text-center text-[17px] font-semibold">{maiuscula(nomeDoMes)}</h2>
-              {mes < ultimoMes ? (
-                <Link
-                  href={`/agenda/calendario?ver=mes&mes=${somarMes(mes, 1)}`}
-                  scroll={false}
-                  aria-label="Próximo mês"
-                  className="grid size-9 place-items-center rounded-full border border-line bg-surface"
-                >
-                  ›
-                </Link>
-              ) : (
-                <span className="size-9" />
-              )}
-            </>
-          ) : (
-            <h2 className="flex-1 text-[17px] font-semibold">
-              {semanaN === 0 ? "Próximos 7 dias" : `${dataCurta(inicioSemana)} a ${dataCurta(somarDias(inicioSemana, 6))}`}
-            </h2>
-          )}
-          {!expandida && (
-            <span className="hidden gap-1 lg:flex">
-              <Link
-                href={`/agenda/calendario?ver=semana&dia=${somarDias(inicioSemana, -7)}`}
-                scroll={false}
-                aria-label="Semana anterior"
-                className="grid size-9 place-items-center rounded-full border border-line bg-surface"
-              >
-                ‹
-              </Link>
-              {semanaN !== 0 && (
-                <Link href="/agenda/calendario?ver=semana" scroll={false} className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold">
-                  Hoje
-                </Link>
-              )}
-              {somarDias(inicioSemana, 7).slice(0, 7) <= ultimoMes && (
-                <Link
-                  href={`/agenda/calendario?ver=semana&dia=${somarDias(inicioSemana, 7)}`}
-                  scroll={false}
-                  aria-label="Próxima semana"
-                  className="grid size-9 place-items-center rounded-full border border-line bg-surface"
-                >
-                  ›
-                </Link>
-              )}
-            </span>
-          )}
-          <Link
-            href={expandida ? `/agenda/calendario?ver=semana&dia=${dia}` : `/agenda/calendario?dia=${dia}`}
-            scroll={false}
-            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold"
-          >
-            {expandida ? "Recolher" : "Expandir"}
-          </Link>
-        </div>
 
         {expandida ? (
           <div className="flex flex-col gap-3 lg:col-start-1">
@@ -307,7 +310,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
         </>
         )}
 
-        <div className="flex flex-col gap-3 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2">
+        <div className="flex flex-col gap-3 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
         <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label="Dia escolhido">
           <h2 className="text-[17px] font-bold">
             {rotuloDoDia} <span className="font-normal text-ink-3 tabular-nums">{dataCurta(dia)}</span>
@@ -458,6 +461,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
         </Link>
       )}
     </div>
+    </>
   );
 }
 
@@ -506,7 +510,7 @@ function GradeDaSemana({
   const altura = (ate - de) * PX_POR_MIN;
 
   return (
-    <div className="hidden overflow-hidden rounded-[24px] border border-line bg-surface lg:col-start-1 lg:row-start-2 lg:block" aria-label="Grade da semana">
+    <div className="hidden overflow-hidden rounded-[24px] border border-line bg-surface lg:col-start-1 lg:row-start-1 lg:block" aria-label="Grade da semana">
       <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line">
         <span />
         {dias.map((d) => (

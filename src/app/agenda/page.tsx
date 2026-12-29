@@ -10,6 +10,7 @@ import { Icone, type NomeIcone } from "@/components/Icone";
 import { AulaEmAndamento } from "@/components/estudio/AulaEmAndamento";
 import { EstudioNoInicio } from "@/components/estudio/EstudioNoInicio";
 import { InicioDoSoEstudio } from "@/components/estudio/InicioDoSoEstudio";
+import { TopoDaArea } from "@/components/TopoDaArea";
 import { InstalarApp } from "@/components/InstalarApp";
 import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
@@ -37,7 +38,7 @@ import { soNoEstudio } from "@/data/so-estudio";
 import { listarAulas, matriculasAtivasPorAluno, matriculasSuspensas } from "@/data/matriculas";
 import { linkWhatsapp } from "@/lib/convite";
 import { situacaoDaCobranca } from "@/lib/cobranca";
-import { agoraEmBrasilia, curtoDoDia, dataCurta, diaDaSemana, emBrasilia, horariosLivres, instante, somarDias } from "@/lib/expediente";
+import { agoraEmBrasilia, curtoDoDia, dataCurta, diaDaSemana, emBrasilia, horariosLivres, instante, nomeDoDia, somarDias } from "@/lib/expediente";
 import { centavosParaReais, textoDaAula } from "@/lib/matricula";
 
 export const metadata: Metadata = {
@@ -262,31 +263,34 @@ async function Conteudo() {
   // No computador (opção C): à esquerda o que precisa de você; à direita a próxima aula,
   // o dinheiro do mês e o resto do dia. No celular, uma coluna só (a ordem vem do "order").
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-8 lg:pb-12">
-      <div className="flex flex-col gap-4 lg:col-span-2">
-      <header className="flex items-center gap-3">
+    <>
+    <TopoDaArea
+      antes={
         <Link href="/agenda/perfil" aria-label="Seu perfil" className="shrink-0 rounded-full">
           <Suspense fallback={<span className="block size-14 rounded-full bg-surface-2" />}>
             <MinhaFoto nome={personal.nomeCompleto} />
           </Suspense>
         </Link>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-ink-3">Área do personal</p>
-          <h1 className="text-[24px] font-extrabold">Olá, {personal.nomeCompleto.split(" ")[0]}</h1>
-        </div>
+      }
+      titulo={`Olá, ${personal.nomeCompleto.split(" ")[0]}`}
+      sub={`${nomeDoDia(diaDaSemana(hoje))}, ${dataCurta(hoje)}${aulasHoje > 0 ? ` · ${aulasHoje} aula${aulasHoje > 1 ? "s" : ""} hoje` : ""}`}
+      aoLado={
         <Link
           href="/agenda/avisos"
           aria-label={naoLidos > 0 ? `Avisos: ${naoLidos} novo${naoLidos > 1 ? "s" : ""}` : "Avisos"}
-          className={`relative grid size-11 place-items-center rounded-full border border-line bg-surface ${naoLidos > 0 ? "sino-tocando" : ""}`}
+          className={`relative grid size-11 shrink-0 place-items-center rounded-full bg-white/12 ${naoLidos > 0 ? "sino-tocando" : ""}`}
         >
-          <Icone nome="sino" className="size-5" />
+          <Icone nome="sino" className="size-6" />
           {naoLidos > 0 && (
-            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-bad px-1 text-[13px] font-bold text-white tabular-nums">
+            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-lime px-1 text-[13px] font-bold text-lime-ink tabular-nums">
               {naoLidos > 9 ? "9+" : naoLidos}
             </span>
           )}
         </Link>
-      </header>
+      }
+    />
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-6 lg:pb-12">
+      <div className="flex flex-col gap-4 lg:col-span-2">
 
       {/* Decisão 108: tudo o que precisa do professor fica em cima, antes de qualquer outra coisa. */}
       {/* Atualiza sozinho quando a aula particular (ou a turma do estúdio) começa ou termina. */}
@@ -318,26 +322,26 @@ async function Conteudo() {
         {proxima ? (
           <>
             <div>
-              <p className="text-[15px] text-on-deep-2">{quando(proxima.inicio, proxima.fim)}</p>
-              <p className="font-display text-[30px] leading-tight font-extrabold">
-                {emBrasilia(proxima.inicio).hora} · {proxima.nome.split(" ")[0]}
-              </p>
-              <p className="text-[15px] text-on-deep-2">
-                {[proxima.local, proxima.vinculoId && suspensas[proxima.vinculoId] ? "matrícula suspensa" : null]
-                  .filter(Boolean)
-                  .join(" · ") || proxima.nome}
-              </p>
-              {focoDaProxima && (
-                <p className="mt-2 inline-flex max-w-full rounded-full bg-on-deep/12 px-3 py-1 text-[15px] font-semibold">
-                  <span className="truncate">Treino: {focoDaProxima}</span>
+              <p className="text-[15px] font-semibold text-lime">{quando(proxima.inicio, proxima.fim)}</p>
+              <div className="mt-1 flex items-center gap-4">
+                <p className="letra shrink-0 text-[72px] leading-[0.9] tabular-nums" aria-label={`às ${emBrasilia(proxima.inicio).hora}`}>
+                  {horaCurta(emBrasilia(proxima.inicio).hora)}
                 </p>
-              )}
+                <div className="min-w-0 flex-1">
+                  <p className="letra text-[28px] leading-[1.02] break-words">{proxima.nome.split(" ").slice(0, 2).join(" ")}</p>
+                  <p className="mt-1 text-[15px] text-on-deep-2">
+                    {[proxima.local, focoDaProxima && `Treino: ${focoDaProxima}`, proxima.vinculoId && suspensas[proxima.vinculoId] ? "matrícula suspensa" : null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {podeIniciar && <IniciarTreino aulaId={proxima.id} />}
               <Link
                 href={`/agenda/aula/${proxima.id}`}
-                className="flex min-h-12 items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep"
+                className={`flex min-h-12 items-center justify-center rounded-full text-[15px] font-bold ${podeIniciar ? "border border-on-deep/30" : "bg-lime text-lime-ink"}`}
               >
                 Ver aula
               </Link>
@@ -363,7 +367,7 @@ async function Conteudo() {
         ) : (
           <>
             <div>
-              <p className="font-display text-[24px] leading-tight font-extrabold">Sem mais aulas hoje</p>
+              <p className="letra text-[34px] leading-none">Sem mais aulas hoje</p>
               <p className="mt-1 text-[15px] text-on-deep-2">Bom descanso, {personal.nomeCompleto.split(" ")[0]}!</p>
             </div>
             <Link
@@ -400,7 +404,7 @@ async function Conteudo() {
                     <span className="block truncate text-[15px] font-semibold">{a.nome}</span>
                     {a.local && <span className="block truncate text-[13px] text-ink-3">{a.local}</span>}
                   </span>
-                  <span className="shrink-0 text-[15px] font-extrabold tabular-nums">{emBrasilia(a.inicio).hora}</span>
+                  <span className="letra shrink-0 text-[24px] tabular-nums">{horaCurta(emBrasilia(a.inicio).hora)}</span>
                 </Link>
               </li>
             ))}
@@ -416,13 +420,13 @@ async function Conteudo() {
       <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
-          <span className="font-display text-[20px] font-extrabold whitespace-nowrap text-ok tabular-nums">
+          <span className="font-display text-[28px] leading-tight font-extrabold whitespace-nowrap text-ok tabular-nums">
             <Odometro texto={centavosParaReais(financeiro.recebido)} />
           </span>
         </span>
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">A receber</span>
-          <span className="font-display text-[20px] font-extrabold whitespace-nowrap tabular-nums">{centavosParaReais(financeiro.aReceber)}</span>
+          <span className="font-display text-[28px] leading-tight font-extrabold whitespace-nowrap tabular-nums">{centavosParaReais(financeiro.aReceber)}</span>
         </span>
       </Link>
       </div>
@@ -508,6 +512,7 @@ async function Conteudo() {
       )}
       </div>
     </div>
+    </>
   );
 }
 
@@ -565,6 +570,9 @@ function diaCurto(inicio: string): string {
   const { data } = emBrasilia(inicio);
   return `${curtoDoDia(diaDaSemana(data)).toLowerCase()} ${dataCurta(data)}`;
 }
+
+/** "7h", "18h30": a hora como no Início do aluno. */
+const horaCurta = (h: string) => `${Number(h.slice(0, 2))}h${h.slice(3) === "00" ? "" : h.slice(3)}`;
 
 /** Decisão 131: a aula particular fecha sozinha meia hora depois do fim. */
 const FOLGA_DA_AULA = 30 * 60_000;

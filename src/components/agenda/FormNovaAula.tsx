@@ -21,6 +21,7 @@ export function FormNovaAula({
   duracaoPadrao,
   diaInicial,
   horaInicial = -1,
+  alunoInicial,
 }: {
   alunos: { vinculoId: string; nome: string; local: string | null }[];
   reposicoes: Record<string, Reposicao[]>;
@@ -29,16 +30,19 @@ export function FormNovaAula({
   diaInicial: string;
   /** Horário já escolhido (minutos), ou -1. */
   horaInicial?: number;
+  /** Vindo da ficha: o aluno já escolhido. */
+  alunoInicial?: string;
 }) {
   const router = useRouter();
+  const primeiro = alunos.find((a) => a.vinculoId === alunoInicial) ?? alunos[0];
   const [nova, setNova] = useState<NovaAula>({
-    vinculoId: alunos[0]?.vinculoId ?? null,
+    vinculoId: primeiro?.vinculoId ?? null,
     nome: "",
     origem: "avulsa",
     data: diaInicial,
     inicioMin: horaInicial,
     duracao: duracaoPadrao,
-    local: alunos[0]?.local ?? "",
+    local: primeiro?.local ?? "",
   });
   const [livres, setLivres] = useState<number[] | null>(null);
   // Decisão 156: na reposição, filtro com ou sem reposição (sem = exceção, não gasta nenhuma).

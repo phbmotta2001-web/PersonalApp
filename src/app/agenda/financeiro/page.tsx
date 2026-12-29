@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ConfirmarRecebimento } from "@/components/agenda/ConfirmarRecebimento";
 import { Avatar, corPorId } from "@/components/Avatar";
 import { Carregando } from "@/components/Formulario";
+import { TopoDaArea } from "@/components/TopoDaArea";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { financeiroDoMes, listarCobrancas, lerPix } from "@/data/cobrancas";
 import { listarMeusAlunos } from "@/data/convites";
@@ -61,19 +62,13 @@ async function Conteudo() {
   // No computador (opção C): à esquerda o que pede ação (avisos de pagamento e listas), à
   // direita os números e o gráfico. No celular, uma coluna só, com os números primeiro.
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-8 lg:pb-12">
-      <header className="flex items-end gap-2 lg:col-span-2">
-        <h1 className="flex-1 text-[24px] font-extrabold">Financeiro</h1>
-        <span className="rounded-full bg-surface-2 px-3 py-1 text-[15px] font-semibold text-ink-2 first-letter:uppercase">
-          {nomeDoMes}
-        </span>
-      </header>
-
-      <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
-      <section className="grid" aria-label="Resumo do mês">
-        {/* Decisão 162: recebido / total do mês (recebido + a receber), com a barra que enche junto com o giro. */}
-        <RecebidoDoMes recebido={financeiro.recebido} total={financeiro.recebido + financeiro.aReceber} />
-      </section>
+    <>
+    {/* Decisão 162: recebido / total do mês (recebido + a receber), com a barra que enche junto com o giro. */}
+    <TopoDaArea titulo="Financeiro" aoLado={<span className="text-[17px] font-semibold text-on-deep-2 first-letter:uppercase">{nomeDoMes}</span>}>
+      <RecebidoDoMes recebido={financeiro.recebido} total={financeiro.recebido + financeiro.aReceber} />
+    </TopoDaArea>
+    <div className="flex flex-col gap-4 px-[18px] pt-4 pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-6 lg:pb-12">
+      <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
       {/* Decisão 175: de quem é o que falta e quando deve vir; a soma é o que falta para encher a barra. */}
       <FaltaReceber
         hoje={hoje}
@@ -95,9 +90,9 @@ async function Conteudo() {
       <GraficosDeRenda recebido={porFonte} ganhos={ganhos} mesAtual={nomeDoMes} />
       </div>
 
-      <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
       {avisaram.map((c) => (
-        <section key={c.id} className="flex flex-col gap-2.5 rounded-[24px] bg-ok-soft p-4" aria-label="Aluno avisou que pagou">
+        <section key={c.id} className="order-first flex flex-col gap-2.5 rounded-[24px] bg-ok-soft p-4 lg:order-none" aria-label="Aluno avisou que pagou">
           <p className="flex items-start gap-2 text-[15px] text-ok">
             <Icone nome="certo" className="mt-0.5 size-4" />
             <span className="flex-1">
@@ -140,6 +135,7 @@ async function Conteudo() {
         <Icone nome="mais" className="size-4" /> Cobrança
       </Link>
     </div>
+    </>
   );
 }
 

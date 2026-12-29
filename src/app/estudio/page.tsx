@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { CriarEstudio } from "@/components/estudio/CriarEstudio";
+import { LETRAS } from "@/components/letras";
 import { Cabecalho, Carregando } from "@/components/Formulario";
 import { BotaoSair } from "@/components/estudio/BotaoSair";
 import { estudioDoCadastro, souContaEmpresa } from "@/data/conta";
@@ -18,13 +19,15 @@ export const metadata: Metadata = {
 // Coordenação do estúdio (decisão 54). Sem estúdio: cria um. Com um só: abre direto.
 export default function PaginaEstudios() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-[18px] pb-12">
+    <div className={`area-nova area-coordenacao ${LETRAS}`}>
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-[18px] pb-12">
       <Suspense fallback={<Cabecalho titulo="Estúdio" />}>
         <Topo />
       </Suspense>
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
+    </div>
     </div>
   );
 }
@@ -33,9 +36,9 @@ export default function PaginaEstudios() {
 async function Topo() {
   const empresa = await souContaEmpresa();
   return (
-    <div className="flex items-center">
+    <div className="relative -mx-[18px]">
       <Cabecalho titulo="Estúdio">{!empresa && <BotaoVoltar reserva="/agenda/conta" className="hover:bg-surface-2" />}</Cabecalho>
-      {empresa && <BotaoSair className="ml-auto" />}
+      {empresa && <BotaoSair className="absolute top-3.5 right-3.5 text-white" />}
     </div>
   );
 }
