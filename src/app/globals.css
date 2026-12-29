@@ -80,28 +80,6 @@
   }
 }
 
-/* Área do aluno em azul-marinho (decisão 111): dentro dela, a cor da marca e o fundo escuro
-   viram azul. Vale para tudo que usa bg-brand, text-brand, bg-deep etc. nas telas do aluno. */
-.area-aluno {
-  display: contents;
-  --brand: #1f4f8a;
-  --brand-ink: #ffffff;
-  --brand-soft: #dde7f5;
-  --deep: #163a66;
-  --on-deep: #ffffff;
-  --on-deep-2: #c6d6ee;
-}
-@media (prefers-color-scheme: dark) {
-  .area-aluno {
-    --brand: #8fb4ea;
-    --brand-ink: #06101c;
-    --brand-soft: #16263d;
-    --deep: #12284a;
-    --on-deep: #f1f5fb;
-    --on-deep-2: #a9c1e4;
-  }
-}
-
 /* Torna as cores acima utilizáveis como classes do Tailwind (ex.: bg-brand, text-ink-3). */
 @theme inline {
   --color-app: var(--app);
@@ -639,13 +617,54 @@ input[type="checkbox"]:checked {
   }
 }
 
-/* ─── Início do aluno (decisão 179) ─────────────────────────────────────────
-   Letra grande, limão e verde, cantos quase retos, sem sombra nem degradê. Por enquanto só nesta
-   tela: as cores daqui valem para os avisos e cartões que aparecem dentro dela (sempre claros). */
-.inicio-aluno {
+/* ─── Área do aluno (decisões 179 e 181) ─────────────────────────────────────
+   Fundo verde com letra clara; topo limão; blocos brancos retos, sem sombra nem degradê.
+   É igual no modo claro e no escuro. O lado do personal e do estúdio não muda.
+   Para voltar ao visual de antes: desfazer os commits das decisões 179 e 181 (marca "visual-antigo"). */
+.area-aluno,
+.area-aluno .bg-deep {
   --app: #123b2c;
+  --ink: #ffffff;
+  --ink-2: #dcebe3;
+  --ink-3: #c9e4d6;
+  --line: rgb(255 255 255 / 0.22);
+  --brand: #c8f06a;
+  --brand-2: #c8f06a;
+  --brand-ink: #12261b;
+  --ok: #c8f06a;
+  --info: #a9cbf7;
+  --bad: #ffb3a9;
+  --gold: #f2d27a;
+  --estudio: #9fdbe3;
+}
+.area-aluno {
   --surface: #ffffff;
   --surface-2: #edf2ef;
+  --brand-soft: #dceee4;
+  --deep: #0d2c21;
+  --on-deep: #ffffff;
+  --on-deep-2: #c9e4d6;
+  --ok-soft: #ddf6a0;
+  --info-soft: #dde9f8;
+  --gold-soft: #f7ebc8;
+  --estudio-soft: #dcecee;
+  --estudio-fundo: #17474f;
+  --silver: #56626e;
+  --silver-soft: #e6ebf0;
+  --bronze: #8e4e2a;
+  --bronze-soft: #f4e2d6;
+  --font-nunito: var(--font-barlow);
+  color-scheme: light;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  background: #123b2c;
+  color: #ffffff;
+  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+/* Dentro de um bloco claro, as cores de texto voltam a ser as escuras. */
+.area-aluno :is(.bg-surface, .bg-surface-2, .bg-brand-soft, .bg-ok-soft, .bg-info-soft, .bg-gold-soft, .bg-estudio-soft, .bg-estudio-soft\/50, .bg-bad\/5, .bg-bad\/10) {
+  --app: #f3f6f4;
   --ink: #12261b;
   --ink-2: #35473e;
   --ink-3: #4b5a53;
@@ -653,50 +672,64 @@ input[type="checkbox"]:checked {
   --brand: #1c5a42;
   --brand-2: #1c5a42;
   --brand-ink: #ffffff;
-  --brand-soft: #dceee4;
-  --deep: #0d2c21;
-  --on-deep: #ffffff;
-  --on-deep-2: #c9e4d6;
   --ok: #3d6b10;
-  --ok-soft: #ddf6a0;
   --info: #1d5fb4;
-  --info-soft: #dde9f8;
-  --estudio: #1f5f6b;
-  --estudio-soft: #dcecee;
   --bad: #b1261b;
   --gold: #7a5400;
-  --gold-soft: #f7ebc8;
-  --font-nunito: var(--font-barlow);
-  color-scheme: light;
-  background: #123b2c;
-  color: var(--ink);
-  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --estudio: #1f5f6b;
 }
-.inicio-aluno .letra {
+@layer base {
+  .area-aluno :is(.bg-surface, .bg-surface-2, .bg-brand-soft, .bg-ok-soft, .bg-info-soft, .bg-gold-soft, .bg-estudio-soft, .bg-estudio-soft\/50, .bg-bad\/5, .bg-bad\/10) {
+    color: var(--ink);
+  }
+  .area-aluno .bg-deep {
+    color: var(--on-deep);
+  }
+}
+.area-aluno :is(.bg-bad\/5, .bg-bad\/10) {
+  background: #fbe6e3;
+}
+.area-aluno .bg-estudio-soft\/50 {
+  background: var(--estudio-soft);
+}
+/* Fundos fortes com letra branca: a mesma cor em qualquer lugar. */
+.area-aluno .bg-bad {
+  background: #b1261b;
+}
+.area-aluno .bg-estudio {
+  background: #1f5f6b;
+}
+.area-aluno .letra {
   font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   font-weight: 800;
 }
-.inicio-aluno .text-claro {
+.area-aluno .text-claro {
   color: #c9e4d6;
 }
-.inicio-aluno :is(.rounded-\[28px\], .rounded-\[24px\], .rounded-\[20px\], .rounded-\[16px\]) {
+.area-aluno :is(.rounded-\[28px\], .rounded-\[24px\], .rounded-\[20px\], .rounded-\[16px\], .rounded-2xl) {
   border-radius: 6px;
 }
-.inicio-aluno :is(a, button).rounded-full:not(.grid) {
+.area-aluno :is(:is(a, button).rounded-full:not(.grid, [role="switch"], [class*="size-"]), .rounded-full[class*="px-"], nav.rounded-full, nav .rounded-full) {
   border-radius: 4px;
 }
-.inicio-aluno :is(.bg-surface, .bg-brand, .botao-macio, .botao-macio-claro) {
+.area-aluno :is(.bg-surface, .bg-brand, .botao-macio, .botao-macio-claro, .chip-macio) {
   box-shadow: none;
   background-image: none;
 }
-.inicio-aluno .bg-estudio-soft\/50 {
-  background: var(--estudio-soft);
+/* Faixa limão de ponta a ponta, mesmo dentro de uma coluna estreita. */
+.topo-aluno {
+  background: #c8f06a;
+  color: #12261b;
+  box-shadow: 0 0 0 100vmax #c8f06a;
+  clip-path: inset(0 -100vmax);
 }
-/* A barra de abas acompanha a tela enquanto o aluno está no Início. */
-.barra-do-inicio {
-  --surface: #0d2c21;
+/* A barra de abas é escura e não usa as regras dos blocos claros. */
+.area-aluno .barra-do-aluno {
   --ink-3: #a9d3be;
-  --line: #0d2c21;
-  --brand: #c8f06a;
-  --brand-soft: #1d4a39;
+  background: #0d2c21;
+  border-color: #0d2c21;
+}
+/* Capa do professor sem foto: limão liso. */
+.area-aluno .bg-gradient-to-br {
+  background: #c8f06a;
 }

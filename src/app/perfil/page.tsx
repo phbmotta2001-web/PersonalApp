@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormPerfilAluno } from "@/components/aluno/FormPerfilAluno";
+import { AreaDoAluno } from "@/components/aluno/AreaDoAluno";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
 import { BarraDoAluno } from "@/components/aluno/BarraDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { meuConvitePendente } from "@/data/convites";
@@ -17,17 +19,17 @@ export const metadata: Metadata = {
 // convite: depois de completar o perfil, aparece "voltar ao convite".
 export default function PaginaPerfilAluno({ searchParams }: PageProps<"/perfil">) {
   return (
-    <div className="area-aluno">
+    <AreaDoAluno>
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
       {/* O perfil depende de quem está logado, então é lido a cada visita. */}
-      <h1 className="px-[18px] pt-5 text-[24px] font-extrabold">Perfil</h1>
+      <TopoDoAluno titulo="Perfil" />
       <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
-      <div className="h-28" aria-hidden="true" />
+      <div className="h-20" aria-hidden="true" />
       <BarraDoAluno />
     </div>
-    </div>
+    </AreaDoAluno>
   );
 }
 

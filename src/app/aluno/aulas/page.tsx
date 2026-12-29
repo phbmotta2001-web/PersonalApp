@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AulasDoAluno } from "@/components/aluno/AulasDoAluno";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { regrasParaAluno } from "@/data/aluno-aulas";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 export default function PaginaAulasDoAluno() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+      <TopoDoAluno titulo="Aulas" />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
@@ -46,7 +48,6 @@ async function Conteudo() {
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      <h1 className="text-[24px] font-extrabold">Minhas aulas</h1>
       {blocos.length === 0 && (
         <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Você ainda não treina com nenhum personal pelo P-Bell. Peça o link de convite ao seu personal.
@@ -58,7 +59,7 @@ async function Conteudo() {
           <section key={p.vinculoId} className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label={`Aulas com ${primeiro}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <h2 className="text-[17px] font-bold">Com {primeiro}</h2>
+                <h2 className="letra text-[30px] leading-none">Com {primeiro}</h2>
                 <p className="text-[15px] text-ink-3">
                   {matricula
                     ? matricula.modalidade === "online"

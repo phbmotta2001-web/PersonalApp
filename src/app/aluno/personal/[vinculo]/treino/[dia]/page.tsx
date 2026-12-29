@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BotaoVoltar } from "@/components/BotaoVoltar";
-import { Cabecalho, Carregando } from "@/components/Formulario";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
+import { Carregando } from "@/components/Formulario";
 import { TabelaDoTreino } from "@/components/TabelaDoTreino";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { treinoCompleto } from "@/data/treino";
@@ -35,11 +35,9 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
 
   return (
     <>
-      <Cabecalho titulo={este?.nome ?? "Treino"}>
-        <BotaoVoltar reserva={voltar} className="hover:bg-surface-2" />
-      </Cabecalho>
-      <div className="flex flex-col gap-4 px-[18px] pb-10">
-        {este && <p className="-mt-2 text-[15px] font-semibold text-ink-3">{diasDoTreinoEmTexto(este.dias)}</p>}
+      <TopoDoAluno titulo={foco || este?.nome || "Treino"} voltar={voltar} />
+      <div className="flex flex-col gap-4 px-[18px] pt-5 pb-10">
+        {este && <p className="text-[17px] font-semibold text-ink-2">{[foco ? este.nome : null, diasDoTreinoEmTexto(este.dias)].filter(Boolean).join(" · ")}</p>}
         {!foco && exercicios.length === 0 ? (
           <p className="text-[15px] text-ink-2">
             {este ? "Seu personal ainda não montou este treino." : "Este treino não existe mais."}{" "}
@@ -48,10 +46,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
             </Link>
           </p>
         ) : (
-          <>
-            {foco && <p className="font-display text-[24px] leading-tight font-extrabold">{foco}</p>}
-            {exercicios.length > 0 && <TabelaDoTreino exercicios={exercicios} />}
-          </>
+          exercicios.length > 0 && <TabelaDoTreino exercicios={exercicios} />
         )}
       </div>
     </>

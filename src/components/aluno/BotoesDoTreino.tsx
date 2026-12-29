@@ -24,7 +24,7 @@ export function IniciarTreinoSozinho({ vinculoId, treino, continuar, vazio }: { 
             router.push(`/aluno/treinos/sozinho/${r.sessao}`);
           })
         }
-        className="flex min-h-12 w-full items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center rounded-full bg-lime text-[15px] font-bold text-lime-ink disabled:opacity-60"
       >
         {pendente ? "Abrindo…" : continuar ? "Continuar treino" : "Iniciar treino"}
       </button>

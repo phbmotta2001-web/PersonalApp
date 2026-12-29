@@ -49,7 +49,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/treinos/sozinho/
         </div>
         <div>
           <p className="text-[15px] text-on-deep-2">{s.nome}</p>
-          <p className="font-display text-[30px] leading-tight font-extrabold">{foco || s.nome}</p>
+          <p className="letra text-[40px] leading-[1.05]">{foco || s.nome}</p>
         </div>
         <Cronometro desde={s.iniciado} ate={s.encerrado} />
         {/* Decisão 155: ao finalizar, "Como foi o treino?" (uma vez). */}

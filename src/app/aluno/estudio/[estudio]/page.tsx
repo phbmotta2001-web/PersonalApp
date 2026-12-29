@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AgendaDoAlunoNoEstudio } from "@/components/aluno/AgendaDoAlunoNoEstudio";
-import { BotaoVoltar } from "@/components/BotaoVoltar";
-import { Cabecalho, Carregando } from "@/components/Formulario";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
+import { Carregando } from "@/components/Formulario";
 import { agendaDoAlunoNoEstudio, horariosFixosDoAluno, meusEstudiosComoAluno, meuTreinoNoEstudio, meusAvisosDeVaga, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
 import { SeletorDaAgenda } from "@/components/estudio/SeletorDaAgenda";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
@@ -24,9 +24,7 @@ export const metadata: Metadata = {
 export default function PaginaEstudioDoAluno({ params, searchParams }: PageProps<"/aluno/estudio/[estudio]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-6xl">
-      <Cabecalho titulo="Estúdio">
-        <BotaoVoltar reserva="/aluno" className="hover:bg-surface-2" />
-      </Cabecalho>
+      <TopoDoAluno titulo="Estúdio" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
       </Suspense>
@@ -71,10 +69,10 @@ async function Conteudo({
   const link = (x: number) => `/aluno/estudio/${id}${x ? `?semana=${x}` : ""}`;
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-2 pb-28 lg:px-8">
-      <section className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-4 text-white">
-        <span className="font-display text-[24px] leading-tight font-extrabold">{estudio.nome}</span>
-        <span className="text-[15px] opacity-90">
+    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:px-8">
+      <section className="flex flex-col gap-1">
+        <span className="letra text-[34px] leading-none">{estudio.nome}</span>
+        <span className="text-[17px] text-ink-2">
           {reposicoes.length === 0
             ? `Sem reposições no momento. Avise a falta com ${estudio.faltaH} h de antecedência para ganhar uma.`
             : `Você tem ${reposicoes.length} ${reposicoes.length === 1 ? "reposição" : "reposições"}: ${reposicoes

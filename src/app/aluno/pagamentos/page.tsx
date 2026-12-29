@@ -6,6 +6,7 @@ import { meuPlanoNoEstudio } from "@/data/mensalidade-estudio";
 import { dataCompleta, fimDaMatricula, fimDoPlano, NOME_DO_PLANO } from "@/lib/plano";
 import { Suspense } from "react";
 import { CobrancasDoAluno } from "@/components/aluno/CobrancasDoAluno";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { cobrancasDoAluno, pixDaCobranca, pixParaAluno } from "@/data/cobrancas";
 import { listarMeusPersonais } from "@/data/convites";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 export default function PaginaPagamentosDoAluno() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+      <TopoDoAluno titulo="Pagamentos" />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
@@ -61,7 +63,6 @@ async function Conteudo() {
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      <h1 className="text-[24px] font-extrabold">Pagamentos</h1>
       {planosNoEstudio.map(({ e, meses, fim }) => (
         <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-4">
           <span className="font-bold">{e.nome}</span>
@@ -78,7 +79,7 @@ async function Conteudo() {
       )}
       {comCobranca.map(({ p, cobrancas, pix, plano }) => (
         <section key={p.vinculoId} className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label={`Pagamentos para ${p.nome}`}>
-          {comCobranca.length > 1 && <h2 className="text-[17px] font-bold">Para {p.nome.split(" ")[0]}</h2>}
+          {comCobranca.length > 1 && <h2 className="letra text-[30px] leading-none">Para {p.nome.split(" ")[0]}</h2>}
           {plano && (
             <p className="text-[15px] text-ink-2">
               {plano.termina ? "Seu plano termina em " : `Plano ${NOME_DO_PLANO[plano.meses].toLowerCase()}: vai até `}

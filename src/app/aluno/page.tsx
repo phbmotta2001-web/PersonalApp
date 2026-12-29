@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 
 export default function PaginaAluno() {
   return (
-    <div className="inicio-aluno flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <Suspense fallback={<div className="h-[420px] bg-lime" role="status" aria-label="Carregando" />}>
         <Conteudo />
       </Suspense>
@@ -54,7 +54,7 @@ export default function PaginaAluno() {
   );
 }
 
-// Decisão 179: visual novo, só nesta tela por enquanto (cores e letras em .inicio-aluno, no globals.css).
+// Decisão 179: visual novo (cores e letras em .area-aluno, no globals.css).
 // Aba "Início" do aluno (redesign "Foco no hoje", 22/10/2026): a próxima aula, a
 // matrícula a vencer, os questionários e o contato do personal.
 async function Conteudo() {

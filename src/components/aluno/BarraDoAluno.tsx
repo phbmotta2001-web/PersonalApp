@@ -57,7 +57,7 @@ function Barra({ caminho }: { caminho: string }) {
   return (
     <NavGrudada
       aria-label="Principal"
-      className={`${teclado ? "hidden" : ""} ${caminho === "/aluno" ? "barra-do-inicio" : ""} barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
+      className={`${teclado ? "hidden" : ""} barra-do-aluno barra-fixa z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur`}
     >
       <ul className="relative mx-auto grid max-w-md grid-cols-5">
         <PilulaDasAbas indice={indice} total={ABAS.length} chave="aluno" />

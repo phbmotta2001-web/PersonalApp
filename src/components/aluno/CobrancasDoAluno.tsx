@@ -37,7 +37,6 @@ export function CobrancasDoAluno({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] font-semibold text-ink-3">Matrícula e pagamentos</p>
       {abertas.length === 0 && <p className="text-[15px] text-ink-3">Nada em aberto. Tudo em dia!</p>}
       {abertas.map((c) => {
         const s = situacaoDaCobranca(c, hoje);
@@ -57,7 +56,7 @@ export function CobrancasDoAluno({
                 )}
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-[17px] font-extrabold tabular-nums">{centavosParaReais(c.valorCentavos)}</span>
+                <span className="letra text-[30px] leading-none">{centavosParaReais(c.valorCentavos)}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[s]}`}>
                   {c.alunoAvisouEm ? "Aguardando confirmação" : ROTULO_COBRANCA[s]}
                 </span>

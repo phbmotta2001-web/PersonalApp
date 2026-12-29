@@ -3,6 +3,7 @@ import { Odometro } from "@/components/Odometro";
 import Link from "next/link";
 import { Suspense } from "react";
 import { IniciarTreinoSozinho, SolicitarAlteracao } from "@/components/aluno/BotoesDoTreino";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
 import { Carregando } from "@/components/Formulario";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 export default function PaginaTreinosDoAluno() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+      <TopoDoAluno titulo="Treinos" />
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
@@ -61,7 +63,6 @@ async function Conteudo() {
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      <h1 className="text-[24px] font-extrabold">Meus treinos</h1>
       {comTreino.length === 0 && (
         <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           {personais.length === 0
@@ -85,7 +86,7 @@ async function Conteudo() {
                     {detalhe}
                     {variosPersonais && ` · com ${p.nome.split(" ")[0]}`}
                   </p>
-                  <p className="line-clamp-2 min-h-[2.5em] font-display text-[28px] leading-tight font-extrabold">{t.foco || t.nome}</p>
+                  <p className="letra mt-1 line-clamp-2 text-[40px] leading-[1.1]">{t.foco || t.nome}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <IniciarTreinoSozinho vinculoId={p.vinculoId} treino={t.n} continuar={!!aberto} vazio={n === 0} />
@@ -104,26 +105,26 @@ async function Conteudo() {
 
       {historico.length > 0 && (
         <>
-          <h2 className="pt-3 text-[20px] font-extrabold">Minha evolução</h2>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
-              <span className="text-[13px] text-ink-3">Treinos em {mesAtual}</span>
-              <span className="font-display text-[26px] leading-tight font-extrabold">{noMes}</span>
-              <span className={`text-[13px] font-semibold ${comparacao > 0 ? "text-ok" : "text-ink-3"}`}>
+          <h2 className="letra pt-4 text-[34px] leading-none">Minha evolução</h2>
+          <div className="grid grid-cols-2 gap-5">
+            <div className="flex flex-col">
+              <span className="text-[17px] text-ink-2">Treinos em {mesAtual}</span>
+              <span className="letra text-[60px] leading-[0.95]">{noMes}</span>
+              <span className={`text-[15px] font-semibold ${comparacao > 0 ? "text-ok" : "text-ink-3"}`}>
                 {comparacao > 0 ? `+${comparacao} que em ${mesPassado}` : comparacao < 0 ? `${noAnterior} em ${mesPassado}` : `igual a ${mesPassado}`}
               </span>
             </div>
-            <div className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
-              <span className="text-[13px] text-ink-3">Tempo treinando</span>
-              <span className="font-display text-[26px] leading-tight font-extrabold tabular-nums">
+            <div className="flex flex-col">
+              <span className="text-[17px] text-ink-2">Tempo treinando</span>
+              <span className="letra text-[60px] leading-[0.95] tabular-nums">
                 <Odometro texto={minutos > 0 ? duracaoCurta(minutos) : "0 min"} />
               </span>
-              <span className="text-[13px] font-semibold text-ink-3">em {mesAtual}</span>
+              <span className="text-[15px] font-semibold text-ink-3">em {mesAtual}</span>
             </div>
           </div>
           <EvolucaoDasCargas pontos={pontos} destaque />
 
-          <h2 className="pt-3 text-[20px] font-extrabold">Treinos feitos</h2>
+          <h2 className="letra pt-4 text-[34px] leading-none">Treinos feitos</h2>
           <TreinosFeitosLista itens={historico} hoje={hoje} quem="aluno" />
         </>
       )}

@@ -162,7 +162,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
 
   return (
     <form onSubmit={salvar} className="flex flex-1 flex-col">
-      <div className="flex flex-col gap-6 px-[18px] pt-2 pb-6">
+      <div className="flex flex-col gap-6 px-[18px] pt-5 pb-6">
         <div className="flex flex-col items-center gap-1 text-center">
           <Avatar nome={p.nomeCompleto} cor="av6" tamanho="grande" />
           <p className="mt-1 text-lg font-bold">{p.nomeCompleto}</p>
@@ -469,7 +469,7 @@ export function FormPerfilAluno({ conta, voltar }: { conta: ContaAluno; voltar?:
         </Link>
       </div>
 
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-line bg-surface px-[18px] pt-3 pb-3.5">
+      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] mt-auto flex flex-col gap-2 border-t border-line bg-surface px-[18px] pt-3 pb-3.5">
         {voltar && completo && !mudouAlgo && estudioDoConvite ? (
           <EntrarNoEstudioPeloPerfil voltar={voltar} codigo={estudioDoConvite.codigo} geral={estudioDoConvite.geral} />
         ) : voltar && completo && !mudouAlgo ? (

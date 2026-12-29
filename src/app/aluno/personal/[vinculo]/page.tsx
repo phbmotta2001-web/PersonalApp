@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EncerrarVinculo } from "@/components/agenda/EncerrarVinculo";
-import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Avatar } from "@/components/Avatar";
-import { Cabecalho, Carregando } from "@/components/Formulario";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
+import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { listarMeusPersonais } from "@/data/convites";
 import { professoresDoAluno } from "@/data/perfil-professor";
@@ -34,9 +34,7 @@ export const metadata: Metadata = {
 export default function PaginaMeuPersonal({ params }: PageProps<"/aluno/personal/[vinculo]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
-      <Cabecalho titulo="Seu personal">
-        <BotaoVoltar reserva="/aluno" className="hover:bg-surface-2" />
-      </Cabecalho>
+      <TopoDoAluno titulo="Seu personal" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>
@@ -96,7 +94,7 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
   return (
     <>
 
-      <div className="flex flex-col gap-5 px-[18px] pt-3 pb-6">
+      <div className="flex flex-col gap-5 px-[18px] pt-5 pb-6">
         <div className="flex items-center gap-3 rounded-[24px] bg-deep p-4 text-on-deep">
           <Avatar nome={p.nome} cor="av1" foto={professor?.fotoId} tamanho="medio" />
           <div className="min-w-0 flex-1">

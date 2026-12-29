@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ResponderQuestionario } from "@/components/aluno/ResponderQuestionario";
-import { BotaoVoltar } from "@/components/BotaoVoltar";
-import { Cabecalho, Carregando } from "@/components/Formulario";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
+import { Carregando } from "@/components/Formulario";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { lerCheckinDoAluno } from "@/data/questionarios";
 
@@ -14,9 +14,7 @@ export const metadata: Metadata = {
 export default function PaginaResponder({ params }: PageProps<"/aluno/questionario/[checkin]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <Cabecalho titulo="Questionário">
-        <BotaoVoltar reserva="/aluno" className="hover:bg-surface-2" />
-      </Cabecalho>
+      <TopoDoAluno titulo="Questionário" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>
@@ -49,8 +47,8 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/questionario/[ch
     );
   return (
     <>
-      <p className="px-[18px] pb-1 text-[17px] font-extrabold">{c.titulo}</p>
-      <p className="px-[18px] pb-2 text-[13px] text-ink-3">Suas respostas vão para o seu personal. Leva uns 2 minutos.</p>
+      <p className="letra px-[18px] pt-5 pb-1 text-[30px] leading-tight">{c.titulo}</p>
+      <p className="px-[18px] pb-2 text-[15px] text-ink-3">Suas respostas vão para o seu personal. Leva uns 2 minutos.</p>
       <ResponderQuestionario checkinId={c.id} perguntas={c.perguntas} voltar={voltar} />
     </>
   );

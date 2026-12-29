@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MarcarRelatorioVisto } from "@/components/aluno/MarcarRelatorioVisto";
-import { BotaoVoltar } from "@/components/BotaoVoltar";
-import { Cabecalho, Carregando } from "@/components/Formulario";
+import { TopoDoAluno } from "@/components/aluno/TopoDoAluno";
+import { Carregando } from "@/components/Formulario";
 import { RelatorioDoMesNaTela } from "@/components/RelatorioDoMes";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
 import { listarMeusPersonais } from "@/data/convites";
@@ -19,9 +19,7 @@ export const metadata: Metadata = {
 export default function PaginaRelatorioDoAluno({ params }: PageProps<"/aluno/personal/[vinculo]/relatorio/[mes]">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
-      <Cabecalho titulo="Relatório do mês">
-        <BotaoVoltar reserva="/aluno" className="hover:bg-surface-2" />
-      </Cabecalho>
+      <TopoDoAluno titulo="Relatório do mês" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} />
       </Suspense>
@@ -48,10 +46,10 @@ async function Conteudo({ params }: { params: PageProps<"/aluno/personal/[vincul
   const personal = personais.find((p) => p.vinculoId === vinculo)?.nome.split(" ")[0];
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pb-6">
+    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-6">
       <MarcarRelatorioVisto vinculoId={vinculo} mes={mes} />
       <div>
-        <p className="text-[24px] font-extrabold first-letter:uppercase">{nomeDoMes(mes)}</p>
+        <p className="letra text-[34px] leading-none first-letter:uppercase">{nomeDoMes(mes)}</p>
         {personal && <p className="text-[15px] text-ink-3">Enviado por {personal}</p>}
       </div>
       <RelatorioDoMesNaTela r={r} />
