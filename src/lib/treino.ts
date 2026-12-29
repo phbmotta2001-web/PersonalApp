@@ -228,3 +228,9 @@ export function tempoDeTreino(ms: number): string {
   const m = Math.floor((s % 3600) / 60);
   return h > 0 ? `${h}:${doisDigitos(m)}:${doisDigitos(s % 60)}` : `${m}:${doisDigitos(s % 60)}`;
 }
+
+/** Decisão 172: fica aqui (e não num componente do navegador) porque a tela do aluno usa no servidor. "58 min" / "1h 12" */
+export function duracaoCurta(min: number): string {
+  if (min < 60) return `${min} min`;
+  return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}`;
+}

@@ -3,14 +3,9 @@
 import { useState } from "react";
 import type { TreinoFeito } from "@/data/treino";
 import { curtoDoDia, dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
+import { duracaoCurta } from "@/lib/treino";
 
 export const ROTULO_SENSACAO = { leve: "Leve", ok: "Na medida", pesado: "Pesado" } as const;
-
-/** "58 min" / "1h 12" */
-export function duracaoCurta(min: number): string {
-  if (min < 60) return `${min} min`;
-  return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}`;
-}
 
 function quando(iso: string, hoje: string): string {
   const d = emBrasilia(iso).data;

@@ -7,10 +7,10 @@ import { Carregando } from "@/components/Formulario";
 import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { EvolucaoDasCargas } from "@/components/agenda/EvolucaoDasCargas";
-import { duracaoCurta, TreinosFeitosLista } from "@/components/TreinosFeitosLista";
+import { TreinosFeitosLista } from "@/components/TreinosFeitosLista";
 import { evolucaoDoTreino, treinoCompleto, treinosFeitos, treinosFeitosSozinho } from "@/data/treino";
 import { agoraEmBrasilia } from "@/lib/expediente";
-import { diasDoTreinoEmTexto } from "@/lib/treino";
+import { diasDoTreinoEmTexto, duracaoCurta } from "@/lib/treino";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 

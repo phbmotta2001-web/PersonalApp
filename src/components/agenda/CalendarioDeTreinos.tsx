@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { calendarioDeTreinos, type DiaDoCalendario, type TreinoFeito } from "@/data/treino";
 import { dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
-import { duracaoCurta, ROTULO_SENSACAO } from "../TreinosFeitosLista";
+import { duracaoCurta } from "@/lib/treino";
+import { ROTULO_SENSACAO } from "../TreinosFeitosLista";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
