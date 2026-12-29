@@ -13,16 +13,17 @@ const OPCOES: { v: Sensacao; r: string }[] = [
 
 /**
  * Decisão 155: "Como foi o treino?" — leve, na medida ou pesado, e dor ou desconforto (opcional).
+ * Só no treino que o aluno faz sozinho (decisão 180: na aula presencial quem mexe no app é o professor).
  * Dor vai para o "Precisa de você" do personal, com notificação.
  */
-export function ComoFoiOTreino({ alvo, claro = false, titulo = "Como foi o treino?" }: { alvo: { aula?: string; sessao?: string }; claro?: boolean; titulo?: string }) {
+export function ComoFoiOTreino({ alvo }: { alvo: { sessao: string } }) {
   const router = useRouter();
   const [sensacao, setSensacao] = useState<Sensacao | null>(null);
   const [dor, setDor] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviado, setEnviado] = useState(false);
   const [pendente, enviar] = useTransition();
-  const caixa = claro ? "border border-line bg-surface" : "bg-on-deep/12";
+  const caixa = "bg-on-deep/12";
   if (enviado)
     return (
       <p className={`flex items-center gap-2 rounded-[20px] p-4 text-[15px] font-bold ${caixa}`}>
@@ -31,7 +32,7 @@ export function ComoFoiOTreino({ alvo, claro = false, titulo = "Como foi o trein
     );
   return (
     <div className={`flex flex-col gap-2 rounded-[20px] p-4 ${caixa}`}>
-      <p className="text-[17px] font-extrabold">{titulo}</p>
+      <p className="text-[17px] font-extrabold">Como foi o treino?</p>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Como foi">
         {OPCOES.map((o) => (
           <button
@@ -40,7 +41,7 @@ export function ComoFoiOTreino({ alvo, claro = false, titulo = "Como foi o trein
             aria-pressed={sensacao === o.v}
             onClick={() => setSensacao(o.v)}
             className={`min-h-12 rounded-full text-[15px] font-bold ${
-              sensacao === o.v ? (claro ? "bg-brand text-brand-ink" : "bg-on-deep text-deep") : claro ? "border border-line" : "border border-on-deep/30"
+              sensacao === o.v ? "bg-on-deep text-deep" : "border border-on-deep/30"
             }`}
           >
             {o.r}
@@ -70,7 +71,7 @@ export function ComoFoiOTreino({ alvo, claro = false, titulo = "Como foi o trein
             router.refresh();
           })
         }
-        className={`min-h-12 rounded-full text-[15px] font-bold disabled:opacity-50 ${claro ? "bg-brand text-brand-ink" : "bg-on-deep text-deep"}`}
+        className="min-h-12 rounded-full bg-on-deep text-[15px] font-bold text-deep disabled:opacity-50"
       >
         {pendente ? "Enviando…" : "Enviar"}
       </button>

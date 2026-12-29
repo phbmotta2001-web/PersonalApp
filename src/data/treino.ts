@@ -475,19 +475,6 @@ export async function respostaDoTreinoSozinho(sessaoId: string): Promise<{ sensa
   return data ? { sensacao: data.sensacao as Sensacao, dor: data.dor } : null;
 }
 
-/** Aulas de hoje que o aluno ainda não respondeu (o cartão do Início). */
-export async function aulasParaResponder(): Promise<{ aulaId: string; vinculoId: string; inicio: string; personal: string }[]> {
-  const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.rpc("aulas_para_responder");
-  if (error || !data) return [];
-  return (data as { aula_id: string; vinculo_id: string; inicio: string; personal: string | null }[]).map((a) => ({
-    aulaId: a.aula_id,
-    vinculoId: a.vinculo_id,
-    inicio: a.inicio,
-    personal: a.personal ?? "seu personal",
-  }));
-}
-
 /** Dores que o personal ainda não viu (o "Precisa de você"). */
 export async function doresParaVer(): Promise<{ id: string; vinculoId: string; aluno: string; dor: string; quando: string }[]> {
   const supabase = await criarClienteSupabase();
