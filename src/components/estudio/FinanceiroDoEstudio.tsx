@@ -1014,7 +1014,7 @@ function CustoComProfissionais({ estudio, custos, previsto, receita }: { estudio
         </li>
       </ul>
       <p className="text-[13px] text-ink-3">{estudio.config.pagamentoModelo === "percentual"
-          ? "Pelo mês: a % da mensalidade dos alunos das turmas de cada um, mais as reposições."
+          ? "Pelo mês: a % da mensalidade dos alunos das turmas de cada um, mais as substituições."
           : previsto
             ? "Previsto para o mês: as aulas já dadas e as que ainda vão acontecer."
             : "As aulas já dadas no mês."}</p>
@@ -1267,14 +1267,14 @@ function Professores({ estudio, mes, hoje, dados, atualizar }: { estudio: Estudi
     const conta = b.alunos
       ? `${b.alunos} aluno${b.alunos === 1 ? "" : "s"} · ${String(pct).replace(".", ",")}% de ${centavosParaReais(b.base)}`
       : "Nenhum aluno nas turmas dele";
-    return extra > 0 ? `${conta} + ${centavosParaReais(extra)} de reposições e turnos` : conta;
+    return extra > 0 ? `${conta} + ${centavosParaReais(extra)} de substituições e turnos` : conta;
   };
   return (
     <section className="flex flex-col gap-2" aria-label="Pagamento dos professores">
       <h3 className="text-[17px] font-bold">Pagamento dos professores</h3>
       <p className="text-[13px] text-ink-3">
         {modelo === "percentual"
-          ? "Pelo mês: a % da mensalidade dos alunos das turmas de cada professor. Reposições são pagas à parte, por aula."
+          ? "Pelo mês: a % da mensalidade dos alunos das turmas de cada professor. Substituições são pagas à parte, por aula."
           : "Conta as aulas já dadas e não canceladas."}{" "}
         O pagamento é feito por fora; aqui você marca o que já pagou.
       </p>

@@ -66,7 +66,7 @@ export function AusenciasDoEstudio({
         <div className="min-w-0 flex-1">
           <h2 className="font-bold">Férias e faltas</h2>
           <p className="text-[13px] text-ink-3">
-            {fixo ? "Vai faltar ou tirar férias? Marque aqui e peça reposição." : "Marque as férias ou a falta de um professor e peça reposição à equipe."}
+            {fixo ? "Vai faltar ou tirar férias? Marque aqui e peça substituição." : "Marque as férias ou a falta de um professor e peça substituição à equipe."}
           </p>
         </div>
         <button type="button" onClick={() => setAberto(true)} className={ESTILO_BOTAO_SECUNDARIO + " min-h-12! sm:w-auto!"}>
@@ -95,7 +95,7 @@ export function AusenciasDoEstudio({
                 }
                 className="min-h-11 shrink-0 text-[15px] font-semibold text-brand"
               >
-                Pedir reposição
+                Pedir substituição
               </button>
               <button
                 type="button"
@@ -275,7 +275,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
 
   const mensagem = (para?: string) =>
     [
-      `${para ? `Olá, ${para.split(" ")[0]}! ` : ""}Reposição em ${estudioNome}: ${primeiro} ${resumo.tipo === "falta" ? "vai faltar" : "estará de férias"}.`,
+      `${para ? `Olá, ${para.split(" ")[0]}! ` : ""}Substituição em ${estudioNome}: ${primeiro} ${resumo.tipo === "falta" ? "vai faltar" : "estará de férias"}.`,
       `${aulas.length} ${aulas.length === 1 ? "aula" : "aulas"}:`,
       ...aulas.map((a) => `• ${quando(a.inicio)} · ${a.modalidade}${a.valor ? ` · ${centavosParaReais(a.valor)}` : ""}`),
       ...(total ? [`Total: ${centavosParaReais(total)}.`] : []),
@@ -303,7 +303,7 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
         </button>
       </div>
       {aulas.length === 0 ? (
-        <p className="text-ink-2">Nenhuma aula neste período. Nada para repor.</p>
+        <p className="text-ink-2">Nenhuma aula neste período. Nada para substituir.</p>
       ) : (
         <>
           <ul className="flex flex-col gap-1.5 rounded-[16px] border border-line bg-surface p-3 text-[15px]">
@@ -317,14 +317,14 @@ function Resultado({ resumo, estudioNome, equipe, fechar }: { resumo: ResumoAuse
             ))}
             <li className="flex gap-2 border-t border-line pt-1.5 font-bold">
               <span className="flex-1">
-                {aulas.length} {aulas.length === 1 ? "aula" : "aulas"} para repor
+                {aulas.length} {aulas.length === 1 ? "aula" : "aulas"} para substituir
               </span>
               <span>{centavosParaReais(total)}</span>
             </li>
           </ul>
 
           {total === 0 && modo !== "feito" && (
-            <p className="rounded-[16px] bg-gold-soft p-3 text-[15px]">O valor está zerado. Defina quanto o professor recebe em Ajustes, na parte “Aula de reposição”, antes de avisar a equipe.</p>
+            <p className="rounded-[16px] bg-gold-soft p-3 text-[15px]">O valor está zerado. Defina quanto o professor recebe em Ajustes, na parte “Aula de substituição”, antes de avisar a equipe.</p>
           )}
           {modo === "escolher" && (
             <div className="flex flex-col gap-2">

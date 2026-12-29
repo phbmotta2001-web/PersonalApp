@@ -11,7 +11,9 @@ import { aulasDeTurmaParaMim } from "./estudio";
 import { listarAulas } from "./matriculas";
 
 const TECNICO = /could not|function|schema|column|relation|permission|violates|syntax|null value|uuid/i;
-const doBanco = (mensagem: string | undefined, padrao: string) => (mensagem && !TECNICO.test(mensagem) ? mensagem : padrao);
+// Decisão 184: "reposição" é do aluno; quando é o professor que cobre um colega, é "substituição".
+const doBanco = (mensagem: string | undefined, padrao: string) =>
+  mensagem && !TECNICO.test(mensagem) ? mensagem.replace("reposição", "substituição").replace("para repor", "para substituir") : padrao;
 
 export type ModeloReposicao = "hora" | "por_aluno";
 export type TipoAusencia = "ferias" | "falta";
@@ -101,10 +103,10 @@ export async function lerConfigReposicao(estudioId: string): Promise<ConfigRepos
 
 export async function salvarConfigReposicao(estudioId: string, modelo: ModeloReposicao, valor: string): Promise<Resposta> {
   const centavos = reaisParaCentavos(valor ?? "");
-  if (centavos === null || Number.isNaN(centavos)) return { ok: false, erro: "Informe o valor da reposição (ex.: 40,00)." };
+  if (centavos === null || Number.isNaN(centavos)) return { ok: false, erro: "Informe o valor da substituição (ex.: 40,00)." };
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("salvar_reposicao_estudio", { p_estudio: estudioId, p_modelo: modelo, p_valor: centavos });
-  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar o valor da reposição.") } : { ok: true };
+  return error ? { ok: false, erro: doBanco(error.message, "Não foi possível salvar o valor da substituição.") } : { ok: true };
 }
 
 const paraResumo = (r: Record<string, unknown>): ResumoAusencia => ({

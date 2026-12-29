@@ -152,7 +152,7 @@ async function complementoDaAba(estudio: NonNullable<Awaited<ReturnType<typeof l
         <GrupoDeAjuste titulo="Faltas e reposições" resumo={`Avisar até ${estudio.antecedenciaFaltaH} h antes · reposição vale ${estudio.validadeReposicaoDias ? `${estudio.validadeReposicaoDias} dias` : "até o fim do mês"}`}>
         <RegrasDosAlunos estudioId={estudio.id} faltaH={estudio.antecedenciaFaltaH} marcarH={marcarH} validadeDias={estudio.validadeReposicaoDias} />
         </GrupoDeAjuste>
-        <GrupoDeAjuste titulo="Aula de reposição" resumo="Quanto o professor recebe">
+        <GrupoDeAjuste titulo="Aula de substituição" resumo="Quanto o professor recebe">
         <ValorDaReposicao estudioId={estudio.id} config={config} />
         </GrupoDeAjuste>
       </>

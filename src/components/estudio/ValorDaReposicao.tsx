@@ -16,10 +16,10 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
   const [ocupado, iniciar] = useTransition();
 
   return (
-    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Aula de reposição">
+    <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Aula de substituição">
       <div>
-        <h2 className="font-bold">Aula de reposição</h2>
-        <p className="text-[13px] text-ink-3">Quanto recebe o professor que vem repor a aula de quem está de férias ou faltou.</p>
+        <h2 className="font-bold">Aula de substituição</h2>
+        <p className="text-[13px] text-ink-3">Quanto recebe o professor que substitui quem está de férias ou faltou.</p>
       </div>
       {!config ? (
         <p className="text-[15px] text-ink-3">Ainda não disponível: falta atualizar o banco (migração 37).</p>
@@ -54,13 +54,13 @@ export function ValorDaReposicao({ estudioId, config }: { estudioId: string; con
             onClick={() =>
               iniciar(async () => {
                 const r = await salvarConfigReposicao(estudioId, modelo, valor);
-                setAviso(r.ok ? { tipo: "ok", texto: "Valor da reposição salvo." } : { tipo: "erro", texto: r.erro });
+                setAviso(r.ok ? { tipo: "ok", texto: "Valor da substituição salvo." } : { tipo: "erro", texto: r.erro });
                 if (r.ok) router.refresh();
               })
             }
             className={ESTILO_BOTAO_PRINCIPAL + " sm:w-auto"}
           >
-            {ocupado ? "Salvando…" : "Salvar valor da reposição"}
+            {ocupado ? "Salvando…" : "Salvar valor da substituição"}
           </button>
         </>
       )}
