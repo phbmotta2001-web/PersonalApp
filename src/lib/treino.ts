@@ -234,3 +234,15 @@ export function duracaoCurta(min: number): string {
   if (min < 60) return `${min} min`;
   return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}`;
 }
+
+/** Decisão 179: o recorde de carga mais recente (só exercício em kg cuja carga já subiu). */
+export function recordeDeCarga(pontos: PontoDeTreino[]): { nome: string; cargaKg: number } | null {
+  const maiores = new Map<string, { nome: string; cargaKg: number; data: string; subiu: boolean }>();
+  for (const p of [...pontos].sort((a, b) => a.data.localeCompare(b.data))) {
+    if (p.unidade !== "kg" || !p.cargaKg) continue;
+    const chave = p.exercicioId ?? p.nome;
+    const antes = maiores.get(chave);
+    if (!antes || p.cargaKg > antes.cargaKg) maiores.set(chave, { nome: p.nome, cargaKg: p.cargaKg, data: p.data, subiu: !!antes && antes.data < p.data });
+  }
+  return [...maiores.values()].filter((r) => r.subiu).sort((a, b) => b.data.localeCompare(a.data))[0] ?? null;
+}

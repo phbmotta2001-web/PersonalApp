@@ -2,20 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
+import { DestaqueDaAula, DestaqueSemAula, FaixaDoTopo, NumerosDoAluno, SemanaDoAluno, type DiaDaSemanaDoAluno, type ProximaAula } from "@/components/aluno/InicioDestaque";
+import { linkWhatsapp } from "@/lib/convite";
 import { SeusProfessores } from "@/components/aluno/SeusProfessores";
-import { professoresDoAluno } from "@/data/perfil-professor";
+import { historiaComProfessor, professoresDoAluno } from "@/data/perfil-professor";
 import { InstalarApp } from "@/components/InstalarApp";
 import { PainelDaAula, type DadosDoPainel } from "@/components/PainelDaAula";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { avaliacoesDoVinculo } from "@/data/avaliacoes";
-import { aulasParaResponder, meusRelatorios, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
+import { aulasParaResponder, calendarioDeTreinos, evolucaoDoTreino, meusRelatorios, treinoCompleto, treinoDaAula, treinoDoVinculo } from "@/data/treino";
 import { ComoFoiOTreino } from "@/components/aluno/ComoFoiOTreino";
-import { treinoDoDiaDaSemana } from "@/lib/treino";
+import { recordeDeCarga, treinoDoDiaDaSemana } from "@/lib/treino";
 import { nomeDoMes } from "@/lib/relatorio";
 import { regrasPendentes } from "@/data/aluno-aulas";
 import { RegrasDoPersonal } from "@/components/aluno/RegrasDoPersonal";
 import { rotuloNivel } from "@/lib/aluno";
-import { Carregando } from "@/components/Formulario";
 import { Icone } from "@/components/Icone";
 import { agendaDoAlunoNoEstudio, meusAvisosDeVaga, meusEstudiosComoAluno, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
 import { AvisosDeVaga } from "@/components/aluno/AvisosDeVaga";
@@ -36,7 +37,7 @@ import { aulaAgoraDoAluno, matriculasSuspensas, proximasAulasDoAluno } from "@/d
 import { checkinsPendentesDoAluno } from "@/data/questionarios";
 import { faltaNoPerfil, perfilCompleto } from "@/lib/aluno";
 import { situacaoDaCobranca, textoDoVencimento } from "@/lib/cobranca";
-import { agoraEmBrasilia, dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
+import { DIAS, agoraEmBrasilia, dataCurta, diaDaSemana, emBrasilia, somarDias } from "@/lib/expediente";
 import { juntarComE } from "@/lib/formato";
 import { centavosParaReais, textoDaAula } from "@/lib/matricula";
 
@@ -46,20 +47,22 @@ export const metadata: Metadata = {
 
 export default function PaginaAluno() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <Suspense fallback={<Carregando />}>
+    <div className="inicio-aluno flex flex-1 flex-col">
+      <Suspense fallback={<div className="h-[420px] bg-lime" role="status" aria-label="Carregando" />}>
         <Conteudo />
       </Suspense>
     </div>
   );
 }
 
+// Decisão 179: visual novo, só nesta tela por enquanto (cores e letras em .inicio-aluno, no globals.css).
 // Aba "Início" do aluno (redesign "Foco no hoje", 22/10/2026): a próxima aula, a
 // matrícula a vencer, os questionários e o contato do personal.
 async function Conteudo() {
   const conta = await exigirAluno("/aluno");
   const hoje = agoraEmBrasilia().data;
   const agora = new Date();
+  const domingo = somarDias(hoje, -diaDaSemana(hoje));
   const [personais, suspensas, estudiosDoAluno, fila, avisosDeVaga, pedidos, formularios, comunicados, aoVivo, relatorios, regrasNovas, paraResponder, convite, professores] = await Promise.all([
     listarMeusPersonais(),
     matriculasSuspensas(),
@@ -84,7 +87,7 @@ async function Conteudo() {
   const estudios = await Promise.all(
     estudiosDoAluno.map(async (e) => {
       const [aulasDoEstudio, reposicoes, mensalidades] = await Promise.all([
-        agendaDoAlunoNoEstudio(e.id, hoje, somarDias(hoje, 7)),
+        agendaDoAlunoNoEstudio(e.id, domingo, somarDias(hoje, 7)),
         minhasReposicoesNoEstudio(e.id),
         minhasMensalidadesNoEstudio(e.id),
       ]);
@@ -93,7 +96,7 @@ async function Conteudo() {
         .filter((c) => c.situacao === "aberta" && !c.avisou && c.vencimento <= somarDias(hoje, 7))
         .sort((x, y) => x.vencimento.localeCompare(y.vencimento))[0];
       const proximaNoEstudio = aulasDoEstudio.find((a) => a.minha && !a.aviseiFalta && !a.cancelada && Date.parse(a.inicio) > agora.getTime());
-      return { e, proxima: proximaNoEstudio, reposicoes, mensalidade };
+      return { e, minhas: aulasDoEstudio.filter((a) => a.minha && !a.aviseiFalta && !a.cancelada), proxima: proximaNoEstudio, reposicoes, mensalidade };
     }),
   );
   const porPersonal = await Promise.all(
@@ -107,6 +110,25 @@ async function Conteudo() {
       return { p, aulas, cobrancas, questionarios, avaliacao };
     }),
   );
+  // Decisão 179: a semana do aluno (Dom a Sáb) e os números dele com o primeiro professor da lista.
+  const meses = [...new Set([domingo.slice(0, 7), somarDias(domingo, 6).slice(0, 7)])];
+  const [calendarios, historia, evolucao] = await Promise.all([
+    Promise.all(personais.flatMap((p) => meses.map((m) => calendarioDeTreinos(p.vinculoId, m)))),
+    professores[0] ? historiaComProfessor(professores[0].id) : null,
+    personais[0] ? evolucaoDoTreino(personais[0].vinculoId) : [],
+  ]);
+  const semana = DIAS.map(({ valor }): DiaDaSemanaDoAluno => {
+    const data = somarDias(domingo, valor);
+    const tipos = calendarios.map((c) => c[data]);
+    const noEstudio = estudios.flatMap((x) => x.minhas).filter((a) => emBrasilia(a.inicio).data === data);
+    if (tipos.includes("marcada") || noEstudio.some((a) => Date.parse(a.fim) > agora.getTime())) return "marcada";
+    return tipos.includes("treinou") || noEstudio.length > 0 ? "treinou" : null;
+  });
+  const recorde = recordeDeCarga(evolucao);
+  const numeros = [
+    ...(historia?.aulas ? [{ valor: String(historia.aulas), texto: `${historia.aulas === 1 ? "aula" : "aulas"} com ${professores[0].nome.split(" ")[0]}` }] : []),
+    ...(recorde ? [{ valor: `${String(recorde.cargaKg).replace(".", ",")} kg`, texto: `recorde: ${recorde.nome}` }] : []),
+  ];
   // Decisão 113: durante a aula, um painel grande com o perfil do aluno e o treino do dia.
   let painel: DadosDoPainel | null = null;
   if (aoVivo) {
@@ -170,22 +192,72 @@ async function Conteudo() {
     return textoDaAula(inicio, null);
   };
 
+  // Decisão 179: visual novo. Faixa limão com a próxima aula; o que precisa do aluno vem antes dela.
+  const acaoDoDia = (inicio: string) => {
+    const ms = Date.parse(inicio) - agora.getTime();
+    if (ms < 2 * 3_600_000) return `Começa em ${Math.max(1, Math.round(ms / 60_000))} min`;
+    const { data } = emBrasilia(inicio);
+    if (data === hoje) return "Hoje";
+    if (data === somarDias(hoje, 1)) return "Amanhã";
+    const nome = DIAS[diaDaSemana(data)].nome;
+    return data < somarDias(hoje, 7) ? nome : `${nome}, ${dataCurta(data)}`;
+  };
+  const destaque: ProximaAula | null = doEstudio
+    ? {
+        dia: acaoDoDia(doEstudio.aula.inicio),
+        hora: emBrasilia(doEstudio.aula.inicio).hora,
+        titulo: `${doEstudio.aula.modalidade}${doEstudio.aula.professor ? ` com ${doEstudio.aula.professor.split(" ")[0]}` : ""}`,
+        local: `${doEstudio.e.nome}${doEstudio.aula.minha === "reposicao" ? " · reposição" : ""}`,
+        acoes: [
+          { rotulo: "Ver no estúdio", href: `/aluno/estudio/${doEstudio.e.id}` },
+          { rotulo: "Avisar falta", href: `/aluno/estudio/${doEstudio.e.id}` },
+        ],
+      }
+    : proxima
+      ? {
+          dia: acaoDoDia(proxima.inicio),
+          hora: emBrasilia(proxima.inicio).hora,
+          titulo: `${focoDaProxima ?? "Treino"} com ${nomeDe(proxima.vinculoId)}`,
+          local: proxima.local,
+          acoes: [
+            { rotulo: "Ver treino", href: "/aluno/treinos" },
+            { rotulo: "Remarcar ou cancelar", href: "/aluno/aulas" },
+          ],
+        }
+      : null;
+  const cobranca = (c: (typeof cobrancas)[number]) => {
+    const atrasada = situacaoDaCobranca(c, hoje) === "atrasada";
+    return (
+      <Link key={c.id} href="/aluno/pagamentos" className={`flex items-center gap-3 rounded-[16px] bg-surface p-4 text-[17px] text-ink ${atrasada ? "border-2 border-bad" : ""}`}>
+        <span className="min-w-0 flex-1">
+          <strong className={`block ${atrasada ? "text-bad" : ""}`}>Mensalidade {textoDoVencimento(c.vencimento, hoje).split(" (")[0]}</strong>
+          <span className="text-ink-2">{c.alunoAvisouEm ? `Você avisou que pagou. ${c.personal} vai confirmar.` : `Pagar ${c.personal} com Pix`}</span>
+        </span>
+        <strong className="letra shrink-0 text-[28px]">{centavosParaReais(c.valorCentavos).replace(/,00$/, "")}</strong>
+      </Link>
+    );
+  };
+  // Vaga para pegar agora vai para o topo; quem só espera fica embaixo.
+  const vagasAbertas = avisosDeVaga.filter((a) => a.vaga);
+  const esperandoVaga = avisosDeVaga.filter((a) => !a.vaga);
+  const minhaVez = fila.filter((f) => f.situacao === "oferecida");
+  const naFila = fila.filter((f) => f.situacao !== "oferecida");
+  const urgente = (c: (typeof cobrancas)[number]) => situacaoDaCobranca(c, hoje) === "atrasada" && !c.alunoAvisouEm;
+
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      <header>
-        <p className="text-[15px] text-ink-3">Minha área</p>
-        <h1 className="text-[24px] font-extrabold">Olá, {conta.perfil.nomeCompleto.split(" ")[0]}</h1>
-      </header>
-
-      {/* Decisão 171: criou a conta pelo link do personal e ainda não aceitou. */}
-      {convite && <ConvitePendente codigo={convite.codigo} personal={convite.personal} falta={perfilCompleto(conta) ? null : juntarComE(faltaNoPerfil(conta))} />}
-
-      {/* Decisão 113: a aula acontecendo agora vem antes de tudo (como no Início do professor). */}
+    <div className="flex flex-1 flex-col pb-28">
+      <FaixaDoTopo nome={conta.perfil.nomeCompleto.split(" ")[0]} data={`${DIAS[diaDaSemana(hoje)].curto.toLowerCase()}, ${dataCurta(hoje)}`} />
       {/* Atualiza sozinho quando a aula começa ou termina. */}
       <AtualizarNaHora
         momentos={[aoVivo?.fim, aoVivo && new Date(Date.parse(aoVivo.fim) + 30 * 60_000).toISOString(), proxima?.inicio, doEstudio?.aula.inicio]}
         aCada={!aoVivo && proxima && Date.parse(proxima.inicio) - agora.getTime() < 2 * 3_600_000 ? 60_000 : undefined}
       />
+
+      {/* Decisões 108 e 113: a aula acontecendo agora e tudo o que precisa do aluno, antes de qualquer outra coisa. */}
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 py-5 empty:hidden">
+      {/* Decisão 171: criou a conta pelo link do personal e ainda não aceitou. */}
+      {convite && <ConvitePendente codigo={convite.codigo} personal={convite.personal} falta={perfilCompleto(conta) ? null : juntarComE(faltaNoPerfil(conta))} />}
+
       {painel && <PainelDaAula d={painel} />}
       {responder && <ComoFoiOTreino key={responder.aulaId} alvo={{ aula: responder.aulaId }} claro titulo={`Como foi a aula com ${responder.personal} hoje?`} />}
 
@@ -196,7 +268,7 @@ async function Conteudo() {
             key={p.vinculoId}
             href="/aluno/pagamentos"
             role="alert"
-            className="flex items-center gap-3 rounded-[24px] border-2 border-bad bg-bad/5 p-4"
+            className="flex items-center gap-3 rounded-[24px] border-2 border-bad bg-surface p-4"
           >
             <Icone nome="cadeado" className="size-6 shrink-0 text-bad" />
             <span className="min-w-0 flex-1">
@@ -252,7 +324,7 @@ async function Conteudo() {
       {avaliacoesPedidas.map((p) => (
         <PedidoDeAvaliacaoNoInicio key={"av" + p.vinculoId} vinculoId={p.vinculoId} personal={p.nome.split(" ")[0]} texto={p.texto} />
       ))}
-    {formularios.length > 0 && <FormulariosPendentes lista={formularios} />}
+      {formularios.length > 0 && <FormulariosPendentes lista={formularios} />}
       {questionarios.map((q) => (
         <Link
           key={q.id}
@@ -270,43 +342,9 @@ async function Conteudo() {
         </Link>
       ))}
 
-      {cobrancas.map((c) => {
-        const atrasada = situacaoDaCobranca(c, hoje) === "atrasada";
-        return (
-          <section
-            key={c.id}
-            className={`flex flex-col gap-2.5 rounded-[24px] border p-4 ${atrasada ? "border-bad bg-bad/5" : "border-line bg-surface"}`}
-            aria-label="Matrícula"
-          >
-            <p className="flex items-start gap-2 text-[15px]">
-              <Icone nome="dinheiro" className={`mt-0.5 size-5 shrink-0 ${atrasada ? "text-bad" : "text-gold"}`} />
-              <span className="flex-1">
-                <strong className={atrasada ? "text-bad" : ""}>
-                  Sua matrícula {textoDoVencimento(c.vencimento, hoje).split(" (")[0]}
-                </strong>
-                <span className="block text-[15px] text-ink-2">
-                  {centavosParaReais(c.valorCentavos)} · {c.personal}
-                </span>
-              </span>
-            </p>
-            {c.alunoAvisouEm ? (
-              <p className="text-[15px] text-ink-3">Você avisou que pagou. {c.personal} confere e confirma.</p>
-            ) : (
-              <Link
-                href="/aluno/pagamentos"
-                className="botao-macio flex min-h-11 items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-ink"
-              >
-                Pagar com Pix
-              </Link>
-            )}
-          </section>
-        );
-      })}
-
-
-      <InstalarApp />
-      <AtivarNotificacoes texto="Receba o lembrete 1 hora antes da aula, as respostas do seu personal e o aviso de vencimento da matrícula." />
-
+      {vagasAbertas.length > 0 && <AvisosDeVaga lista={vagasAbertas} />}
+      {minhaVez.length > 0 && <FilaDeEspera lista={minhaVez} />}
+      {cobrancas.filter(urgente).map(cobranca)}
       {!convite && !perfilCompleto(conta) && (
         <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
           <p className="font-bold">Complete seu perfil</p>
@@ -319,114 +357,62 @@ async function Conteudo() {
         </section>
       )}
 
-      <ComunicadosDoAluno lista={comunicados} />
-      {meusPedidos.length > 0 && <PedidosDeFrequencia lista={meusPedidos} coordenacao={false} />}
-      {avisosDeVaga.length > 0 && <AvisosDeVaga lista={avisosDeVaga} />}
-      {fila.length > 0 && <FilaDeEspera lista={fila} />}
+      </div>
 
-      {estudios.map(({ e, proxima: p, reposicoes, mensalidade }) => (
-        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-1 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white">
-          <span className="text-[15px] opacity-85">{e.nome}</span>
-          <span className="font-display text-[24px] leading-tight font-extrabold">
-            {p ? `${p.modalidade} · ${quando(p.inicio)}` : "Nenhuma aula sua nos próximos dias"}
-          </span>
-          {/* Decisão 101: faltando 10 dias ou menos, o aviso fica em destaque (sem notificação no celular). */}
-          {reposicoes.length > 0 && reposicoes[0].validoAte <= somarDias(hoje, 10) ? (
-            <span className="mt-1 self-start rounded-full bg-gold px-3 py-1 text-[15px] font-bold text-surface">
-              {reposicoes.length === 1 ? "1 reposição vence" : `${reposicoes.length} reposições vencem`} até {dataCurta(reposicoes[0].validoAte)} · marque já
-            </span>
-          ) : (
-            <span className="mt-1 self-start rounded-full bg-white/15 px-3 py-1 text-[15px] font-bold">
-              {reposicoes.length === 0
-                ? "Nenhuma reposição para usar"
-                : `${reposicoes.length} ${reposicoes.length === 1 ? "reposição" : "reposições"} para usar · vale até ${dataCurta(reposicoes[0].validoAte)}`}
-            </span>
-          )}
-          {mensalidade && (
-            <span className="self-start rounded-full bg-gold px-3 py-1 text-[15px] font-bold text-surface">
-              {mensalidade.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade"} {mensalidade.vencimento < hoje ? "venceu" : "vence"} {dataCurta(mensalidade.vencimento)} · pagar
-            </span>
-          )}
-          <span className="text-[15px] opacity-90">Ver a agenda e as vagas ›</span>
-        </Link>
-      ))}
-
-      {personais.length === 0 && (estudios.length > 0 || convite) ? null : personais.length === 0 ? (
-        <section className="flex flex-col items-center gap-2 rounded-[24px] border border-dashed border-line p-6 text-center">
-          <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
-            <Icone nome="calendario" />
-          </span>
-          <p className="font-bold">Você ainda não treina com nenhum personal pelo P-Bell</p>
-          <p className="text-[15px] text-ink-3">Já recebeu um link de convite? Abra o link de novo e toque em &quot;Aceitar convite&quot;. Se não, peça ao seu personal.</p>
-        </section>
+      {destaque ? (
+        <DestaqueDaAula aula={destaque} />
+      ) : personais.length === 0 && estudios.length === 0 ? (
+        !convite && (
+          <DestaqueSemAula
+            titulo="Falta o seu professor"
+            texto='Já recebeu um link de convite? Abra o link de novo e toque em "Aceitar convite". Se não, peça ao seu personal.'
+          />
+        )
       ) : (
-        <>
-          {doEstudio ? (
-            <section className="flex flex-col gap-3 rounded-[24px] bg-estudio dark:bg-estudio-fundo p-5 text-white" aria-label="Próxima aula">
-              <div>
-                <p className="text-[15px] opacity-85">Sua próxima aula · {quando(doEstudio.aula.inicio)}</p>
-                <p className="font-display text-[30px] leading-tight font-extrabold">
-                  {textoDaAula(doEstudio.aula.inicio, null).replace(" às ", ", ")}
-                </p>
-                <p className="text-[15px] opacity-85">
-                  {doEstudio.aula.modalidade} em {doEstudio.e.nome}
-                  {doEstudio.aula.professor ? ` · com ${doEstudio.aula.professor.split(" ")[0]}` : ""}
-                  {doEstudio.aula.minha === "reposicao" ? " · reposição" : ""}
-                </p>
-              </div>
-              <Link
-                href={`/aluno/estudio/${doEstudio.e.id}`}
-                className="flex min-h-12 items-center justify-center rounded-full bg-surface text-[15px] font-bold text-estudio"
-              >
-                Ver no estúdio · avisar falta
-              </Link>
-            </section>
-          ) : (
-          <section className="flex flex-col gap-3 rounded-[24px] bg-deep p-5 text-on-deep" aria-label="Próxima aula">
-            {proxima ? (
-              <>
-                <div>
-                  <p className="text-[15px] text-on-deep-2">Sua próxima aula · {quando(proxima.inicio)}</p>
-                  <p className="font-display text-[30px] leading-tight font-extrabold">
-                    {textoDaAula(proxima.inicio, null).replace(" às ", ", ")}
-                  </p>
-                  <p className="text-[15px] text-on-deep-2">
-                    com {nomeDe(proxima.vinculoId)}
-                    {proxima.local ? ` · ${proxima.local}` : ""}
-                  </p>
-                  {focoDaProxima && (
-                    <p className="mt-2 inline-flex max-w-full rounded-full bg-on-deep/12 px-3 py-1 text-[15px] font-semibold">
-                      <span className="truncate">Treino: {focoDaProxima}</span>
-                    </p>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/aluno/aulas"
-                    className="flex min-h-12 items-center justify-center rounded-full bg-on-deep text-[15px] font-bold text-deep"
-                  >
-                    Remarcar
-                  </Link>
-                  <Link
-                    href="/aluno/aulas"
-                    className="flex min-h-12 items-center justify-center rounded-full border border-on-deep/30 text-[15px] font-bold"
-                  >
-                    Cancelar
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="font-display text-[20px] font-extrabold">Nenhuma aula marcada</p>
-                <p className="text-[15px] text-on-deep-2">Quando seu personal marcar seus horários, a próxima aula aparece aqui.</p>
-              </>
-            )}
-          </section>
-          )}
-        </>
+        <DestaqueSemAula titulo="Nenhuma aula marcada" texto="Quando houver uma aula sua, ela aparece aqui." />
       )}
 
-      <SeusProfessores lista={professores} />
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-5 text-white *:empty:hidden">
+        {(personais.length > 0 || estudios.length > 0) && <SemanaDoAluno hoje={diaDaSemana(hoje)} dias={semana} />}
+        <NumerosDoAluno lista={numeros} />
+        {cobrancas.filter((c) => !urgente(c)).map(cobranca)}
+
+        <div className="flex flex-col gap-4 text-ink empty:hidden">
+      <InstalarApp />
+      <AtivarNotificacoes texto="Receba o lembrete 1 hora antes da aula, as respostas do seu personal e o aviso de vencimento da matrícula." />
+      <ComunicadosDoAluno lista={comunicados} />
+      {meusPedidos.length > 0 && <PedidosDeFrequencia lista={meusPedidos} coordenacao={false} />}
+      {esperandoVaga.length > 0 && <AvisosDeVaga lista={esperandoVaga} />}
+      {naFila.length > 0 && <FilaDeEspera lista={naFila} />}
+        </div>
+
+        {estudios.map(({ e, proxima: p, reposicoes, mensalidade }) => {
+          // Decisão 101: faltando 10 dias ou menos, a reposição fica em destaque (sem notificação no celular).
+          const vencendo = reposicoes.length > 0 && reposicoes[0].validoAte <= somarDias(hoje, 10);
+          return (
+            <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex items-center gap-3 border-t border-white/20 pt-4">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-bold break-words">{e.nome}</span>
+                <span className="block text-[17px] text-claro">{p ? `${p.modalidade}: ${quando(p.inicio)}` : "Nenhuma aula sua nos próximos dias"}</span>
+                {reposicoes.length > 0 && (
+                  <span className={`block text-[17px] ${vencendo ? "font-bold text-lime" : "text-claro"}`}>
+                    {reposicoes.length} {reposicoes.length === 1 ? "reposição" : "reposições"} para usar até {dataCurta(reposicoes[0].validoAte)}
+                    {vencendo && ". Marque já"}
+                  </span>
+                )}
+                {mensalidade && (
+                  <span className="block text-[17px] font-bold text-lime">
+                    {mensalidade.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade"} {mensalidade.vencimento < hoje ? "venceu" : "vence"} {dataCurta(mensalidade.vencimento)}: pagar
+                  </span>
+                )}
+              </span>
+              <span className="text-[22px]" aria-hidden="true">›</span>
+            </Link>
+          );
+        })}
+
+        <SeusProfessores lista={professores} conversa={Object.fromEntries(personais.map((p) => [p.vinculoId, linkWhatsapp(p.whatsapp, `Oi, ${p.nome.split(" ")[0]}!`)]))} />
+      </div>
     </div>
   );
 }

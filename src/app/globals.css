@@ -638,3 +638,65 @@ input[type="checkbox"]:checked {
     opacity: 1;
   }
 }
+
+/* ─── Início do aluno (decisão 179) ─────────────────────────────────────────
+   Letra grande, limão e verde, cantos quase retos, sem sombra nem degradê. Por enquanto só nesta
+   tela: as cores daqui valem para os avisos e cartões que aparecem dentro dela (sempre claros). */
+.inicio-aluno {
+  --app: #123b2c;
+  --surface: #ffffff;
+  --surface-2: #edf2ef;
+  --ink: #12261b;
+  --ink-2: #35473e;
+  --ink-3: #4b5a53;
+  --line: #d6dfda;
+  --brand: #1c5a42;
+  --brand-2: #1c5a42;
+  --brand-ink: #ffffff;
+  --brand-soft: #dceee4;
+  --deep: #0d2c21;
+  --on-deep: #ffffff;
+  --on-deep-2: #c9e4d6;
+  --ok: #3d6b10;
+  --ok-soft: #ddf6a0;
+  --info: #1d5fb4;
+  --info-soft: #dde9f8;
+  --estudio: #1f5f6b;
+  --estudio-soft: #dcecee;
+  --bad: #b1261b;
+  --gold: #7a5400;
+  --gold-soft: #f7ebc8;
+  --font-nunito: var(--font-barlow);
+  color-scheme: light;
+  background: #123b2c;
+  color: var(--ink);
+  font-family: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+.inicio-aluno .letra {
+  font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  font-weight: 800;
+}
+.inicio-aluno .text-claro {
+  color: #c9e4d6;
+}
+.inicio-aluno :is(.rounded-\[28px\], .rounded-\[24px\], .rounded-\[20px\], .rounded-\[16px\]) {
+  border-radius: 6px;
+}
+.inicio-aluno :is(a, button).rounded-full:not(.grid) {
+  border-radius: 4px;
+}
+.inicio-aluno :is(.bg-surface, .bg-brand, .botao-macio, .botao-macio-claro) {
+  box-shadow: none;
+  background-image: none;
+}
+.inicio-aluno .bg-estudio-soft\/50 {
+  background: var(--estudio-soft);
+}
+/* A barra de abas acompanha a tela enquanto o aluno está no Início. */
+.barra-do-inicio {
+  --surface: #0d2c21;
+  --ink-3: #a9d3be;
+  --line: #0d2c21;
+  --brand: #c8f06a;
+  --brand-soft: #1d4a39;
+}

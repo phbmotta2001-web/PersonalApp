@@ -3,28 +3,31 @@ import { Avatar, corPorId } from "@/components/Avatar";
 import type { ProfessorDoAluno } from "@/lib/perfil-professor";
 import { juntarComE } from "@/lib/formato";
 
-/** Decisão 177: a caixa de cada professor do aluno; tocar abre o perfil. */
-export function SeusProfessores({ lista }: { lista: ProfessorDoAluno[] }) {
+/** Decisões 177 e 179: os professores do aluno, em lista; tocar abre o perfil. `conversa`: link do WhatsApp por vínculo. */
+export function SeusProfessores({ lista, conversa }: { lista: ProfessorDoAluno[]; conversa: Record<string, string> }) {
   if (!lista.length) return null;
-  const titulo = lista.length > 1 ? "Seus professores" : "Seu professor";
   return (
-    <section className="flex flex-col gap-2" aria-label={titulo}>
-      <h2 className="text-[13px] font-extrabold tracking-[0.06em] text-ink-3 uppercase">{titulo}</h2>
+    <section aria-label={lista.length > 1 ? "Seus professores" : "Seu professor"} className="divide-y divide-white/20 border-t border-white/20">
       {lista.map((p) => (
-        <div key={p.id} className="flex flex-col rounded-[24px] border border-line bg-surface">
-          <Link href={`/aluno/professor/${p.id}`} className="flex items-center gap-3 p-3.5">
-            <Avatar nome={p.nome} cor={corPorId(p.id)} foto={p.fotoId} tamanho="medio" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[17px] font-bold">{p.nome}</span>
-              <span className="block text-[13px] text-ink-3">{juntarComE([...(p.vinculoId ? ["Personal"] : []), ...p.estudios])}</span>
-              <span className="block text-[15px] font-semibold text-brand">Ver perfil</span>
-            </span>
-            <span className="text-ink-3" aria-hidden="true">›</span>
-          </Link>
+        <div key={p.id} className="py-4">
+          <div className="flex items-center gap-3.5">
+            <Link href={`/aluno/professor/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3.5">
+              <Avatar nome={p.nome} cor={corPorId(p.id)} foto={p.fotoId} tamanho="medio" />
+              <span className="min-w-0">
+                <span className="block text-[17px] font-bold break-words">{p.nome}</span>
+                <span className="block text-[15px] text-claro">{juntarComE([...(p.vinculoId ? ["Seu personal"] : []), ...p.estudios])}</span>
+              </span>
+            </Link>
+            {p.vinculoId && conversa[p.vinculoId] && (
+              <a href={conversa[p.vinculoId]} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center font-bold text-lime">
+                Conversar
+              </a>
+            )}
+          </div>
           {p.vinculoId && (
-            <Link href={`/aluno/personal/${p.vinculoId}`} className="mx-3.5 flex min-h-11 items-center border-t border-line text-[15px] font-semibold text-ink-2">
+            <Link href={`/aluno/personal/${p.vinculoId}`} className="mt-2 flex min-h-11 items-center text-[17px] font-semibold">
               <span className="flex-1">Aulas, pagamentos e evolução</span>
-              <span className="text-ink-3" aria-hidden="true">›</span>
+              <span aria-hidden="true">›</span>
             </Link>
           )}
         </div>
