@@ -76,7 +76,7 @@ export function EvolucaoDasCargas({ pontos, destaque = false }: { pontos: PontoD
       ) : (
         <p className="text-[15px] text-ink-3">
           {serie.length === 1
-            ? `${serie[0].valor.toLocaleString("pt-BR")}${sufixoLongo} no último treino. O gráfico aparece a partir do segundo registro.`
+            ? `${serie[0].valor.toLocaleString("pt-BR")}${sufixoLongo} no último treino. O gráfico aparece a partir do segundo dia de treino.`
             : "Ainda sem carga ou repetições registradas."}
         </p>
       )}

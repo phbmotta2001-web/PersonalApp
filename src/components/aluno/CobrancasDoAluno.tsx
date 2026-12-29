@@ -11,6 +11,7 @@ import {
   textoDoVencimento,
   type Cobranca,
 } from "@/lib/cobranca";
+import { dataCurta } from "@/lib/expediente";
 import { centavosParaReais } from "@/lib/matricula";
 import { CopiarPix } from "../agenda/CopiarPix";
 import { Aviso } from "../Formulario";
@@ -102,7 +103,10 @@ export function CobrancasDoAluno({
         <ul className="flex flex-col gap-1 text-[13px] text-ink-3">
           {pagas.map((c) => (
             <li key={c.id} className="flex gap-2">
-              <span className="flex-1">{descricaoDaCobranca(c, true)}</span>
+              <span className="flex-1">
+                {descricaoDaCobranca(c, true)}
+                {!(c.tipo === "mensalidade" && c.periodoInicio) && ` · ${dataCurta(c.vencimento)}`}
+              </span>
               <span className="tabular-nums">{centavosParaReais(c.valorPagoCentavos ?? c.valorCentavos)}</span>
               <span className="font-bold text-ok">Paga</span>
             </li>

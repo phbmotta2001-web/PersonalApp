@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { meusEstudiosComoAluno } from "@/data/aluno-estudio";
 import { lerMatricula } from "@/data/matriculas";
-import { meuPlanoNoEstudio } from "@/data/mensalidade-estudio";
+import { MensalidadesNoEstudio } from "@/components/aluno/MensalidadesNoEstudio";
+import { meuPlanoNoEstudio, minhasMensalidadesNoEstudio } from "@/data/mensalidade-estudio";
 import { dataCompleta, fimDaMatricula, fimDoPlano, NOME_DO_PLANO } from "@/lib/plano";
 import { Suspense } from "react";
 import { CobrancasDoAluno } from "@/components/aluno/CobrancasDoAluno";
@@ -33,16 +33,16 @@ async function Conteudo() {
   await exigirAluno("/aluno/pagamentos");
   const hoje = agoraEmBrasilia().data;
   const [personais, estudios] = await Promise.all([listarMeusPersonais(), meusEstudiosComoAluno()]);
-  // Decisão 103: até quando vai o plano no estúdio (trimestral, semestral ou anual).
-  const planosNoEstudio = (
+  // Decisão 183: as mensalidades do estúdio também se pagam aqui (antes, só na página dele).
+  const noEstudio = (
     await Promise.all(
       estudios.map(async (e) => {
-        const plano = await meuPlanoNoEstudio(e.id);
+        const [lista, plano] = await Promise.all([minhasMensalidadesNoEstudio(e.id), meuPlanoNoEstudio(e.id)]);
         const fim = plano ? fimDoPlano(plano.meses, plano.inicio, hoje) : null;
-        return plano && fim ? { e, meses: plano.meses, fim } : null;
+        return { e, lista, plano: plano && fim ? { meses: plano.meses, fim } : null };
       }),
     )
-  ).filter((x) => x !== null);
+  ).filter((x) => x.lista.length > 0 || x.plano);
   const blocos = await Promise.all(
     personais.map(async (p) => {
       const [cobrancas, pixDoPersonal, matricula] = await Promise.all([cobrancasDoAluno(p.vinculoId), pixParaAluno(p.vinculoId), lerMatricula(p.vinculoId)]);
@@ -63,23 +63,14 @@ async function Conteudo() {
 
   return (
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      {planosNoEstudio.map(({ e, meses, fim }) => (
-        <Link key={e.id} href={`/aluno/estudio/${e.id}`} className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-4">
-          <span className="font-bold">{e.nome}</span>
-          <span className="text-[15px] text-ink-2">
-            Plano {NOME_DO_PLANO[meses].toLowerCase()}: vai até <b>{dataCompleta(fim)}</b> (renova sozinho)
-          </span>
-          <span className="text-[15px] font-semibold text-brand">Ver as mensalidades ›</span>
-        </Link>
-      ))}
-      {comCobranca.length === 0 && planosNoEstudio.length === 0 && (
+      {comCobranca.length === 0 && noEstudio.length === 0 && (
         <p className="rounded-[24px] border border-dashed border-line p-4 text-[15px] text-ink-3">
           Nenhuma cobrança por enquanto. Quando a sua matrícula tiver mensalidade, ela aparece aqui com o Pix.
         </p>
       )}
       {comCobranca.map(({ p, cobrancas, pix, plano }) => (
         <section key={p.vinculoId} className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4" aria-label={`Pagamentos para ${p.nome}`}>
-          {comCobranca.length > 1 && <h2 className="letra text-[30px] leading-none">Para {p.nome.split(" ")[0]}</h2>}
+          {comCobranca.length + noEstudio.length > 1 && <h2 className="letra text-[30px] leading-none">Para {p.nome.split(" ")[0]}</h2>}
           {plano && (
             <p className="text-[15px] text-ink-2">
               {plano.termina ? "Seu plano termina em " : `Plano ${NOME_DO_PLANO[plano.meses].toLowerCase()}: vai até `}
@@ -89,6 +80,9 @@ async function Conteudo() {
           )}
           {cobrancas.length > 0 && <CobrancasDoAluno cobrancas={cobrancas} pix={pix} nomePersonal={p.nome} hoje={hoje} />}
         </section>
+      ))}
+      {noEstudio.map(({ e, lista, plano }) => (
+        <MensalidadesNoEstudio key={e.id} lista={lista} estudio={e.nome} hoje={hoje} plano={plano} titulo={`Para ${e.nome}`} />
       ))}
     </div>
   );

@@ -34,10 +34,10 @@ export function IniciarTreinoSozinho({ vinculoId, treino, continuar, vazio }: { 
 }
 
 /** Decisão 150: pedido de alteração no treino (texto opcional); o personal recebe a notificação. */
-export function SolicitarAlteracao({ vinculoId, treino, nome }: { vinculoId: string; treino: number; nome: string }) {
+export function SolicitarAlteracao({ vinculoId, treino, nome, jaPediu = false }: { vinculoId: string; treino: number; nome: string; /** O pedido ainda não foi resolvido pelo personal. */ jaPediu?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const [texto, setTexto] = useState("");
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useState(jaPediu);
   const [erro, setErro] = useState<string | null>(null);
   const [pendente, enviar] = useTransition();
   if (enviado)
@@ -106,7 +106,7 @@ export function FinalizarTreinoSozinho({ sessaoId }: { sessaoId: string }) {
         type="button"
         disabled={pendente}
         onClick={async () => {
-          if (!(await confirmar("Finalizar o treino agora?", { botao: "Finalizar" }))) return;
+          if (!(await confirmar("Finalizar o treino agora? O que você não marcou fica como não feito.", { botao: "Finalizar" }))) return;
           finalizar(async () => {
             const r = await encerrarTreinoSozinho(sessaoId);
             if (!r.ok) return setErro(r.erro);

@@ -170,7 +170,7 @@ export function SemanaDoEstudio({
           </p>
         </div>
 
-        <div ref={grade} className="relative max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface">
+        <div ref={grade} className="relative max-h-[calc(100dvh-120px)] isolate overflow-auto rounded-[24px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `48px repeat(${dias.length}, minmax(104px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {dias.map((d) => permanente ? (

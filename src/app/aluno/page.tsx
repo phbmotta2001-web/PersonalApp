@@ -206,7 +206,7 @@ async function Conteudo() {
         local: `${doEstudio.e.nome}${doEstudio.aula.minha === "reposicao" ? " · reposição" : ""}`,
         acoes: [
           { rotulo: "Ver no estúdio", href: `/aluno/estudio/${doEstudio.e.id}` },
-          { rotulo: "Avisar falta", href: `/aluno/estudio/${doEstudio.e.id}` },
+          { rotulo: "Avisar falta", href: `/aluno/estudio/${doEstudio.e.id}?aula=${doEstudio.aula.id}` },
         ],
       }
     : proxima
@@ -340,6 +340,20 @@ async function Conteudo() {
       {vagasAbertas.length > 0 && <AvisosDeVaga lista={vagasAbertas} />}
       {minhaVez.length > 0 && <FilaDeEspera lista={minhaVez} />}
       {cobrancas.filter(urgente).map(cobranca)}
+      {/* Decisão 183: a mensalidade atrasada do estúdio também sobe. */}
+      {estudios
+        .filter((x) => x.mensalidade && x.mensalidade.vencimento < hoje)
+        .map(({ e, mensalidade: c }) => (
+          <Link key={"est" + e.id} href="/aluno/pagamentos" className="flex items-center gap-3 rounded-[16px] border-2 border-bad bg-surface p-4 text-[17px] text-ink">
+            <span className="min-w-0 flex-1">
+              <strong className="block text-bad">
+                {c!.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade"} {textoDoVencimento(c!.vencimento, hoje).split(" (")[0]}
+              </strong>
+              <span className="text-ink-2">Pagar {e.nome} com Pix</span>
+            </span>
+            <strong className="letra shrink-0 text-[28px]">{centavosParaReais(c!.valorCentavos).replace(/,00$/, "")}</strong>
+          </Link>
+        ))}
       {!convite && !perfilCompleto(conta) && (
         <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
           <p className="font-bold">Complete seu perfil</p>
@@ -395,9 +409,9 @@ async function Conteudo() {
                     {vencendo && ". Marque já"}
                   </span>
                 )}
-                {mensalidade && (
+                {mensalidade && mensalidade.vencimento >= hoje && (
                   <span className="block text-[17px] font-bold text-lime">
-                    {mensalidade.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade"} {mensalidade.vencimento < hoje ? "venceu" : "vence"} {dataCurta(mensalidade.vencimento)}: pagar
+                    {mensalidade.tipo === "taxa" ? "Taxa de matrícula" : "Mensalidade"} vence {dataCurta(mensalidade.vencimento)}: pagar
                   </span>
                 )}
               </span>

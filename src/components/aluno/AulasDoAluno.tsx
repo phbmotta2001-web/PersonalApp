@@ -84,6 +84,8 @@ export function AulasDoAluno({
   return (
     <div className="flex flex-col gap-3">
       {feito && <Aviso tipo="ok">{feito}</Aviso>}
+      {/* Com a escolha de horário aberta, o erro aparece dentro dela, junto do botão. */}
+      {(!acao || acao.tipo === "cancelar") && <Aviso>{erro}</Aviso>}
 
       {reposicoes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-[16px] bg-brand-soft p-3 text-brand">
@@ -97,6 +99,7 @@ export function AulasDoAluno({
               de={hoje}
               ate={reposicoes.at(-1) ?? hoje}
               ocupado={ocupado}
+              erro={erro}
               textoBotao={(i) => `Marcar reposição ${textoCurto(i)}`}
               onCancelar={() => setAcao(null)}
               onEscolher={(inicio) =>
@@ -160,7 +163,7 @@ export function AulasDoAluno({
                           type="button"
                           disabled={ocupado}
                           onClick={() => executar(() => alunoDesistirPedido(a.id), "Pedido cancelado.")}
-                          className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-bold"
+                          className="rounded-full border border-line min-h-11 px-3 text-[15px] font-bold"
                         >
                           Desistir
                         </button>
@@ -219,7 +222,7 @@ export function AulasDoAluno({
                           setErro(null);
                           setAcao(aberta === "remarcar" ? null : { tipo: "remarcar", aulaId: a.id });
                         }}
-                        className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-bold"
+                        className="rounded-full border border-line min-h-11 px-3 text-[15px] font-bold"
                       >
                         Remarcar
                       </button>
@@ -232,7 +235,7 @@ export function AulasDoAluno({
                         setErro(null);
                         setAcao(aberta === "cancelar" ? null : { tipo: "cancelar", aulaId: a.id });
                       }}
-                      className="rounded-full border border-line px-2.5 py-1.5 text-[13px] font-bold text-bad"
+                      className="rounded-full border border-line min-h-11 px-3 text-[15px] font-bold text-bad"
                     >
                       Cancelar
                     </button>
@@ -296,6 +299,7 @@ export function AulasDoAluno({
                         ate={somarDias(hoje, 14)}
                         ocupado={ocupado}
                         antecedenciaH={regras.reposicaoH}
+                        erro={erro}
                         textoBotao={(i) => `Remarcar para ${textoCurto(i)}`}
                         onCancelar={() => setAcao(null)}
                         onEscolher={(inicio) =>
@@ -317,7 +321,6 @@ export function AulasDoAluno({
         </div>
       )}
 
-      <Aviso>{erro}</Aviso>
     </div>
   );
 }
@@ -336,6 +339,7 @@ function EscolherHorario({
   ocupado,
   antecedenciaH,
   textoBotao,
+  erro,
   onEscolher,
   onCancelar,
 }: {
@@ -345,20 +349,24 @@ function EscolherHorario({
   ocupado: boolean;
   antecedenciaH: number;
   textoBotao: (inicio: string) => string;
+  erro: string | null;
   onEscolher: (inicio: string) => void;
   onCancelar: () => void;
 }) {
   const [livres, setLivres] = useState<string[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   const [dia, setDia] = useState<string | null>(null);
   const [escolhido, setEscolhido] = useState<string | null>(null);
 
   useEffect(() => {
     let atual = true;
-    livresParaAluno(vinculoId, de, ate).then((l) => {
-      if (!atual) return;
-      setLivres(l);
-      setDia(l[0] ? emBrasilia(l[0]).data : null);
-    });
+    livresParaAluno(vinculoId, de, ate)
+      .then((l) => {
+        if (!atual) return;
+        setLivres(l);
+        setDia(l[0] ? emBrasilia(l[0]).data : null);
+      })
+      .catch(() => atual && setFalhou(true));
     return () => {
       atual = false;
     };
@@ -376,7 +384,9 @@ function EscolherHorario({
           <Icone nome="fechar" className="size-4" />
         </button>
       </div>
-      {livres === null ? (
+      {falhou ? (
+        <p className="text-[15px] text-bad">Não foi possível carregar os horários. Confira sua internet e abra de novo.</p>
+      ) : livres === null ? (
         <p className="text-[13px] text-ink-3">Carregando os horários livres…</p>
       ) : livres.length === 0 ? (
         <p className="text-[13px] text-ink-3">Não há horários livres nesse período. Fale com seu personal.</p>
@@ -408,7 +418,7 @@ function EscolherHorario({
                 type="button"
                 aria-pressed={escolhido === l}
                 onClick={() => setEscolhido(l)}
-                className={`rounded-lg px-2.5 py-1.5 text-[15px] font-bold tabular-nums ${
+                className={`min-h-11 rounded-lg px-3 text-[15px] font-bold tabular-nums ${
                   escolhido === l ? "bg-ink text-app" : "bg-brand-soft text-brand"
                 }`}
               >
@@ -419,6 +429,7 @@ function EscolherHorario({
           <p className="text-[13px] text-ink-3">
             Só aparecem horários livres com pelo menos {textoDeHoras(antecedenciaH)} de antecedência.
           </p>
+          <Aviso>{erro}</Aviso>
           <button
             type="button"
             disabled={!escolhido || ocupado}

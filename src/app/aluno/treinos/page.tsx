@@ -9,7 +9,7 @@ import { listarMeusPersonais } from "@/data/convites";
 import { exigirAluno } from "@/data/exigir-aluno";
 import { EvolucaoDasCargas } from "@/components/agenda/EvolucaoDasCargas";
 import { TreinosFeitosLista } from "@/components/TreinosFeitosLista";
-import { evolucaoDoTreino, treinoCompleto, treinosFeitos, treinosFeitosSozinho } from "@/data/treino";
+import { evolucaoDoTreino, treinoCompleto, treinosFeitos, treinosFeitosSozinho, minhasAlteracoesPedidas } from "@/data/treino";
 import { agoraEmBrasilia } from "@/lib/expediente";
 import { diasDoTreinoEmTexto, duracaoCurta } from "@/lib/treino";
 
@@ -34,7 +34,7 @@ export default function PaginaTreinosDoAluno() {
 // tamanho, com "Iniciar treino" (o aluno treina sozinho), "Ver treino" e "Solicitar alteração".
 async function Conteudo() {
   await exigirAluno("/aluno/treinos");
-  const personais = await listarMeusPersonais();
+  const [personais, pedidos] = await Promise.all([listarMeusPersonais(), minhasAlteracoesPedidas()]);
   const blocos = await Promise.all(
     personais.map(async (p) => {
       const [treino, feitos, historico, pontos] = await Promise.all([
@@ -96,7 +96,7 @@ async function Conteudo() {
                   >
                     Ver treino
                   </Link>
-                  <SolicitarAlteracao vinculoId={p.vinculoId} treino={t.n} nome={t.nome} />
+                  <SolicitarAlteracao vinculoId={p.vinculoId} treino={t.n} nome={t.nome} jaPediu={pedidos.includes(`${p.vinculoId}:${t.n}`)} />
                 </div>
               </section>
             );

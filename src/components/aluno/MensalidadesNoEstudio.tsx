@@ -16,12 +16,15 @@ export function MensalidadesNoEstudio({
   estudio,
   hoje,
   plano,
+  titulo,
 }: {
   lista: MensalidadeNoEstudio[];
   estudio: string;
   hoje: string;
   /** Decisão 103: plano de 3, 6 ou 12 meses e o último dia do período atual. */
   plano?: { meses: number; fim: string } | null;
+  /** Na aba Pagamentos: "Para Studio X". */
+  titulo?: string;
 }) {
   const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
@@ -33,7 +36,7 @@ export function MensalidadesNoEstudio({
 
   return (
     <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Mensalidade">
-      <h2 className="font-bold">Mensalidade</h2>
+      {titulo ? <h2 className="letra text-[30px] leading-none">{titulo}</h2> : <h2 className="font-bold">Mensalidade</h2>}
       {plano && (
         <p className="text-[15px] text-ink-2">
           Plano {NOME_DO_PLANO[plano.meses].toLowerCase()}: vai até <b>{dataCompleta(plano.fim)}</b> (renova sozinho)

@@ -413,6 +413,14 @@ export async function pedidosDeAlteracaoTreino(): Promise<PedidoDeAlteracao[]> {
   }));
 }
 
+/** Decisão 183: os treinos com pedido de alteração do aluno ainda sem resposta ("vinculo:treino"). */
+export async function minhasAlteracoesPedidas(): Promise<string[]> {
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("minhas_alteracoes_pedidas");
+  if (error || !data) return [];
+  return (data as { vinculo_id: string; treino_dia: number }[]).map((p) => `${p.vinculo_id}:${p.treino_dia}`);
+}
+
 /** Decisão 150: de quem é e qual é o treino feito sozinho (para a tela do treino). */
 export async function lerTreinoFeitoSozinho(sessaoId: string): Promise<{ vinculoId: string; treino: number; nome: string; iniciado: string; encerrado: string | null } | null> {
   const supabase = await criarClienteSupabase();

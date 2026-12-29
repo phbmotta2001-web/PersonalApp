@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 // Agenda do estúdio para o aluno (decisão 61): a semana com as vagas de cada turma.
 export default function PaginaEstudioDoAluno({ params, searchParams }: PageProps<"/aluno/estudio/[estudio]">) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-6xl">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-4xl">
       <TopoDoAluno titulo="Estúdio" voltar="/aluno" />
       <Suspense fallback={<Carregando />}>
         <Conteudo params={params} searchParams={searchParams} />
@@ -42,7 +42,7 @@ async function Conteudo({
   searchParams: PageProps<"/aluno/estudio/[estudio]">["searchParams"];
 }) {
   const { estudio: id } = await params;
-  const { semana, ver } = await searchParams;
+  const { semana, ver, aula } = await searchParams;
   const permanente = ver === "fixa";
   await exigirAluno(`/aluno/estudio/${id}`);
   const estudio = (await meusEstudiosComoAluno()).find((e) => e.id === id);
@@ -66,6 +66,10 @@ async function Conteudo({
   const fimPlano = plano ? fimDoPlano(plano.meses, plano.inicio, hoje) : null;
   const meusPedidos = pedidos.filter((p) => p.meu && p.estudioId === id);
   const formulariosDaqui = formularios.filter((f) => f.estudioId === id);
+  const temAberta = mensalidades.some((c) => c.situacao === "aberta");
+  const mensalidade = (
+    <MensalidadesNoEstudio lista={mensalidades} estudio={estudio.nome} hoje={hoje} plano={plano && fimPlano ? { meses: plano.meses, fim: fimPlano } : null} />
+  );
   const link = (x: number) => `/aluno/estudio/${id}${x ? `?semana=${x}` : ""}`;
 
   return (
@@ -74,7 +78,7 @@ async function Conteudo({
         <span className="letra text-[34px] leading-none">{estudio.nome}</span>
         <span className="text-[17px] text-ink-2">
           {reposicoes.length === 0
-            ? `Sem reposições no momento. Avise a falta com ${estudio.faltaH} h de antecedência para ganhar uma.`
+            ? `Nenhuma reposição livre agora. Avise a falta com ${estudio.faltaH} h de antecedência para ganhar uma; ela libera depois do dia da aula perdida.`
             : `Você tem ${reposicoes.length} ${reposicoes.length === 1 ? "reposição" : "reposições"}: ${reposicoes
                 .map((r) => `${r.modalidade} (até ${dataCurta(r.validoAte)})`)
                 .join(", ")}. Toque numa turma para repor, mudar seus dias ou entrar na lista de espera.`}
@@ -83,7 +87,8 @@ async function Conteudo({
 
       {formulariosDaqui.length > 0 && <FormulariosPendentes lista={formulariosDaqui} />}
       {meusPedidos.length > 0 && <PedidosDeFrequencia lista={meusPedidos} coordenacao={false} />}
-      <MensalidadesNoEstudio lista={mensalidades} estudio={estudio.nome} hoje={hoje} plano={plano && fimPlano ? { meses: plano.meses, fim: fimPlano } : null} />
+      {/* Decisão 183: só o que falta pagar vem antes da agenda; o histórico fica no fim. */}
+      {temAberta && mensalidade}
 
       {/* Decisão 73: o que treina em cada dia, escrito pelo professor. */}
       {treino.length > 0 && (
@@ -137,6 +142,7 @@ async function Conteudo({
         inicio={inicio}
         hoje={hoje}
         agora={new Date().getTime()}
+        abrir={typeof aula === "string" ? aula : undefined}
       />
 
       {!permanente && (
@@ -145,6 +151,7 @@ async function Conteudo({
         avisado na hora.
       </p>
       )}
+      {!temAberta && mensalidade}
     </div>
   );
 }

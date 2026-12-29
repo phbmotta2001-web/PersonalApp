@@ -174,7 +174,7 @@ export function AgendaDoEstudio({ estudio, aulas, dia, hoje }: { estudio: Estudi
       ) : definido && !aberto && aulas.length === 0 ? (
         <p className="text-ink-3">O estúdio não abre neste dia.</p>
       ) : (
-        <div className="max-h-[calc(100dvh-140px)] overflow-auto rounded-[24px] border border-line bg-surface">
+        <div className="max-h-[calc(100dvh-140px)] isolate overflow-auto rounded-[24px] border border-line bg-surface">
           <div className="grid" style={{ gridTemplateColumns: `56px repeat(${colunas.length}, minmax(150px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
             {colunas.map((c) => (

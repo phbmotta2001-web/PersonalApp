@@ -917,3 +917,13 @@ body:has(.area-nova, .area-aluno) .folha-de-confirmacao :is([role="alertdialog"]
     animation: none;
   }
 }
+/* Decisão 183: o botão de escolha marcado, no fundo verde do aluno, fica limão. */
+.area-aluno .chip-ativo {
+  border-color: #c8f06a;
+  background: #c8f06a;
+  color: #12261b;
+}
+/* Botões só de texto também têm altura para o dedo. */
+:is(.area-aluno, .area-nova) button:is(.font-bold, .font-semibold):not([class*="min-h-"], [class*="rounded"], [class*="size-"], [class*="absolute"], [aria-label]) {
+  min-height: 44px;
+}

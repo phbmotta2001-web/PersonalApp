@@ -41,6 +41,7 @@ export function AgendaDoAlunoNoEstudio({
   fila = [],
   avisos = [],
   permanente = false,
+  abrir,
 }: {
   estudio: EstudioDoAluno;
   aulas: AulaNaAgendaDoAluno[];
@@ -51,6 +52,8 @@ export function AgendaDoAlunoNoEstudio({
   avisos?: string[];
   /** Decisão 174: os horários fixos de toda semana: sem datas, só entrar, trocar, sair ou ir para a fila. */
   permanente?: boolean;
+  /** Decisão 183: aula que já abre escolhida (o "Avisar falta" do Início). */
+  abrir?: string;
   /** Primeiro dia mostrado ("AAAA-MM-DD"). */
   inicio: string;
   hoje: string;
@@ -61,7 +64,7 @@ export function AgendaDoAlunoNoEstudio({
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string; aula: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
   // Aula tocada: mostra "Entrar na turma" embaixo dela.
-  const [escolhida, setEscolhida] = useState<string | null>(null);
+  const [escolhida, setEscolhida] = useState<string | null>(abrir ?? null);
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(inicio, i));
   const definido = Object.keys(estudio.funcionamento).length > 0;
   const creditoPara = (modalidade: string) => reposicoes.find((r) => mesma(r.modalidade, modalidade));
@@ -216,7 +219,7 @@ export function AgendaDoAlunoNoEstudio({
         </li>
       </ul>
 
-      <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface">
+      <div className="max-h-[calc(100dvh-120px)] isolate overflow-auto rounded-[24px] border border-line bg-surface">
         <div className="grid" style={{ gridTemplateColumns: `44px repeat(${colunas.length}, minmax(92px, 1fr))` }}>
           <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
           {colunas.map((c) => (
