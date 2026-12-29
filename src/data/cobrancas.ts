@@ -4,7 +4,7 @@
 // As regras ficam no banco (gerar_cobrancas, marcar_cobranca_paga, aluno_avisar_pagamento…).
 
 import QRCode from "qrcode";
-import { descricaoDaCobranca, mensalidadesPrevistas, type Cobranca, type FormaPagamento } from "@/lib/cobranca";
+import { descricaoDaCobranca, listarPrevistas, type Cobranca, type FormaPagamento } from "@/lib/cobranca";
 import { reaisParaCentavos } from "@/lib/matricula";
 import { pixCopiaECola, problemasDoPix, type DadosPix, type TipoChavePix } from "@/lib/pix";
 import { frase } from "@/lib/formato";
@@ -62,7 +62,7 @@ function erroDoBanco(mensagem: string | undefined, padrao: string): string {
 
 export type CobrancaComAluno = Cobranca & { nome: string };
 
-/** Cobranças do personal logado: as em aberto (qualquer data) e as pagas ou canceladas dos últimos 60 dias. */
+/** Cobranças do personal logado: as em aberto (qualquer data) e as pagas ou canceladas dos últimos 60 dias; de um aluno só, todas. */
 export async function listarCobrancas(vinculoId?: string): Promise<CobrancaComAluno[]> {
   const { supabase, id } = await usuarioAtual();
   if (!id) return [];
@@ -70,9 +70,10 @@ export async function listarCobrancas(vinculoId?: string): Promise<CobrancaComAl
     .from("cobrancas")
     .select(CAMPOS)
     .eq("personal_id", id)
-    .or(`situacao.eq.aberta,atualizada_em.gte.${new Date(Date.now() - 60 * 86_400_000).toISOString()}`)
     .order("vencimento");
-  if (vinculoId) consulta = consulta.eq("vinculo_id", vinculoId);
+  consulta = vinculoId
+    ? consulta.eq("vinculo_id", vinculoId)
+    : consulta.or(`situacao.eq.aberta,atualizada_em.gte.${new Date(Date.now() - 60 * 86_400_000).toISOString()}`);
   const [{ data }, alunos] = await Promise.all([consulta, listarMeusAlunos()]);
   const nomes = new Map(alunos.map((a) => [a.vinculoId, a.nome]));
   return ((data ?? []) as Linha[]).map((l) => ({ ...paraCobranca(l), nome: nomes.get(l.vinculo_id) ?? "Aluno" }));
@@ -109,17 +110,22 @@ export async function resumoDasCobrancas(hoje: string): Promise<{ aReceber: numb
  * mês (as em aberto que vencem até lá, inclusive as atrasadas, + as mensalidades que ainda
  * vão ser criadas) e atrasado (parte do a receber). `previsto` é a parte que ainda não virou cobrança.
  */
-export async function financeiroDoMes(
-  hoje: string,
-): Promise<{ recebido: number; aReceber: number; previsto: number; atrasado: number }> {
-  const zero = { recebido: 0, aReceber: 0, previsto: 0, atrasado: 0 };
+export async function financeiroDoMes(hoje: string): Promise<{
+  recebido: number;
+  aReceber: number;
+  previsto: number;
+  atrasado: number;
+  /** Decisão 175: item a item, o que falta (a soma é o `aReceber`). Sem `cobrancaId`: a mensalidade ainda vai ser gerada. */
+  falta: { cobrancaId: string | null; vinculoId: string; vencimento: string; valor: number; avisou: boolean }[];
+}> {
+  const zero = { recebido: 0, aReceber: 0, previsto: 0, atrasado: 0, falta: [] };
   const { supabase, id } = await usuarioAtual();
   if (!id) return zero;
   const [a, m] = hoje.split("-").map(Number);
   const proximo = m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
   const fimDoMes = new Date(Date.parse(`${proximo}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const [{ data: abertas }, { data: pagas }, { data: matriculas }, { data: mensalidades }] = await Promise.all([
-    supabase.from("cobrancas").select("vencimento, valor_centavos").eq("personal_id", id).eq("situacao", "aberta"),
+    supabase.from("cobrancas").select("id, vinculo_id, vencimento, valor_centavos, aluno_avisou_em").eq("personal_id", id).eq("situacao", "aberta"),
     supabase
       .from("cobrancas")
       .select("valor_pago_centavos, valor_centavos")
@@ -129,7 +135,7 @@ export async function financeiroDoMes(
       .lt("pago_em", proximo),
     supabase
       .from("matriculas")
-      .select("id, valor_centavos, dia_vencimento, ciclo_meses, fim")
+      .select("id, vinculo_id, valor_centavos, dia_vencimento, ciclo_meses, fim")
       .eq("personal_id", id)
       .eq("situacao", "ativa")
       .not("valor_centavos", "is", null)
@@ -139,8 +145,9 @@ export async function financeiroDoMes(
   const ultimo = new Map<string, string>();
   for (const c of mensalidades ?? [])
     if (c.matricula_id && (ultimo.get(c.matricula_id) ?? "") < c.vencimento) ultimo.set(c.matricula_id, c.vencimento);
-  const previsto = mensalidadesPrevistas(
+  const previstas = listarPrevistas(
     (matriculas ?? []).map((mt) => ({
+      vinculoId: mt.vinculo_id as string,
       valorCentavos: mt.valor_centavos as number,
       diaVencimento: mt.dia_vencimento as number,
       cicloMeses: mt.ciclo_meses,
@@ -152,7 +159,14 @@ export async function financeiroDoMes(
   );
   const soma = (l: number[]) => l.reduce((s, v) => s + v, 0);
   const emAberto = abertas ?? [];
+  const previsto = soma(previstas.map((p) => p.matricula.valorCentavos));
   return {
+    falta: [
+      ...emAberto
+        .filter((c) => c.vencimento <= fimDoMes)
+        .map((c) => ({ cobrancaId: c.id as string | null, vinculoId: c.vinculo_id as string, vencimento: c.vencimento as string, valor: c.valor_centavos as number, avisou: c.aluno_avisou_em != null })),
+      ...previstas.map((p) => ({ cobrancaId: null, vinculoId: p.matricula.vinculoId, vencimento: p.vencimento, valor: p.matricula.valorCentavos, avisou: false })),
+    ].sort((x, y) => x.vencimento.localeCompare(y.vencimento)),
     recebido: soma((pagas ?? []).map((c) => c.valor_pago_centavos ?? c.valor_centavos)),
     aReceber: soma(emAberto.filter((c) => c.vencimento <= fimDoMes).map((c) => c.valor_centavos)) + previsto,
     previsto,

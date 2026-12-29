@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { assinaturaDoContrato } from "@/data/contrato";
 import { Suspense } from "react";
+import { AbasDaFicha } from "@/components/agenda/AbasDaFicha";
+import { RespostasDosQuestionarios } from "@/components/online/RespostasDosQuestionarios";
+import { listarCheckins } from "@/data/questionarios";
 import { ConvidarParaConta } from "@/components/agenda/ConvidarParaConta";
 import { PausasDoAluno } from "@/components/agenda/PausasDoAluno";
 import { EncerrarVinculo } from "@/components/agenda/EncerrarVinculo";
@@ -58,7 +61,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
   const { vinculo } = await params;
   await exigirPersonal(`/agenda/alunos/${vinculo}`);
   const hojeBr = agoraEmBrasilia().data;
-  const [a, matricula, proximas, { disponiveis: reposicoes, guardadas }, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario] = await Promise.all([
+  const [a, matricula, proximas, { disponiveis: reposicoes, guardadas }, doMes, cobrancas, suspensas, origem, pausas, regras, treino, evolucao, avaliacoes, formularios, pedidoAvaliacao, contrato, feitos, calendario, checkins] = await Promise.all([
     lerFichaDoAluno(vinculo),
     lerMatricula(vinculo),
     proximaAulaPorAluno(),
@@ -77,6 +80,7 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
     assinaturaDoContrato(vinculo),
     treinosFeitos(vinculo),
     calendarioDeTreinos(vinculo, hojeBr.slice(0, 7)),
+    listarCheckins(vinculo),
   ]);
   const fimDoPlanoAtual = matricula ? fimDaMatricula(matricula, hojeBr) : null;
   const suspensaDesde = suspensas[vinculo];
@@ -95,6 +99,27 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       </div>
     );
 
+  const primeiro = a.nomeCompleto.split(" ")[0];
+  const online = matricula != null && matricula.modalidade !== "presencial";
+  const soma = (l: number[]) => l.reduce((n, v) => n + v, 0);
+  // Em aberto primeiro (a que vence antes em cima); depois as outras, da mais nova para a mais antiga.
+  const abertas = cobrancas.filter((c) => c.situacao === "aberta");
+  const extrato = [...abertas, ...cobrancas.filter((c) => c.situacao !== "aberta").reverse()];
+  const linhaDaCobranca = (c: (typeof cobrancas)[number]) => {
+    const sc = situacaoDaCobranca(c, hoje);
+    return (
+      <li key={c.id}>
+        <Link
+          href={`/agenda/cobrancas/${c.id}`}
+          className={`flex items-center gap-2 rounded-full border bg-surface px-3 py-2.5 text-[15px] ${sc === "atrasada" ? "border-bad/50" : "border-line"}`}
+        >
+          <span className="min-w-0 flex-1 truncate">{descricaoDaCobranca(c)}</span>
+          <span className="font-bold tabular-nums">{centavosParaReais(c.situacao === "paga" ? (c.valorPagoCentavos ?? c.valorCentavos) : c.valorCentavos)}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[sc]}`}>{ROTULO_COBRANCA[sc]}</span>
+        </Link>
+      </li>
+    );
+  };
   const endereco = [a.endereco, a.bairro, a.cidade, a.cep].filter(Boolean).join(" · ");
 
   return (
@@ -115,16 +140,16 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
             ? `${a.idade} anos${a.semConta.menor ? " (menor)" : ""} · não usa o app · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
             : `${a.idade} anos · ${rotuloGenero(a.genero)} · aluno desde ${new Date(a.aceitoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`}
         </p>
-        {/* Decisão 126: se o aluno já assinou o contrato atual. */}
-        {!a.semConta && contrato !== "sem" && (
-          <p className={`text-[13px] font-semibold ${contrato.assinadoEm ? "text-ok" : "text-gold"}`}>
-            {contrato.assinadoEm
-              ? `Contrato assinado em ${new Date(contrato.assinadoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
-              : "Ainda não assinou o contrato (assina ao abrir o app)"}
-          </p>
-        )}
       </div>
 
+      {/* Decisão 175: a ficha em abas, para não ser uma lista só. */}
+      <AbasDaFicha
+        abas={[
+          {
+            valor: "resumo",
+            rotulo: "Resumo",
+            conteudo: (
+              <>
       {/* Restrições primeiro: é o que o personal precisa ver antes de tudo. */}
       <section
         className={`flex items-start gap-3 rounded-[24px] p-4 ${a.restricoes ? "bg-gold-soft text-gold" : "bg-ok-soft text-ok"}`}
@@ -145,31 +170,34 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         </div>
       </section>
 
-      {/* Decisão 136: os treinos do aluno (com os dias da semana de cada um) e a evolução nas aulas. */}
-      <TreinoDaFicha treino={treino} base={`/agenda/alunos/${vinculo}/treino`} quem="personal" vinculoId={vinculo} />
-      {/* Decisão 168: os treinos num mini calendário (verde treinou, vermelho faltou, amarelo marcada); o dia mostra o detalhe. */}
-      <CalendarioDeTreinos vinculoId={vinculo} hoje={hojeBr} inicial={calendario} feitos={feitos.lista} />
-      <EvolucaoDasCargas pontos={evolucao} />
-      {/* Decisão 117: relatório do mês (gráficos, total levantado e medidas), para ver e enviar ao aluno. */}
-      <Link
-        href={`/agenda/alunos/${vinculo}/relatorio`}
-        className="flex min-h-12 items-center gap-3 rounded-full border border-line bg-surface px-4 text-[15px] font-bold"
-      >
-        <Icone nome="estrela" className="size-5 text-brand" />
-        <span className="flex-1">Relatório do mês</span>
-        <span className="text-ink-3" aria-hidden="true">›</span>
-      </Link>
+      {proxima && (
+        <section className="flex items-start gap-3 rounded-[24px] bg-brand p-4 text-brand-ink">
+          <Icone nome="calendario" className="mt-0.5 size-5 shrink-0" />
+          <p className="text-[15px]">
+            <span className="block text-[13px] opacity-80">Próxima aula</span>
+            <span className="font-bold">{textoDaAula(proxima.inicio, proxima.local)}</span>
+          </p>
+        </section>
+      )}
 
-      {/* Decisão 105: ParQ e anamnese (aluno com o app) e a avaliação física. */}
-      {!a.semConta && <FormulariosDaFicha vinculoId={vinculo} nome={a.nomeCompleto} whatsapp={a.whatsapp} lista={formularios} />}
-      <AvaliacaoFisica
-        vinculoId={vinculo}
-        lista={avaliacoes}
-        hoje={hojeBr}
-        quem="personal"
-        pedido={a.semConta ? null : pedidoAvaliacao}
-        nomeAluno={a.nomeCompleto.split(" ")[0]}
-      />
+      {matricula ? (
+        <Link href="?aba=cadastro" replace scroll={false} className="flex items-center gap-3 rounded-[24px] border border-line bg-surface p-4">
+          <Icone nome="calendario" className="size-5 shrink-0 text-brand" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] text-ink-3">{resumoDaModalidade(matricula)}</span>
+            <span className="block text-[15px] font-bold">
+              {matricula.modalidade === "online" ? "Sem horário na agenda" : resumoDosHorarios(matricula.horarios, matricula.intervaloSemanas)}
+            </span>
+          </span>
+          <span className="text-ink-3" aria-hidden="true">›</span>
+        </Link>
+      ) : (
+        <Link href="?aba=cadastro" replace scroll={false} className="flex items-center gap-3 rounded-[24px] border border-dashed border-brand bg-brand-soft p-4 text-brand">
+          <Icone nome="calendario" className="size-5 shrink-0" />
+          <span className="flex-1 text-[15px] font-bold">Ainda sem matrícula: criar</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
 
       {a.semConta && (
         <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Aluno sem app">
@@ -197,16 +225,175 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
         </section>
       )}
 
-      {proxima && (
-        <section className="flex items-start gap-3 rounded-[24px] bg-brand p-4 text-brand-ink">
-          <Icone nome="calendario" className="mt-0.5 size-5 shrink-0" />
-          <p className="text-[15px]">
-            <span className="block text-[13px] opacity-80">Próxima aula</span>
-            <span className="font-bold">{textoDaAula(proxima.inicio, proxima.local)}</span>
-          </p>
-        </section>
+      <section className="grid grid-cols-2 gap-2" aria-label="Este mês">
+        <Numero titulo="Aulas dadas no mês" valor={resumo.dadas} />
+        <Numero titulo="Faltas no mês" valor={resumo.faltas} />
+        <Numero titulo="Canceladas no mês" valor={resumo.canceladas} />
+        <Numero
+          titulo={reposicoes.length === 1 ? "Reposição disponível" : "Reposições disponíveis"}
+          valor={reposicoes.length}
+          detalhe={reposicoes[0] ? `a 1ª vale até ${dataCurta(reposicoes[0].validoAte)}` : undefined}
+        />
+      </section>
+
+      {/* Decisão 145: cada reposição com um "x" (combinou outra coisa com o aluno). */}
+      <ReposicoesDoAluno lista={reposicoes} />
+      <ReposicoesGuardadas lista={guardadas} />
+
+      <Link href={`/agenda/historico?aluno=${vinculo}`} className="self-end text-[15px] font-semibold text-brand">
+        Ver calendário de aulas ›
+      </Link>
+
+      {a.whatsapp && (
+        <a
+          href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[15px] font-bold"
+        >
+          <Icone nome="conversa" className="size-4" /> {a.semConta?.menor ? "Conversar com o responsável" : "Abrir conversa no WhatsApp"}
+        </a>
+      )}
+              </>
+            ),
+          },
+          {
+            valor: "treinos",
+            rotulo: "Treinos",
+            conteudo: (
+              <>
+      {/* Decisão 136: os treinos do aluno (com os dias da semana de cada um) e a evolução nas aulas. */}
+      <TreinoDaFicha treino={treino} base={`/agenda/alunos/${vinculo}/treino`} quem="personal" vinculoId={vinculo} />
+      {/* Decisão 168: os treinos num mini calendário (verde treinou, vermelho faltou, amarelo marcada); o dia mostra o detalhe. */}
+      <CalendarioDeTreinos vinculoId={vinculo} hoje={hojeBr} inicial={calendario} feitos={feitos.lista} />
+              </>
+            ),
+          },
+          {
+            valor: "evolucao",
+            rotulo: "Evolução",
+            conteudo: (
+              <>
+      {evolucao.length > 0 ? (
+        <EvolucaoDasCargas pontos={evolucao} />
+      ) : (
+        <p className="text-[15px] text-ink-3">A evolução das cargas aparece aqui depois do primeiro treino registrado.</p>
+      )}
+      {/* Decisão 117: relatório do mês (gráficos, total levantado e medidas), para ver e enviar ao aluno. */}
+      <Link
+        href={`/agenda/alunos/${vinculo}/relatorio`}
+        className="flex min-h-12 items-center gap-3 rounded-full border border-line bg-surface px-4 text-[15px] font-bold"
+      >
+        <Icone nome="estrela" className="size-5 text-brand" />
+        <span className="flex-1">Relatório do mês</span>
+        <span className="text-ink-3" aria-hidden="true">›</span>
+      </Link>
+
+      <AvaliacaoFisica
+        vinculoId={vinculo}
+        lista={avaliacoes}
+        hoje={hojeBr}
+        quem="personal"
+        pedido={a.semConta ? null : pedidoAvaliacao}
+        nomeAluno={a.nomeCompleto.split(" ")[0]}
+      />
+              </>
+            ),
+          },
+          {
+            valor: "questionarios",
+            rotulo: "Questionários",
+            conteudo: (
+              <>
+      {/* Decisão 105: ParQ e anamnese (aluno com o app). */}
+      {!a.semConta && <FormulariosDaFicha vinculoId={vinculo} nome={a.nomeCompleto} whatsapp={a.whatsapp} lista={formularios} />}
+      {a.semConta && <p className="text-[15px] text-ink-3">{primeiro} não usa o app, então não recebe questionários. O convite está em Resumo.</p>}
+
+      {!a.semConta && (checkins.length > 0 || online) && (
+        <>
+          {checkins.some((c) => !c.respondidoEm) && (
+            <p className="rounded-[16px] bg-gold-soft px-3.5 py-2.5 text-[15px] font-semibold text-gold">
+              Aguardando resposta: {checkins.filter((c) => !c.respondidoEm).map((c) => c.titulo).join(", ")}
+            </p>
+          )}
+          <RespostasDosQuestionarios respondidos={checkins.filter((c) => c.respondidoEm)} primeiro={primeiro} />
+        </>
       )}
 
+      {matricula && matricula.modalidade !== "presencial" && (
+        <Link
+          href={`/agenda/online/${vinculo}`}
+          className="flex items-center gap-3 rounded-[24px] border border-info/40 bg-info-soft p-3.5 text-info"
+        >
+          <span className="flex-1 text-[15px] font-bold">Enviar e programar questionários</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
+              </>
+            ),
+          },
+          {
+            valor: "financeiro",
+            rotulo: "Financeiro",
+            alerta: atrasado,
+            conteudo: (
+              <>
+      <section className="flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-4" aria-label="Resumo financeiro">
+        <div className="grid grid-cols-2 gap-3">
+          <p>
+            <span className="block text-[13px] text-ink-3">Em aberto</span>
+            <span className={`text-[20px] font-extrabold tabular-nums ${atrasado ? "text-bad" : ""}`}>{centavosParaReais(soma(abertas.map((c) => c.valorCentavos)))}</span>
+          </p>
+          <p>
+            <span className="block text-[13px] text-ink-3">Pago em {hoje.slice(0, 4)}</span>
+            <span className="text-[20px] font-extrabold text-ok tabular-nums">
+              {centavosParaReais(soma(cobrancas.filter((c) => c.situacao === "paga" && c.pagoEm?.startsWith(hoje.slice(0, 4))).map((c) => c.valorPagoCentavos ?? c.valorCentavos)))}
+            </span>
+          </p>
+        </div>
+        {matricula?.valorCentavos != null && (
+          <p className="text-[15px] text-ink-2">
+            {matricula.valorAulaCentavos != null
+              ? `${centavosParaReais(matricula.valorAulaCentavos)} por aula`
+              : `${centavosParaReais(matricula.valorCentavos)} ${matricula.cicloMeses === 1 ? "por mês" : `a cada ${matricula.cicloMeses} meses`}`}
+            {matricula.diaVencimento != null && ` · vence dia ${matricula.diaVencimento}`}
+          </p>
+        )}
+        {matricula && <SuspensaoAutomatica vinculoId={vinculo} ligada={matricula.suspenderSeAtrasar} />}
+      </section>
+
+      <section className="flex flex-col gap-1.5" aria-label="Cobranças">
+        <div className="flex items-center gap-2">
+          <h3 className="flex-1 text-[17px] font-semibold">Cobranças</h3>
+          <Link href={`/agenda/cobrancas/nova?aluno=${vinculo}`} className="text-[15px] font-semibold text-brand">
+            + Cobrança
+          </Link>
+        </div>
+        {cobrancas.length === 0 && <p className="text-[15px] text-ink-3">Nenhuma cobrança ainda.</p>}
+        <ul className="flex flex-col gap-1.5">{extrato.slice(0, 6).map(linhaDaCobranca)}</ul>
+        {extrato.length > 6 && (
+          <details className="group">
+            <summary className="cursor-pointer list-none py-2 text-center text-[15px] font-bold text-brand group-open:hidden">Ver mais {extrato.length - 6}</summary>
+            <ul className="flex flex-col gap-1.5">{extrato.slice(6).map(linhaDaCobranca)}</ul>
+          </details>
+        )}
+      </section>
+              </>
+            ),
+          },
+          {
+            valor: "cadastro",
+            rotulo: "Cadastro",
+            conteudo: (
+              <>
+        {/* Decisão 126: se o aluno já assinou o contrato atual. */}
+        {!a.semConta && contrato !== "sem" && (
+          <p className={`text-[13px] font-semibold ${contrato.assinadoEm ? "text-ok" : "text-gold"}`}>
+            {contrato.assinadoEm
+              ? `Contrato assinado em ${new Date(contrato.assinadoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
+              : "Ainda não assinou o contrato (assina ao abrir o app)"}
+          </p>
+        )}
       {matricula ? (
         <>
         <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface p-4">
@@ -240,7 +427,6 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
             Desde {new Date(`${matricula.inicio}T12:00:00`).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
             {fimDoPlanoAtual && ` · ${fimDoPlanoAtual === matricula.fim ? "termina em" : "plano atual até"} ${dataCompleta(fimDoPlanoAtual)}`}
           </p>
-          <SuspensaoAutomatica vinculoId={vinculo} ligada={matricula.suspenderSeAtrasar} />
         </section>
           <PausasDoAluno
             vinculoId={vinculo}
@@ -265,58 +451,6 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
           <span aria-hidden="true">›</span>
         </Link>
       )}
-
-      <section className="grid grid-cols-2 gap-2" aria-label="Este mês">
-        <Numero titulo="Aulas dadas no mês" valor={resumo.dadas} />
-        <Numero titulo="Faltas no mês" valor={resumo.faltas} />
-        <Numero titulo="Canceladas no mês" valor={resumo.canceladas} />
-        <Numero
-          titulo={reposicoes.length === 1 ? "Reposição disponível" : "Reposições disponíveis"}
-          valor={reposicoes.length}
-          detalhe={reposicoes[0] ? `a 1ª vale até ${dataCurta(reposicoes[0].validoAte)}` : undefined}
-        />
-      </section>
-
-      {/* Decisão 145: cada reposição com um "x" (combinou outra coisa com o aluno). */}
-      <ReposicoesDoAluno lista={reposicoes} />
-      <ReposicoesGuardadas lista={guardadas} />
-
-      {cobrancas.length > 0 && (
-        <section className="flex flex-col gap-1.5" aria-label="Cobranças">
-          <h3 className="text-[17px] font-semibold">Cobranças</h3>
-          <ul className="flex flex-col gap-1.5">
-            {cobrancas.slice(0, 4).map((c) => {
-              const sc = situacaoDaCobranca(c, hoje);
-              return (
-                <li key={c.id}>
-                  <Link
-                    href={`/agenda/cobrancas/${c.id}`}
-                    className={`flex items-center gap-2 rounded-full border bg-surface px-3 py-2.5 text-[15px] ${sc === "atrasada" ? "border-bad/50" : "border-line"}`}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{descricaoDaCobranca(c)}</span>
-                    <span className="font-bold tabular-nums">{centavosParaReais(c.valorCentavos)}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${COR_COBRANCA[sc]}`}>{ROTULO_COBRANCA[sc]}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {matricula && matricula.modalidade !== "presencial" && (
-        <Link
-          href={`/agenda/online/${vinculo}`}
-          className="flex items-center gap-3 rounded-[24px] border border-info/40 bg-info-soft p-3.5 text-info"
-        >
-          <span className="flex-1 text-[15px] font-bold">Questionários e acompanhamento online</span>
-          <span aria-hidden="true">›</span>
-        </Link>
-      )}
-
-      <Link href={`/agenda/historico?aluno=${vinculo}`} className="-mt-2 self-end text-[15px] font-semibold text-brand">
-        Ver calendário de aulas ›
-      </Link>
 
       {a.semConta ? (
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 rounded-[24px] border border-line bg-surface p-4 text-[15px]">
@@ -344,17 +478,6 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
       </dl>
       )}
 
-      {a.whatsapp && (
-        <a
-          href={linkWhatsapp(a.whatsapp, `Oi, ${(a.semConta?.menor && a.semConta.responsavelNome ? a.semConta.responsavelNome : a.nomeCompleto).split(" ")[0]}!`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[15px] font-bold"
-        >
-          <Icone nome="conversa" className="size-4" /> {a.semConta?.menor ? "Conversar com o responsável" : "Abrir conversa no WhatsApp"}
-        </a>
-      )}
-
       <EncerrarVinculo
         vinculoId={a.vinculoId}
         depois="/agenda/alunos"
@@ -363,6 +486,11 @@ async function Ficha({ params }: { params: PageProps<"/agenda/alunos/[vinculo]">
             ? `Ao encerrar, ${a.nomeCompleto.split(" ")[0]} sai da sua lista de alunos e as aulas futuras saem da agenda.`
             : `Ao encerrar, ${a.nomeCompleto.split(" ")[0]} sai da sua lista de alunos, as aulas futuras saem da agenda e você deixa de ver o cadastro dele. A conta do aluno continua existindo.`
         }
+      />
+              </>
+            ),
+          },
+        ]}
       />
     </div>
   );

@@ -7,9 +7,9 @@ import { criarCobrancaAvulsa } from "@/data/cobrancas";
 import { Aviso, Campo, ESTILO_BOTAO_PRINCIPAL, ESTILO_CAIXA } from "../Formulario";
 
 /** Cobrança fora da mensalidade: avaliação, aula avulsa, pacote… */
-export function FormCobrancaAvulsa({ alunos, hoje }: { alunos: { vinculoId: string; nome: string }[]; hoje: string }) {
+export function FormCobrancaAvulsa({ alunos, hoje, aluno }: { alunos: { vinculoId: string; nome: string }[]; hoje: string; /** Vindo da ficha: já escolhido, e volta para ela. */ aluno?: string }) {
   const router = useRouter();
-  const [vinculoId, setVinculoId] = useState(alunos[0]?.vinculoId ?? "");
+  const [vinculoId, setVinculoId] = useState(aluno ?? alunos[0]?.vinculoId ?? "");
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState("");
   const [vencimento, setVencimento] = useState(hoje);
@@ -28,7 +28,7 @@ export function FormCobrancaAvulsa({ alunos, hoje }: { alunos: { vinculoId: stri
           try {
             const r = await criarCobrancaAvulsa(vinculoId, descricao, valor, vencimento);
             if (!r.ok) return setErro(r.erro);
-            router.replace("/agenda/financeiro");
+            router.replace(aluno ? `/agenda/alunos/${aluno}?aba=financeiro` : "/agenda/financeiro");
             router.refresh();
           } catch {
             setErro("Não foi possível criar agora. Confira sua internet.");

@@ -139,14 +139,19 @@ export interface MatriculaParaPrevisao {
  * a 1ª (pelas aulas) sai na hora da matrícula.
  */
 export function mensalidadesPrevistas(matriculas: MatriculaParaPrevisao[], hoje: string, ate: string): number {
-  let total = 0;
+  return listarPrevistas(matriculas, hoje, ate).reduce((s, p) => s + p.matricula.valorCentavos, 0);
+}
+
+/** Decisão 175: as mesmas mensalidades previstas, uma a uma, com o vencimento. */
+export function listarPrevistas<T extends MatriculaParaPrevisao>(matriculas: T[], hoje: string, ate: string): { matricula: T; vencimento: string }[] {
+  const lista: { matricula: T; vencimento: string }[] = [];
   for (const m of matriculas) {
     if (!m.ultimoVencimento) continue;
     let v = proximoVencimento(m.ultimoVencimento, m.diaVencimento, m.cicloMeses);
     while (v <= ate && (!m.fim || v <= m.fim)) {
-      if (v >= hoje) total += m.valorCentavos;
+      if (v >= hoje) lista.push({ matricula: m, vencimento: v });
       v = proximoVencimento(v, m.diaVencimento, m.cicloMeses);
     }
   }
-  return total;
+  return lista;
 }

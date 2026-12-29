@@ -27,12 +27,16 @@ import { aulasDeTurmaParaMim, experimentaisConcluidas, lerAulaParaChamada, meusE
 import { ExperimentaisConcluidas } from "@/components/estudio/ExperimentaisConcluidas";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
 import { pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { DiasDaSemana } from "@/components/agenda/DiasDaSemana";
 import { exigirPersonal } from "@/data/exigir-personal";
+import { lerExpediente, listarBloqueios } from "@/data/expediente";
+import { ROTULO_ORIGEM, SITUACOES_QUE_OCUPAM, type OrigemAula, type SituacaoAula } from "@/lib/aula";
+import { feriadoDoDia } from "@/lib/feriados";
 import { soNoEstudio } from "@/data/so-estudio";
 import { listarAulas, matriculasAtivasPorAluno, matriculasSuspensas } from "@/data/matriculas";
 import { linkWhatsapp } from "@/lib/convite";
 import { situacaoDaCobranca } from "@/lib/cobranca";
-import { agoraEmBrasilia, curtoDoDia, dataCurta, diaDaSemana, emBrasilia, instante, somarDias } from "@/lib/expediente";
+import { agoraEmBrasilia, curtoDoDia, dataCurta, diaDaSemana, emBrasilia, horariosLivres, instante, somarDias } from "@/lib/expediente";
 import { centavosParaReais, textoDaAula } from "@/lib/matricula";
 
 export const metadata: Metadata = {
@@ -189,7 +193,7 @@ async function Conteudo() {
             ))}
             {/* Decisão 155: o aluno sentiu dor no treino; sai quando o personal marca "Já vi". */}
             {dores.map((d) => (
-              <Pendencia key={d.id} href={`/agenda/alunos/${d.vinculoId}`} icone="escudo" tom="text-bad" extra={<JaViDor respostaId={d.id} />}>
+              <Pendencia key={d.id} href={`/agenda/alunos/${d.vinculoId}?aba=treinos`} icone="escudo" tom="text-bad" extra={<JaViDor respostaId={d.id} />}>
                 <strong>{d.aluno}</strong> sentiu dor no treino: “{d.dor}”
               </Pendencia>
             ))}
@@ -398,6 +402,11 @@ async function Conteudo() {
         </section>
       )}
 
+      {/* Decisão 175: os dias desta semana, para marcar reposição com um toque. Carrega à parte, sem atrasar o Início. */}
+      <Suspense fallback={<div className="h-[70px] rounded-[24px] border border-line bg-surface" />}>
+        <EstaSemana hoje={hoje} />
+      </Suspense>
+
       <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">
           <span className="text-[13px] text-ink-3">Recebido em {nomeDoMes}</span>
@@ -494,6 +503,44 @@ async function Conteudo() {
       </div>
     </div>
   );
+}
+
+/** Decisão 175: de domingo a sábado desta semana, com as aulas e os horários livres de cada dia. */
+async function EstaSemana({ hoje }: { hoje: string }) {
+  const domingo = somarDias(hoje, -diaDaSemana(hoje));
+  const [de, ate] = [instante(domingo, 0).toISOString(), instante(somarDias(domingo, 7), 0).toISOString()];
+  const [expediente, bloqueios, aulas, turmas] = await Promise.all([lerExpediente(), listarBloqueios(), listarAulas(de, ate), aulasDeTurmaParaMim(de, ate)]);
+  const particulares = aulas.filter((a) => SITUACOES_QUE_OCUPAM.includes(a.situacao as SituacaoAula));
+  const doEstudio = turmas.filter((t) => !t.cancelada);
+  const livres = horariosLivres(expediente?.faixas ?? [], bloqueios, expediente?.duracao ?? 60, 7, new Date(), [...particulares, ...doEstudio], domingo);
+  const dias = livres.map((d) => ({
+    data: d.data,
+    livres: d.livres,
+    trabalha: d.trabalha,
+    feriado: feriadoDoDia(d.data)?.nome ?? null,
+    aulas: [
+      ...particulares.map((a) => ({
+        id: a.id,
+        inicio: a.inicio,
+        href: `/agenda/aula/${a.id}`,
+        nome: a.nome,
+        detalhe: a.situacao === "pendente" ? "pendente" : a.origem !== "fixa" ? ROTULO_ORIGEM[a.origem as OrigemAula] : null,
+        estudio: false,
+      })),
+      ...doEstudio.map((t) => ({
+        id: t.id,
+        inicio: t.inicio,
+        href: `/agenda/turma/${t.id}`,
+        nome: `${t.modalidade} · ${t.estudioNome}`,
+        detalhe: t.turno ? "turno" : null,
+        estudio: true,
+      })),
+    ]
+      .filter((a) => emBrasilia(a.inicio).data === d.data)
+      .sort((x, y) => Date.parse(x.inicio) - Date.parse(y.inicio))
+      .map(({ inicio, ...a }) => ({ ...a, hora: emBrasilia(inicio).hora })),
+  }));
+  return <DiasDaSemana dias={dias} hoje={hoje} />;
 }
 
 /** "qui 23/10" */

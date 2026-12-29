@@ -7,7 +7,9 @@ import { Avatar, corPorId } from "@/components/Avatar";
 import { Carregando } from "@/components/Formulario";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { financeiroDoMes, listarCobrancas, lerPix } from "@/data/cobrancas";
+import { listarMeusAlunos } from "@/data/convites";
 import { exigirPersonal } from "@/data/exigir-personal";
+import { FaltaReceber } from "@/components/agenda/FaltaReceber";
 import { GanhosDoMes } from "@/components/agenda/GanhosDoMes";
 import { ganhosDoMes, recebidoPorFonte } from "@/data/ganhos";
 import { GraficosDeRenda } from "@/components/agenda/GraficosDeRenda";
@@ -38,19 +40,20 @@ export default function PaginaFinanceiro() {
 async function Conteudo() {
   await exigirPersonal("/agenda/financeiro");
   const hoje = agoraEmBrasilia().data;
-  const [financeiro, cobrancas, porFonte, tabela, pix, ganhos] = await Promise.all([
+  const [financeiro, cobrancas, porFonte, tabela, pix, ganhos, alunos] = await Promise.all([
     financeiroDoMes(hoje),
     listarCobrancas(),
     recebidoPorFonte(hoje),
     lerTabelaDeValores(),
     lerPix(),
     ganhosDoMes(hoje),
+    listarMeusAlunos(),
   ]);
+  const nomes = new Map(alunos.map((a) => [a.vinculoId, a.nome]));
   const abertas = cobrancas.filter((c) => c.situacao === "aberta");
   const avisaram = abertas.filter((c) => c.alunoAvisouEm);
-  const atrasadas = abertas.filter((c) => !c.alunoAvisouEm && situacaoDaCobranca(c, hoje) === "atrasada");
   const vencendo = abertas
-    .filter((c) => !c.alunoAvisouEm && c.vencimento >= hoje && c.vencimento <= somarDias(hoje, DIAS_VENCENDO))
+    .filter((c) => !c.alunoAvisouEm && c.vencimento.slice(0, 7) > hoje.slice(0, 7) && c.vencimento <= somarDias(hoje, DIAS_VENCENDO))
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
   const nomeDoMes = new Date(`${hoje}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" });
   const menorValor = aPartirDe(tabela);
@@ -67,40 +70,29 @@ async function Conteudo() {
       </header>
 
       <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
-      <section className="grid grid-cols-2 gap-2 lg:grid-cols-3" aria-label="Resumo do mês">
+      <section className="grid" aria-label="Resumo do mês">
         {/* Decisão 162: recebido / total do mês (recebido + a receber), com a barra que enche junto com o giro. */}
         <RecebidoDoMes recebido={financeiro.recebido} total={financeiro.recebido + financeiro.aReceber} />
-        <Numero titulo="Atrasado" valor={financeiro.atrasado} cor={financeiro.atrasado > 0 ? "text-bad" : undefined} largo />
       </section>
-      {(financeiro.previsto > 0 || financeiro.atrasado > 0) && (
-        <p className="-mt-2 text-[13px] text-ink-3 lg:mt-[-8px]">
-          O total do mês inclui{" "}
-          {[
-            financeiro.atrasado > 0 && `${centavosParaReais(financeiro.atrasado)} em atraso`,
-            financeiro.previsto > 0 && `${centavosParaReais(financeiro.previsto)} de mensalidades que ainda vão ser geradas`,
-          ]
-            .filter(Boolean)
-            .join(" e ")}
-          .
-        </p>
-      )}
+      {/* Decisão 175: de quem é o que falta e quando deve vir; a soma é o que falta para encher a barra. */}
+      <FaltaReceber
+        hoje={hoje}
+        itens={financeiro.falta.map((i) => ({
+          chave: i.cobrancaId ?? `${i.vinculoId}:${i.vencimento}`,
+          href: i.cobrancaId ? `/agenda/cobrancas/${i.cobrancaId}` : `/agenda/alunos/${i.vinculoId}?aba=financeiro`,
+          nome: nomes.get(i.vinculoId) ?? "Aluno",
+          vinculoId: i.vinculoId,
+          vencimento: i.vencimento,
+          valor: i.valor,
+          avisou: i.avisou,
+        }))}
+        estudios={ganhos.estudios.filter((e) => !e.pago && e.valor > 0).map((e) => ({ nome: e.nome, valor: e.valor }))}
+      />
       {/* Decisão 102: quanto recebe no mês, por origem (estúdios, personal, online, avulsas). */}
       <GanhosDoMes ganhos={ganhos} mes={nomeDoMes} />
 
       {/* Decisão 164: colunas por fonte de renda dentro da coluna do total, e a pizza das fontes do mês. */}
       <GraficosDeRenda recebido={porFonte} ganhos={ganhos} mesAtual={nomeDoMes} />
-
-      <nav className="order-1 flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:order-none" aria-label="Mais do financeiro">
-        <Linha href="/agenda/cobrancas" icone="dinheiro" titulo="Todas as cobranças" texto="Em aberto, pagas e canceladas" />
-        <Linha href="/agenda/financeiro/relatorio" icone="calendario" titulo="Relatório do mês" texto="O que você recebeu, para o carnê-leão ou o contador" />
-        <Linha
-          href="/agenda/valores"
-          icone="estrela"
-          titulo="Valores das aulas"
-          texto={menorValor != null ? `Aulas a partir de ${centavosParaReais(menorValor)}` : "Cadastre seus valores"}
-        />
-        <Linha href="/agenda/pix" icone="cadeado" titulo="Chave Pix" texto={pix ? "Cadastrada" : "Cadastre para receber pelo P-Bell"} />
-      </nav>
       </div>
 
       <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-4">
@@ -120,14 +112,25 @@ async function Conteudo() {
         </section>
       ))}
 
-      <Lista titulo="Atrasadas" vazio={null} cobrancas={atrasadas} hoje={hoje} acao="Cobrar" />
+      {/* As deste mês estão em "Falta receber"; aqui só as que já vencem no começo do mês que vem. */}
       <Lista
-        titulo={`Vencendo nos próximos ${DIAS_VENCENDO} dias`}
-        vazio="Nada vencendo esta semana."
+        titulo="Vencem no começo do mês que vem"
+        vazio={null}
         cobrancas={vencendo}
         hoje={hoje}
       />
 
+      <nav className="order-1 flex flex-col divide-y divide-line rounded-[24px] border border-line bg-surface px-4 lg:order-none" aria-label="Mais do financeiro">
+        <Linha href="/agenda/cobrancas" icone="dinheiro" titulo="Todas as cobranças" texto="Em aberto, pagas e canceladas" />
+        <Linha href="/agenda/financeiro/relatorio" icone="calendario" titulo="Relatório do mês" texto="O que você recebeu, para o carnê-leão ou o contador" />
+        <Linha
+          href="/agenda/valores"
+          icone="estrela"
+          titulo="Valores das aulas"
+          texto={menorValor != null ? `Aulas a partir de ${centavosParaReais(menorValor)}` : "Cadastre seus valores"}
+        />
+        <Linha href="/agenda/pix" icone="cadeado" titulo="Chave Pix" texto={pix ? "Cadastrada" : "Cadastre para receber pelo P-Bell"} />
+      </nav>
       </div>
 
       <Link
@@ -140,30 +143,17 @@ async function Conteudo() {
   );
 }
 
-function Numero({ titulo, valor, cor, largo = false }: { titulo: string; valor: number; cor?: string; largo?: boolean }) {
-  return (
-    <div className={`flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3.5 ${largo ? "col-span-2 lg:col-span-3" : ""}`}>
-      <span className="text-[13px] text-ink-3">{titulo}</span>
-      <span className={`font-display text-[20px] leading-tight font-extrabold tabular-nums ${cor ?? ""}`}>
-        {centavosParaReais(valor)}
-      </span>
-    </div>
-  );
-}
-
 function Lista({
   titulo,
   vazio,
   cobrancas,
   hoje,
-  acao,
 }: {
   titulo: string;
   /** Texto quando não há nenhuma (null: a seção some). */
   vazio: string | null;
   cobrancas: (Cobranca & { nome: string })[];
   hoje: string;
-  acao?: string;
 }) {
   if (cobrancas.length === 0 && vazio === null) return null;
   return (
@@ -185,11 +175,7 @@ function Lista({
                       {textoDoVencimento(c.vencimento, hoje)} · {centavosParaReais(c.valorCentavos)}
                     </span>
                   </span>
-                  {acao ? (
-                    <span className="rounded-[16px] border border-line bg-surface px-3 py-1.5 text-[15px] font-bold">{acao}</span>
-                  ) : (
-                    <span className="text-ink-3" aria-hidden="true">›</span>
-                  )}
+                  <span className="text-ink-3" aria-hidden="true">›</span>
                 </Link>
               </li>
             );

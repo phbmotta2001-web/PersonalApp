@@ -22,7 +22,7 @@ export function RecebidoDoMes({ recebido, total }: { recebido: number; total: nu
     return () => clearTimeout(id);
   }, [girando, completo, texto]);
   return (
-    <div className="col-span-2 flex flex-col gap-2 rounded-[24px] border border-line bg-surface px-4 py-3.5 lg:col-span-3">
+    <div className="flex flex-col gap-2 rounded-[24px] border border-line bg-surface px-4 py-3.5">
       <span className="text-[13px] text-ink-3">Recebido no mês</span>
       <div
         className="relative h-2.5 overflow-hidden rounded-full bg-surface-2"
