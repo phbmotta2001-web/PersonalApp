@@ -14,13 +14,13 @@ const ABAS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/agenda/calendario", rotulo: "Agenda", icone: "calendario" },
   { href: "/agenda/alunos", rotulo: "Alunos", icone: "pessoas" },
   { href: "/agenda/financeiro", rotulo: "Financeiro", icone: "dinheiro" },
-  { href: "/agenda/conta", rotulo: "Conta", icone: "usuario" },
+  { href: "/agenda/perfil", rotulo: "Perfil", icone: "usuario" },
 ];
 
 /** Barra fixa embaixo com as abas do personal (como num app). No computador, o TrilhoDoPersonal. */
 
-// Quem só trabalha no estúdio (sem cadastro de personal) vê só Início, Agenda e Conta.
-const DO_ESTUDIO = ["/agenda", "/agenda/calendario", "/agenda/conta"];
+// Quem só trabalha no estúdio (sem cadastro de personal) vê só Início, Agenda e Perfil.
+const DO_ESTUDIO = ["/agenda", "/agenda/calendario", "/agenda/perfil"];
 export function BarraCliente({ soEstudio }: { soEstudio: boolean }) {
   return (
     <Suspense fallback={<Barra caminho="" soEstudio={soEstudio} />}>

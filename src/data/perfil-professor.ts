@@ -3,7 +3,7 @@
 // Decisão 177: perfil do professor, que os alunos dele veem. O banco confere quem edita e quem vê.
 
 import { usuarioAtual } from "@/lib/supabase/servidor";
-import type { DadosDoPerfil, PerfilDoProfessor, ProfessorDoAluno } from "@/lib/perfil-professor";
+import type { DadosDoPerfil, HistoriaComProfessor, PerfilDoProfessor, ProfessorDoAluno } from "@/lib/perfil-professor";
 import type { Resposta } from "./conta";
 
 const MEU_ERRO = /^(Só o professor|Cada texto|Escolha até|Confira a data|A foto|Não deu para ler|O perfil aceita)/;
@@ -32,6 +32,15 @@ export async function lerPerfilDoProfessor(professorId: string): Promise<PerfilD
   if (!id) return null;
   const { data } = await supabase.rpc("perfil_do_professor", { p_personal: professorId });
   return (data as PerfilDoProfessor | null) ?? null;
+}
+
+/** Quantas aulas o aluno logado já fez com o professor, e desde quando. */
+export async function historiaComProfessor(professorId: string): Promise<HistoriaComProfessor | null> {
+  if (!UUID.test(professorId)) return null;
+  const { supabase } = await usuarioAtual();
+  const { data } = await supabase.rpc("historia_com_professor", { p_personal: professorId });
+  const h = (data as HistoriaComProfessor[] | null)?.[0];
+  return h ? { aulas: Number(h.aulas), desde: h.desde } : null;
 }
 
 export async function lerMeuPerfilDeProfessor(): Promise<PerfilDoProfessor | null> {

@@ -31,6 +31,17 @@ export interface PerfilDoProfessor extends Omit<DadosDoPerfil, "nascimento"> {
   fotos: string[];
 }
 
+/** Decisão 178: o que o aluno já fez com o professor. */
+export interface HistoriaComProfessor {
+  aulas: number;
+  /** "AAAA-MM-DD" */
+  desde: string | null;
+}
+
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** "2026-10-20" → "out 2026" */
+export const mesDoAno = (data: string) => `${MESES[Number(data.slice(5, 7)) - 1]} ${data.slice(0, 4)}`;
+
 export const MAXIMO_DE_FOTOS = 6;
 export const MAXIMO_DE_ESPECIALIZACOES = 12;
 
@@ -49,5 +60,3 @@ export const ESPECIALIZACOES = [
 
 export const enderecoDaFoto = (id: string) => `/api/foto/${id}`;
 export const linhas = (texto: string) => texto.split("\n").map((l) => l.trim()).filter(Boolean);
-export const perfilVazio = (p: PerfilDoProfessor) =>
-  !p.descricao && !p.formacao && !p.cursos && !p.especializacoes.length && !p.fotos.length && !p.principal;

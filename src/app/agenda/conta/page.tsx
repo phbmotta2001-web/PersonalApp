@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Avatar } from "@/components/Avatar";
-import { Carregando, ESTILO_BOTAO_SECUNDARIO } from "@/components/Formulario";
+import { BotaoVoltar } from "@/components/BotaoVoltar";
+import { Cabecalho, Carregando, ESTILO_BOTAO_SECUNDARIO } from "@/components/Formulario";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { lerAntecedencia } from "@/data/aulas";
 import { lerContrato } from "@/data/contrato";
-import { lerMeuPerfilDeProfessor } from "@/data/perfil-professor";
-import { perfilVazio } from "@/lib/perfil-professor";
 import { sair } from "@/data/conta";
 import { souDaEquipe } from "@/data/equipe";
 import { meusEstudios } from "@/data/estudio";
@@ -19,12 +17,15 @@ import { textoDeHoras } from "@/lib/aula";
 import { formatarWhatsapp } from "@/lib/personal";
 
 export const metadata: Metadata = {
-  title: "Conta",
+  title: "Configurações",
 };
 
 export default function PaginaConta() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+      <Cabecalho titulo="Configurações">
+        <BotaoVoltar reserva="/agenda/perfil" className="hover:bg-surface-2" />
+      </Cabecalho>
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
@@ -32,10 +33,10 @@ export default function PaginaConta() {
   );
 }
 
-// Aba "Conta" do personal: dados e configurações (o dinheiro fica na aba Financeiro).
+// Configurações da conta do personal, abertas pela aba Perfil (o dinheiro fica na aba Financeiro).
 async function Conteudo() {
   const personal = await exigirPersonal("/agenda/conta");
-  const [antecedencia, expediente, bloqueios, feriados, estudios, equipe, soEstudio, contrato, perfil] = await Promise.all([
+  const [antecedencia, expediente, bloqueios, feriados, estudios, equipe, soEstudio, contrato] = await Promise.all([
     lerAntecedencia(),
     lerExpediente(),
     listarBloqueios(true),
@@ -44,34 +45,17 @@ async function Conteudo() {
     souDaEquipe(),
     soNoEstudio(),
     lerContrato(),
-    lerMeuPerfilDeProfessor(),
   ]);
 
   return (
-    <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28">
-      <h1 className="text-[24px] font-extrabold">Conta</h1>
-
-      <section className="rounded-[24px] border border-line bg-surface px-4">
-      <div className="flex items-center gap-3 py-4">
-        <Avatar nome={personal.nomeCompleto} cor="av1" foto={perfil?.principal} tamanho="medio" />
-        <div className="min-w-0 text-[15px] text-ink-2">
+    <div className="flex flex-col gap-4 px-[18px] pt-2 pb-28">
+      <section className="rounded-[24px] border border-line bg-surface p-4 text-[15px] text-ink-2" aria-label="Seus dados">
           <p className="truncate text-[17px] font-bold text-ink">{personal.nomeCompleto}</p>
           <p className="truncate">{personal.email}</p>
           <p>
             WhatsApp {formatarWhatsapp(personal.whatsapp)}
             {personal.cref && ` · CREF ${personal.cref}/${personal.crefUf}`}
           </p>
-        </div>
-      </div>
-      {/* Decisão 177: o perfil que os alunos veem. */}
-      <div className="border-t border-line">
-        <Linha
-          href="/agenda/perfil"
-          icone="usuario"
-          titulo="Meu perfil"
-          texto={!perfil || perfilVazio(perfil) ? "Preencha: seus alunos veem no app" : "O que seus alunos veem de você"}
-        />
-      </div>
       </section>
 
       {soEstudio ? (

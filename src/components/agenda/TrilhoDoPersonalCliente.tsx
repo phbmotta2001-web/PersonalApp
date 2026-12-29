@@ -14,12 +14,12 @@ const ABAS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/agenda/alunos", rotulo: "Alunos", icone: "pessoas" },
   { href: "/agenda/financeiro", rotulo: "Financeiro", icone: "dinheiro" },
   { href: "/agenda/online", rotulo: "Online", icone: "conversa" },
-  { href: "/agenda/conta", rotulo: "Conta", icone: "usuario" },
+  { href: "/agenda/perfil", rotulo: "Perfil", icone: "usuario" },
 ];
 
 
-// Quem só trabalha no estúdio (sem cadastro de personal) vê só Início, Agenda e Conta.
-const DO_ESTUDIO = ["/agenda", "/agenda/calendario", "/agenda/conta"];
+// Quem só trabalha no estúdio (sem cadastro de personal) vê só Início, Agenda e Perfil.
+const DO_ESTUDIO = ["/agenda", "/agenda/calendario", "/agenda/perfil"];
 export function TrilhoCliente({ soEstudio }: { soEstudio: boolean }) {
   return (
     <Suspense fallback={<Trilho caminho="" soEstudio={soEstudio} />}>
@@ -49,7 +49,7 @@ function Trilho({ caminho, soEstudio }: { caminho: string; soEstudio: boolean })
         P
       </Link>
       {abas.map((a) => {
-        const ativa = a.href === "/agenda" ? caminho === "/agenda" : caminho.startsWith(a.href);
+        const ativa = a.href === "/agenda" ? caminho === "/agenda" : caminho.startsWith(a.href) || (a.href === "/agenda/perfil" && caminho === "/agenda/conta");
         return (
           <Link
             key={a.href}

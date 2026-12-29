@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
 import { Carregando } from "@/components/Formulario";
 import { Avatar, corPorId } from "@/components/Avatar";
+import { MinhaFoto } from "@/components/perfil/MinhaFoto";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { AulaEmAndamento } from "@/components/estudio/AulaEmAndamento";
 import { EstudioNoInicio } from "@/components/estudio/EstudioNoInicio";
@@ -264,7 +265,12 @@ async function Conteudo() {
     <div className="flex flex-col gap-4 px-[18px] pt-5 pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-x-6 lg:px-8 lg:pt-8 lg:pb-12">
       <div className="flex flex-col gap-4 lg:col-span-2">
       <header className="flex items-center gap-3">
-        <div className="flex-1">
+        <Link href="/agenda/perfil" aria-label="Seu perfil" className="shrink-0 rounded-full">
+          <Suspense fallback={<span className="block size-14 rounded-full bg-surface-2" />}>
+            <MinhaFoto nome={personal.nomeCompleto} />
+          </Suspense>
+        </Link>
+        <div className="min-w-0 flex-1">
           <p className="text-[13px] text-ink-3">Área do personal</p>
           <h1 className="text-[24px] font-extrabold">Olá, {personal.nomeCompleto.split(" ")[0]}</h1>
         </div>

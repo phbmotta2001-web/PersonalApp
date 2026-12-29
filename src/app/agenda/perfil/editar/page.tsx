@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
-import { PerfilDoProfessorVisto } from "@/components/perfil/PerfilDoProfessorVisto";
+import { FormPerfilDoProfessor } from "@/components/perfil/FormPerfilDoProfessor";
 import { exigirPersonal } from "@/data/exigir-personal";
 import { lerMeuPerfilDeProfessor } from "@/data/perfil-professor";
-import { usuarioAtual } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = {
-  title: "Como o aluno vê",
+  title: "Editar perfil",
 };
 
-export default function PaginaVerMeuPerfil() {
+export default function PaginaEditarPerfil() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <Cabecalho titulo="Como o aluno vê">
+      <Cabecalho titulo="Editar perfil">
         <BotaoVoltar reserva="/agenda/perfil" className="hover:bg-surface-2" />
       </Cabecalho>
       <Suspense fallback={<Carregando />}>
@@ -25,11 +24,8 @@ export default function PaginaVerMeuPerfil() {
 }
 
 async function Conteudo() {
-  await exigirPersonal("/agenda/perfil/ver");
-  const [perfil, { id }] = await Promise.all([lerMeuPerfilDeProfessor(), usuarioAtual()]);
-  return (
-    <div className="px-[18px] pt-2 pb-28">
-      {perfil && id ? <PerfilDoProfessorVisto perfil={perfil} id={id} /> : <p className="text-[15px] text-ink-2">Não foi possível abrir o seu perfil agora. Tente de novo.</p>}
-    </div>
-  );
+  await exigirPersonal("/agenda/perfil/editar");
+  const perfil = await lerMeuPerfilDeProfessor();
+  if (!perfil) return <p className="px-[18px] text-[15px] text-ink-2">Não foi possível abrir o seu perfil agora. Tente de novo.</p>;
+  return <FormPerfilDoProfessor perfil={perfil} />;
 }
