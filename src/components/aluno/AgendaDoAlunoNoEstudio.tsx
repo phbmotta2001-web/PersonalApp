@@ -40,6 +40,7 @@ export function AgendaDoAlunoNoEstudio({
   agora,
   fila = [],
   avisos = [],
+  permanente = false,
 }: {
   estudio: EstudioDoAluno;
   aulas: AulaNaAgendaDoAluno[];
@@ -48,6 +49,8 @@ export function AgendaDoAlunoNoEstudio({
   fila?: FilaDoAluno[];
   /** Decisão 170: aulas em que pediu "me avise se abrir vaga neste dia". */
   avisos?: string[];
+  /** Decisão 174: os horários fixos de toda semana: sem datas, só entrar, trocar, sair ou ir para a fila. */
+  permanente?: boolean;
   /** Primeiro dia mostrado ("AAAA-MM-DD"). */
   inicio: string;
   hoje: string;
@@ -103,7 +106,7 @@ export function AgendaDoAlunoNoEstudio({
     const nomeTroca = minhasTurmas.find(([id]) => id === trocar)?.[1];
     if (
       !(await confirmar(
-        `Entrar na fila do horário fixo: ${a.modalidade}, ${todaSemana(a)}${nomeTroca ? `, no lugar de ${nomeTroca}` : ""}? Não é só para o dia ${dataCurta(emBrasilia(a.inicio).data)}. Quando alguém sair da turma, você é avisado e decide se entra.`,
+        `Entrar na fila do horário fixo: ${a.modalidade}, ${todaSemana(a)}${nomeTroca ? `, no lugar de ${nomeTroca}` : ""}?${permanente ? "" : ` Não é só para o dia ${dataCurta(emBrasilia(a.inicio).data)}.`} Quando alguém sair da turma, você é avisado e decide se entra.`,
       ))
     )
       return;
@@ -221,8 +224,8 @@ export function AgendaDoAlunoNoEstudio({
               key={c.data}
               className={`sticky top-0 z-20 flex flex-col items-center border-b border-l border-line bg-surface py-2 text-[13px] font-bold ${c.data === hoje ? "text-brand" : "text-ink"}`}
             >
-              <span>{c.data === hoje ? "Hoje" : c.nome.curto}</span>
-              <span className="text-[12px] font-semibold text-ink-3">{dataCurta(c.data)}</span>
+              <span>{!permanente && c.data === hoje ? "Hoje" : c.nome.curto}</span>
+              {!permanente && <span className="text-[12px] font-semibold text-ink-3">{dataCurta(c.data)}</span>}
             </div>
           ))}
 
@@ -304,7 +307,7 @@ export function AgendaDoAlunoNoEstudio({
       {sel ? (
         <TurmaEscolhida key={sel.id}>{detalhe(sel)}</TurmaEscolhida>
       ) : (
-        <p className="text-[13px] text-ink-3">Toque numa turma para ver as vagas, repor, avisar falta ou entrar na lista de espera.</p>
+        <p className="text-[13px] text-ink-3">{permanente ? "Toque numa turma para entrar, trocar de horário ou ir para a lista de espera." : "Toque numa turma para ver as vagas, repor, avisar falta ou entrar na lista de espera."}</p>
       )}
     </>
   );
@@ -313,10 +316,11 @@ export function AgendaDoAlunoNoEstudio({
     const passou = Date.parse(a.inicio) <= agora;
     const lotada = a.ocupadas >= a.vagas;
     const minha = a.minha !== null;
-    const podeRepor = !minha && !passou && !lotada && !a.cancelada && !!creditoPara(a.modalidade);
+    const podeRepor = !permanente && !minha && !passou && !lotada && !a.cancelada && !!creditoPara(a.modalidade);
     // Decisão 170: aula cheia e o aluno tem reposição que vale nesse dia: pede o aviso só dessa aula.
     const dataDela = emBrasilia(a.inicio).data;
     const podeAvisar =
+      !permanente &&
       !minha &&
       lotada &&
       !a.cancelada &&
@@ -345,7 +349,7 @@ export function AgendaDoAlunoNoEstudio({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold tracking-[0.04em] text-ink-3 uppercase">
-              {DIAS[diaDaSemana(emBrasilia(a.inicio).data)].nome} · {dataCurta(emBrasilia(a.inicio).data)}
+              {permanente ? `Toda semana · ${DIAS[diaDaSemana(emBrasilia(a.inicio).data)].nome}` : `${DIAS[diaDaSemana(emBrasilia(a.inicio).data)].nome} · ${dataCurta(emBrasilia(a.inicio).data)}`}
             </p>
             <p className="text-[17px] font-extrabold">
               {emBrasilia(a.inicio).hora} às {emBrasilia(a.fim).hora} · {a.modalidade}
@@ -440,7 +444,7 @@ export function AgendaDoAlunoNoEstudio({
                       <span className="text-[15px] font-bold text-info">
                         Você é o {filaMinha.posicao}º da fila do horário fixo: {todaSemana(a)}.
                       </span>
-                      <span className="text-ink-2">Vale para todas as semanas, não só para o dia {dataCurta(emBrasilia(a.inicio).data)}.</span>
+                      <span className="text-ink-2">Vale para todas as semanas{permanente ? "" : `, não só para o dia ${dataCurta(emBrasilia(a.inicio).data)}`}.</span>
                     </>
                   )}
                   <button type="button" disabled={ocupado} onClick={() => desistirDaFila(a)} className="self-start font-bold text-bad">
@@ -481,21 +485,21 @@ export function AgendaDoAlunoNoEstudio({
                   )}
                   {a.livres <= 0 && (
                     <span className="text-[13px] text-ink-3">
-                      A turma está cheia. A fila é para ter este horário todas as semanas, não só no dia {dataCurta(emBrasilia(a.inicio).data)}.
+                      A turma está cheia. A fila é para ter este horário todas as semanas{permanente ? "" : `, não só no dia ${dataCurta(emBrasilia(a.inicio).data)}`}.
                     </span>
                   )}
                 </div>
               ))}
           </div>
         )}
-        {minha && !passou && !a.cancelada && (
+        {minha && !passou && !a.cancelada && (!permanente || minhasTurmas.length > 1) && (
           <div className="flex gap-3 text-[15px] font-semibold">
             {a.minha === "fixa" && minhasTurmas.length > 1 && (
               <button type="button" disabled={ocupado} onClick={() => largar(a)} className="order-last ml-auto min-h-10 text-ink-3">
                 Sair desta turma
               </button>
             )}
-            {!a.aviseiFalta ? (
+            {permanente ? null : !a.aviseiFalta ? (
               <button type="button" disabled={ocupado} onClick={() => faltar(a)} className="min-h-10 text-bad">
                 {a.minha === "reposicao" ? "Desmarcar reposição" : "Vou faltar"}
               </button>

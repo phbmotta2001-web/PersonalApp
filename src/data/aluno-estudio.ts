@@ -3,6 +3,7 @@
 // Aluno do estúdio (decisão 61, migração 38): convite, agenda com vagas, falta e reposição.
 // Leituras devolvem vazio se a migração ainda não foi rodada.
 
+import { instante, somarDias } from "@/lib/expediente";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Funcionamento } from "@/lib/funcionamento";
 import type { Resposta } from "./conta";
@@ -101,6 +102,48 @@ export async function agendaDoAlunoNoEstudio(estudioId: string, de: string, ate:
 }
 
 /** Decisão 94: as filas de espera em que o aluno logado está. */
+/**
+ * Decisão 174: a agenda permanente para o aluno. Cada horário fixo vira uma aula da semana que
+ * começa em `domingo`, para usar a mesma grade; o id é o da turma.
+ */
+export async function horariosFixosDoAluno(estudioId: string, domingo: string): Promise<AulaNaAgendaDoAluno[]> {
+  const { supabase, id } = await usuarioAtual();
+  if (!id) return [];
+  const { data, error } = await supabase.rpc("horarios_fixos_aluno_estudio", { p_estudio: estudioId });
+  if (error || !data) return [];
+  return (
+    data as {
+      turma_id: string;
+      dia_semana: number;
+      inicio_min: number;
+      duracao_min: number;
+      modalidade: string;
+      professor: string | null;
+      vagas: number;
+      livres: number;
+      minha: boolean;
+      na_fila: number;
+    }[]
+  ).map((t) => {
+    const dia = somarDias(domingo, t.dia_semana);
+    return {
+      id: t.turma_id,
+      turmaId: t.turma_id,
+      inicio: instante(dia, t.inicio_min).toISOString(),
+      fim: instante(dia, t.inicio_min + t.duracao_min).toISOString(),
+      modalidade: t.modalidade,
+      professor: t.professor || null,
+      vagas: t.vagas,
+      ocupadas: t.vagas - t.livres,
+      minha: t.minha ? ("fixa" as const) : null,
+      aviseiFalta: false,
+      cancelada: false,
+      livres: t.livres,
+      naFila: t.na_fila,
+    };
+  });
+}
+
 export async function minhaFilaDeEspera(): Promise<FilaDoAluno[]> {
   const { supabase, id } = await usuarioAtual();
   if (!id) return [];

@@ -14,7 +14,7 @@ import { ABAS_DA_COORDENACAO, MenuDaCoordenacao } from "@/components/estudio/Men
 import { GestaoDoEstudio, type Aba } from "@/components/estudio/GestaoDoEstudio";
 import { Carregando } from "@/components/Formulario";
 import { souContaEmpresa } from "@/data/conta";
-import { aulasDoEstudio, lerDiasFechados, lerEstudio, lerFeriadosDoEstudio, salvarFeriadosDoEstudio } from "@/data/estudio";
+import { agendaPermanenteDoEstudio, aulasDoEstudio, lerDiasFechados, lerEstudio, lerFeriadosDoEstudio, salvarFeriadosDoEstudio } from "@/data/estudio";
 import { DiasFechados } from "@/components/estudio/DiasFechados";
 import { FormFeriados } from "@/components/agenda/FormFeriados";
 import { feriadosEntre } from "@/lib/feriados";
@@ -52,7 +52,7 @@ async function Conteudo({
   searchParams: PageProps<"/estudio/[estudio]">["searchParams"];
 }) {
   const { estudio: id } = await params;
-  const { aba, mes, dia, semana, cadastrar } = await searchParams;
+  const { aba, mes, dia, semana, cadastrar, ver } = await searchParams;
   await exigirPersonal(`/estudio/${id}`);
   const [estudio, empresa] = await Promise.all([lerEstudio(id), souContaEmpresa()]);
   if (!estudio || estudio.papel !== "coordenacao") notFound();
@@ -106,7 +106,7 @@ async function Conteudo({
           professores={professores}
           hoje={hoje}
           cadastrar={typeof cadastrar === "string" ? cadastrar : undefined}
-          agenda={qual === "agenda" ? await agendaDaAba(estudio, hoje, dia, semana) : undefined}
+          agenda={qual === "agenda" ? await agendaDaAba(estudio, hoje, dia, semana, ver === "fixa") : undefined}
           complemento={await complementoDaAba(estudio, qual)}
         />
         </>
@@ -179,10 +179,14 @@ async function agendaDaAba(
   hoje: string,
   dia: string | string[] | undefined,
   semana: string | string[] | undefined,
+  permanente: boolean,
 ) {
   if (!dataValida(dia)) {
     const base = dataValida(semana) ? semana : hoje;
     const segunda = somarDias(base, -diaDaSemana(base)); // início da semana: domingo
+    // Decisão 174: a agenda permanente, com os horários fixos de toda semana.
+    if (permanente)
+      return <SemanaDoEstudio key="fixa" estudio={estudio} aulas={await agendaPermanenteDoEstudio(estudio, segunda)} segunda={segunda} hoje={hoje} permanente />;
     const aulas = await aulasDoEstudio(estudio.id, instante(segunda, 0).toISOString(), instante(somarDias(segunda, 7), 0).toISOString());
     return <SemanaDoEstudio key={segunda} estudio={estudio} aulas={aulas} segunda={segunda} hoje={hoje} />;
   }

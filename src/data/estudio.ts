@@ -5,6 +5,7 @@
 // está logado (coordenação ou professor). Nada aqui toca na agenda particular do personal.
 
 import { redirect } from "next/navigation";
+import { instante, somarDias } from "@/lib/expediente";
 import { criarClienteSupabase, origemDoSite, usuarioAtual } from "@/lib/supabase/servidor";
 import { funcionamentoParaBanco, problemasDoFuncionamento, type Funcionamento } from "@/lib/funcionamento";
 import type { Resposta } from "./conta";
@@ -1090,6 +1091,44 @@ export async function aulasDoEstudio(estudioId: string, de: string, ate: string)
       professorId: a.professor_id,
       chamadaEm: a.chamada_em,
       cancelada: a.situacao === "cancelada",
+    };
+  });
+}
+
+/**
+ * Decisão 174: a agenda permanente. Os horários fixos viram aulas de uma semana qualquer (a que
+ * começa em `domingo`), para usar a mesma grade; sem faltas, reposições nem aulas extras.
+ */
+export async function agendaPermanenteDoEstudio(estudio: EstudioCompleto, domingo: string): Promise<AulaNaAgendaDoEstudio[]> {
+  const supabase = await criarClienteSupabase();
+  const { data: filas } = await supabase
+    .from("estudio_fila")
+    .select("turma_id, estudio_aluno_id")
+    .eq("estudio_id", estudio.id)
+    .in("situacao", ["esperando", "oferecida"])
+    .order("criado_em");
+  const nomeDe = new Map(estudio.alunos.map((a) => [a.id, a.nome.trim()]));
+  return estudio.turmas.map((t) => {
+    const nomes = t.alunos
+      .flatMap((id) => nomeDe.get(id) ?? [])
+      .sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const dia = somarDias(domingo, t.diaSemana);
+    return {
+      id: t.id,
+      turmaId: t.id,
+      tipo: t.tipo,
+      modalidade: t.modalidade,
+      inicio: instante(dia, t.inicioMin).toISOString(),
+      fim: instante(dia, t.inicioMin + t.duracaoMin).toISOString(),
+      vagas: t.vagas,
+      alunos: nomes.length,
+      nomes,
+      quem: nomes.map((n) => ({ nome: n.split(/\s+/)[0], tipo: "turma" as const })),
+      fila: (filas ?? []).filter((f) => f.turma_id === t.id).map((f) => nomeDe.get(f.estudio_aluno_id) ?? "Aluno"),
+      extra: false,
+      professorId: t.professorId,
+      chamadaEm: null,
+      cancelada: false,
     };
   });
 }

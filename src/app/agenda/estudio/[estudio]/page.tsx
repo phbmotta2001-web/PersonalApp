@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
-import { aulasDeTurmaParaMim, aulasDoEstudio, lerAulaParaChamada, lerEstudio } from "@/data/estudio";
+import { agendaPermanenteDoEstudio, aulasDeTurmaParaMim, aulasDoEstudio, lerAulaParaChamada, lerEstudio } from "@/data/estudio";
 import { AulaEmAndamento } from "@/components/estudio/AulaEmAndamento";
 import { AtualizarNaHora } from "@/components/AtualizarNaHora";
 import { SemanaDoEstudio } from "@/components/estudio/SemanaDoEstudio";
@@ -44,7 +44,8 @@ async function Conteudo({
   searchParams: PageProps<"/agenda/estudio/[estudio]">["searchParams"];
 }) {
   const { estudio: id } = await params;
-  const { semana: pedida, todos } = await searchParams;
+  const { semana: pedida, todos, ver } = await searchParams;
+  const permanente = ver === "fixa";
   const personal = await exigirPersonal(`/agenda/estudio/${id}`);
   const hoje = agoraEmBrasilia().data;
   // Decisão 78: a semana do estúdio como no painel da coordenação (domingo a sábado).
@@ -53,7 +54,7 @@ async function Conteudo({
   const [estudio, aulas, semana, reposicoes, ausencias, { id: eu }] = await Promise.all([
     lerEstudio(id),
     aulasDeTurmaParaMim(instante(hoje, 0).toISOString(), instante(somarDias(hoje, 7), 0).toISOString()),
-    aulasDoEstudio(id, instante(domingo, 0).toISOString(), instante(somarDias(domingo, 7), 0).toISOString()),
+    permanente ? [] : aulasDoEstudio(id, instante(domingo, 0).toISOString(), instante(somarDias(domingo, 7), 0).toISOString()),
     reposicoesAbertas(id),
     ausenciasDoEstudio(id),
     usuarioAtual(),
@@ -128,9 +129,10 @@ async function Conteudo({
       )}
 
       <SemanaDoEstudio
-        key={domingo}
+        key={`${domingo}${permanente ? "-fixa" : ""}`}
         estudio={estudio}
-        aulas={semana}
+        aulas={permanente ? await agendaPermanenteDoEstudio(estudio, domingo) : semana}
+        permanente={permanente}
         segunda={domingo}
         hoje={hoje}
         base={`/agenda/estudio/${id}`}

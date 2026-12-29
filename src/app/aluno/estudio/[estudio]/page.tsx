@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { AgendaDoAlunoNoEstudio } from "@/components/aluno/AgendaDoAlunoNoEstudio";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Cabecalho, Carregando } from "@/components/Formulario";
-import { agendaDoAlunoNoEstudio, meusEstudiosComoAluno, meuTreinoNoEstudio, meusAvisosDeVaga, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { agendaDoAlunoNoEstudio, horariosFixosDoAluno, meusEstudiosComoAluno, meuTreinoNoEstudio, meusAvisosDeVaga, minhaFilaDeEspera, minhasReposicoesNoEstudio, pedidosDeFrequencia } from "@/data/aluno-estudio";
+import { SeletorDaAgenda } from "@/components/estudio/SeletorDaAgenda";
 import { PedidosDeFrequencia } from "@/components/estudio/PedidosDeFrequencia";
 import { FormulariosPendentes } from "@/components/aluno/FormulariosPendentes";
 import { meusFormulariosPendentes } from "@/data/formularios-estudio";
@@ -13,7 +14,7 @@ import { exigirAluno } from "@/data/exigir-aluno";
 import { MensalidadesNoEstudio } from "@/components/aluno/MensalidadesNoEstudio";
 import { meuPlanoNoEstudio, minhasMensalidadesNoEstudio } from "@/data/mensalidade-estudio";
 import { fimDoPlano } from "@/lib/plano";
-import { agoraEmBrasilia, dataCurta, DIAS, somarDias } from "@/lib/expediente";
+import { agoraEmBrasilia, dataCurta, DIAS, diaDaSemana, somarDias } from "@/lib/expediente";
 
 export const metadata: Metadata = {
   title: "Estúdio",
@@ -43,16 +44,18 @@ async function Conteudo({
   searchParams: PageProps<"/aluno/estudio/[estudio]">["searchParams"];
 }) {
   const { estudio: id } = await params;
-  const { semana } = await searchParams;
+  const { semana, ver } = await searchParams;
+  const permanente = ver === "fixa";
   await exigirAluno(`/aluno/estudio/${id}`);
   const estudio = (await meusEstudiosComoAluno()).find((e) => e.id === id);
   if (!estudio) notFound();
   const hoje = agoraEmBrasilia().data;
   const n = typeof semana === "string" && /^\d$/.test(semana) ? Math.min(Number(semana), SEMANAS) : 0;
-  const inicio = somarDias(hoje, n * 7);
+  // Decisão 174: a agenda permanente é mostrada de domingo a sábado (na semana que vem, para nada "já ter passado").
+  const inicio = permanente ? somarDias(hoje, 7 - diaDaSemana(hoje)) : somarDias(hoje, n * 7);
   const fim = somarDias(inicio, 6);
   const [aulas, reposicoes, treino, fila, avisos, pedidos, formularios, mensalidades, plano] = await Promise.all([
-    agendaDoAlunoNoEstudio(id, inicio, fim),
+    permanente ? horariosFixosDoAluno(id, inicio) : agendaDoAlunoNoEstudio(id, inicio, fim),
     minhasReposicoesNoEstudio(id),
     meuTreinoNoEstudio(id),
     minhaFilaDeEspera(),
@@ -101,6 +104,9 @@ async function Conteudo({
         </section>
       )}
 
+      <SeletorDaAgenda permanente={permanente} semana={link(n)} fixa={`/aluno/estudio/${id}?ver=fixa${n ? `&semana=${n}` : ""}`} />
+
+      {!permanente && (
       <nav className="flex items-center gap-2" aria-label="Semana">
         {n > 0 ? (
           <Link href={link(n - 1)} scroll={false} className="grid size-10 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Semana anterior">
@@ -120,8 +126,11 @@ async function Conteudo({
           <span className="size-10" />
         )}
       </nav>
+      )}
 
       <AgendaDoAlunoNoEstudio
+        key={permanente ? "fixa" : "semana"}
+        permanente={permanente}
         estudio={estudio}
         aulas={aulas}
         reposicoes={reposicoes}
@@ -132,10 +141,12 @@ async function Conteudo({
         agora={new Date().getTime()}
       />
 
+      {!permanente && (
       <p className="text-[13px] text-ink-3">
         Reposição: só na mesma modalidade, com pelo menos {estudio.marcarH} h de antecedência, e vale {estudio.validadeDias === 0 ? "até o fim do mês" : `${estudio.validadeDias} dias`}. O professor é
         avisado na hora.
       </p>
+      )}
     </div>
   );
 }

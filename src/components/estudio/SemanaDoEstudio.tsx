@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { AulaNaAgendaDoEstudio, EstudioCompleto } from "@/data/estudio";
 import { coresDaEquipe } from "@/lib/cores-professor";
 import { PX_POR_MIN, emFaixas, faixaDeHorarios, fimEmMinutos, minutoDe } from "@/lib/grade-da-semana";
 import { DIAS, dataCurta, diaDaSemana, emBrasilia, minParaHora, somarDias } from "@/lib/expediente";
+import { SeletorDaAgenda } from "./SeletorDaAgenda";
 
 const fimDe = fimEmMinutos;
 
@@ -19,6 +23,7 @@ export function SemanaDoEstudio({
   base,
   meu,
   todos = false,
+  permanente = false,
 }: {
   estudio: EstudioCompleto;
   aulas: AulaNaAgendaDoEstudio[];
@@ -29,18 +34,24 @@ export function SemanaDoEstudio({
   /** Decisão 120: na página do professor, só os horários dele (turnos e aulas), a não ser com "todos". */
   meu?: string | null;
   todos?: boolean;
+  /** Decisão 174: os horários fixos de toda semana, sem datas; a turma tocada abre embaixo. */
+  permanente?: boolean;
 }) {
+  const [tocada, setTocada] = useState<string | null>(null);
+  useEffect(() => {
+    if (tocada) document.getElementById("horario-fixo")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [tocada]);
   const soMeus = !!meu && !todos;
   const aulas = soMeus ? todasAsAulas.filter((a) => a.professorId === meu) : todasAsAulas;
   const cores = coresDaEquipe(estudio.equipe);
   const nomeCurto = new Map(estudio.equipe.map((m) => [m.personalId, m.nome.split(" ")[0]]));
   const segundaDeHoje = somarDias(hoje, -diaDaSemana(hoje)); // domingo desta semana
-  const consulta = (d: string, verTodos = todos) => {
-    const p = [d === segundaDeHoje ? "" : `semana=${d}`, verTodos && meu ? "todos=1" : ""].filter(Boolean).join("&");
+  const consulta = (d: string, verTodos = todos, fixa = permanente) => {
+    const p = [d === segundaDeHoje ? "" : `semana=${d}`, verTodos && meu ? "todos=1" : "", fixa ? "ver=fixa" : ""].filter(Boolean).join("&");
     return p ? `?${p}` : "";
   };
-  const linkSemana = (d: string) =>
-    base ? `${base}${consulta(d)}` : `/estudio/${estudio.id}?aba=agenda${d === segundaDeHoje ? "" : `&semana=${d}`}`;
+  const linkSemana = (d: string, fixa = permanente) =>
+    base ? `${base}${consulta(d, todos, fixa)}` : `/estudio/${estudio.id}?aba=agenda${d === segundaDeHoje ? "" : `&semana=${d}`}${fixa ? "&ver=fixa" : ""}`;
   const linkDia = (d: string) => (base ? linkSemana(segunda) : `/estudio/${estudio.id}?aba=agenda&dia=${d}`);
   const linkAula = (id: string) => (base ? `/agenda/turma/${id}` : `/estudio/aula/${id}`);
   const definido = Object.keys(estudio.config.funcionamento).length > 0;
@@ -60,6 +71,7 @@ export function SemanaDoEstudio({
   const alunos = turmas.reduce((s, a) => s + Math.min(a.alunos, a.vagas), 0);
   const semProfessor = turmas.filter((a) => !a.professorId || !cores.has(a.professorId)).length;
   const fim = somarDias(segunda, 6);
+  const sel = permanente ? (aulas.find((a) => a.id === tocada) ?? null) : null;
 
   const legenda = (
     <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:flex-col lg:gap-2.5" aria-label="Cores dos professores">
@@ -85,19 +97,25 @@ export function SemanaDoEstudio({
         <span className="font-semibold text-info">Lista de espera</span>
       </li>
       {/* Decisão 143: as cores dos nomes dos alunos. */}
-      <li className="flex items-center gap-2 text-[15px]">
-        <span className="w-4 shrink-0 text-center text-[13px] font-bold text-info">Aa</span>
-        <span className="font-bold text-info">Reposição</span>
-      </li>
-      <li className="flex items-center gap-2 text-[15px]">
-        <span className="w-4 shrink-0 text-center text-[13px] text-gold italic">Aa</span>
-        <span className="font-semibold text-gold italic">Matrícula pausada</span>
-      </li>
+      {!permanente && (
+        <>
+          <li className="flex items-center gap-2 text-[15px]">
+            <span className="w-4 shrink-0 text-center text-[13px] font-bold text-info">Aa</span>
+            <span className="font-bold text-info">Reposição</span>
+          </li>
+          <li className="flex items-center gap-2 text-[15px]">
+            <span className="w-4 shrink-0 text-center text-[13px] text-gold italic">Aa</span>
+            <span className="font-semibold text-gold italic">Matrícula pausada</span>
+          </li>
+        </>
+      )}
     </ul>
   );
 
   return (
-    <section className="flex flex-col gap-4" aria-label="Agenda da semana">
+    <section className="flex flex-col gap-4" aria-label={permanente ? "Agenda permanente" : "Agenda da semana"}>
+      <SeletorDaAgenda permanente={permanente} semana={linkSemana(segunda, false)} fixa={linkSemana(segunda, true)} />
+      {!permanente && (
       <nav className="flex items-center gap-2" aria-label="Semana">
         <Link href={linkSemana(somarDias(segunda, -7))} scroll={false} replace className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-bold" aria-label="Semana anterior">
           ‹
@@ -109,6 +127,7 @@ export function SemanaDoEstudio({
           ›
         </Link>
       </nav>
+      )}
 
       {meu && base && (
         // Decisão 160: botão bem visível para abrir (ou fechar) a agenda completa do estúdio.
@@ -126,7 +145,7 @@ export function SemanaDoEstudio({
       )}
 
       <div className="grid grid-cols-3 gap-2.5">
-        <Numero rotulo={soMeus ? "Minhas aulas" : "Aulas na semana"} valor={String(turmas.length)} />
+        <Numero rotulo={soMeus ? "Minhas aulas" : permanente ? "Aulas por semana" : "Aulas na semana"} valor={String(turmas.length)} />
         <Numero rotulo="Alunos / vagas" valor={vagas ? `${alunos}/${vagas}` : "—"} />
         <Numero rotulo="Sem professor" valor={String(semProfessor)} alerta={semProfessor > 0} />
       </div>
@@ -136,7 +155,9 @@ export function SemanaDoEstudio({
           <p className="mb-2 text-[13px] font-bold tracking-[0.05em] text-ink-3 uppercase">Professores</p>
           {legenda}
           <p className="mt-3 text-[13px] text-ink-3">
-            {base
+            {permanente
+              ? "Toque numa turma para ver os alunos fixos e a lista de espera."
+              : base
               ? "Toque numa aula para ver os alunos, fazer a chamada ou marcar uma reposição."
               : "Toque numa aula para marcar uma reposição; num dia, para ver por professor. Para criar ou mudar aulas, use “Editar” embaixo da agenda."}
           </p>
@@ -145,7 +166,11 @@ export function SemanaDoEstudio({
         <div className="max-h-[calc(100dvh-120px)] overflow-auto rounded-[24px] border border-line bg-surface lg:order-1">
           <div className="grid" style={{ gridTemplateColumns: `48px repeat(${dias.length}, minmax(104px, 1fr))` }}>
             <div className="sticky top-0 left-0 z-30 border-b border-line bg-surface" />
-            {dias.map((d) => (
+            {dias.map((d) => permanente ? (
+              <div key={d.data} className="sticky top-0 z-20 border-b border-l border-line bg-surface py-2.5 text-center text-[14px] font-bold">
+                {d.curto}
+              </div>
+            ) : (
               <Link
                 key={d.data}
                 href={linkDia(d.data)}
@@ -185,9 +210,10 @@ export function SemanaDoEstudio({
                     const ini = minutoDe(t.inicio);
                     const { faixa, total } = faixaTurno.get(t.id) ?? { faixa: 0, total: 1 };
                     return (
-                      <Link
+                      <Bloco
                         key={t.id}
                         href={linkAula(t.id)}
+                        tocar={permanente ? () => setTocada(tocada === t.id ? null : t.id) : undefined}
                         title={`Turno ${t.modalidade}: ${nomeCurto.get(t.professorId ?? "") ?? "sem professor"}, ${emBrasilia(t.inicio).hora}–${emBrasilia(t.fim).hora}`}
                         className="absolute"
                         style={{
@@ -200,7 +226,7 @@ export function SemanaDoEstudio({
                         }}
                       >
                         <span className="block truncate px-1 pt-0.5 text-[10.5px] font-bold text-ink-2">{nomeCurto.get(t.professorId ?? "") ?? "Sem professor"}</span>
-                      </Link>
+                      </Bloco>
                     );
                   })}
                   {/* Aulas: modalidade, alunos e professor */}
@@ -211,15 +237,16 @@ export function SemanaDoEstudio({
                     const { faixa, total } = faixaAula.get(a.id) ?? { faixa: 0, total: 1 };
                     const cheia = a.alunos >= a.vagas;
                     return (
-                      <Link
+                      <Bloco
                         key={a.id}
                         href={linkAula(a.id)}
+                        tocar={permanente ? () => setTocada(tocada === a.id ? null : a.id) : undefined}
                         title={`${emBrasilia(a.inicio).hora}–${emBrasilia(a.fim).hora} · ${a.modalidade} · ${a.alunos}/${a.vagas} alunos · ${nomeCurto.get(a.professorId ?? "") ?? "sem professor"}${a.nomes.length ? `
 ${a.nomes.join(", ")}` : ""}${a.fila.length ? `
 Lista de espera: ${a.fila.join(", ")}` : ""}`}
                         className={`absolute z-[5] overflow-hidden rounded-[8px] border-l-[3px] px-1.5 py-0.5 text-[12px] leading-tight hover:brightness-95 ${
                           a.cancelada ? "text-ink-3 line-through" : "text-ink"
-                        }`}
+                        } ${tocada === a.id ? "ring-2 ring-brand" : ""}`}
                         style={{
                           top: (ini - de) * PX_POR_MIN + 2,
                           height: (fimA - ini) * PX_POR_MIN - 4,
@@ -262,7 +289,7 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
                               {n.nome}
                             </span>
                           ))}
-                      </Link>
+                      </Bloco>
                     );
                   })}
                 </div>
@@ -271,7 +298,73 @@ Lista de espera: ${a.fila.join(", ")}` : ""}`}
           </div>
         </div>
       </div>
+
+      {sel && (
+        <section id="horario-fixo" className="flex scroll-mb-28 flex-col gap-3 rounded-[24px] border-2 border-brand bg-surface p-4" aria-label="Horário fixo">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-bold tracking-[0.04em] text-ink-3 uppercase">Toda semana · {DIAS[diaDaSemana(emBrasilia(sel.inicio).data)].nome}</p>
+              <p className="text-[17px] font-extrabold">
+                {emBrasilia(sel.inicio).hora} às {emBrasilia(sel.fim).hora} · {sel.modalidade}
+              </p>
+              <p className="text-[15px] text-ink-2">
+                {estudio.equipe.find((m) => m.personalId === sel.professorId)?.nome ?? "Sem professor"}
+                {sel.tipo === "turma" && ` · ${sel.alunos} de ${sel.vagas} vagas ocupadas`}
+              </p>
+            </div>
+            <button type="button" onClick={() => setTocada(null)} aria-label="Fechar" className="grid size-10 shrink-0 place-items-center rounded-full text-[20px] text-ink-3">
+              ×
+            </button>
+          </div>
+          {sel.tipo === "turma" &&
+            (sel.nomes.length > 0 ? (
+              <ul className="flex flex-col divide-y divide-line text-[15px]" aria-label="Alunos fixos">
+                {sel.nomes.map((n, k) => (
+                  <li key={k} className="py-2">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[15px] text-ink-3">Nenhum aluno fixo neste horário.</p>
+            ))}
+          {sel.fila.length > 0 && (
+            <p className="text-[15px] text-info">
+              <strong>Lista de espera:</strong> {sel.fila.join(", ")}
+            </p>
+          )}
+        </section>
+      )}
     </section>
+  );
+}
+
+/** Na semana, o bloco abre a aula; na agenda permanente, mostra o horário embaixo da grade. */
+function Bloco({
+  href,
+  tocar,
+  className,
+  children,
+  ...resto
+}: {
+  href: string;
+  tocar?: () => void;
+  title: string;
+  className: string;
+  style: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  if (!tocar)
+    return (
+      <Link href={href} className={className} {...resto}>
+        {children}
+      </Link>
+    );
+  return (
+    <button type="button" onClick={tocar} className={className} {...resto}>
+      {/* O botão centraliza o texto; aqui ele começa no alto, como na semana. */}
+      <span className="absolute inset-0 overflow-hidden px-1.5 py-0.5 text-left">{children}</span>
+    </button>
   );
 }
 
