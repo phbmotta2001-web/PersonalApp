@@ -2,6 +2,7 @@ import Link from "next/link";
 import { sair } from "@/data/conta";
 import { Icone, type NomeIcone } from "../Icone";
 import { PilulaDasAbas } from "../PilulaDasAbas";
+import { AbaCarregando } from "./AbaCarregando";
 import type { Aba } from "./GestaoDoEstudio";
 import { TopoDaArea } from "../TopoDaArea";
 import { NavGrudada } from "../NavGrudada";
@@ -49,12 +50,13 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
               href={href(a.valor)}
               scroll={false}
               aria-current={ativa ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-[15px] font-semibold ${
+              className={`relative flex items-center gap-3 rounded-full px-3 py-2.5 text-[15px] font-semibold ${
                 ativa ? "bg-white/15 text-on-estudio" : "hover:bg-white/8 hover:text-on-estudio"
               }`}
             >
               <Icone nome={a.icone} className="size-6" />
               {a.rotulo}
+              <AbaCarregando />
             </Link>
           );
         })}
@@ -92,6 +94,7 @@ export function MenuDaCoordenacao({ estudioId, nome, aba, empresa }: { estudioId
                     <Icone nome={a.icone} className="size-6" />
                   </span>
                   {a.curto}
+                  <AbaCarregando />
                 </Link>
               </li>
             );

@@ -841,7 +841,7 @@ input[type="checkbox"]:checked {
   background-image: none;
 }
 @media (prefers-color-scheme: light) {
-  .area-nova :is(section, div, li, form, dl, ul, nav, a, details).rounded-\[24px\].border-line.bg-surface {
+  .area-nova :is(section, div, li, form, dl, ul, nav, a, details).rounded-\[24px\].border-line.bg-surface:not([class*="border-l-"]) {
     border-color: transparent;
   }
 }
@@ -899,4 +899,21 @@ body:has(.area-nova, .area-aluno) .folha-de-confirmacao {
 }
 body:has(.area-nova, .area-aluno) .folha-de-confirmacao :is([role="alertdialog"], button) {
   border-radius: 6px;
+}
+/* A aba da coordenação que está abrindo: acende na hora do toque. */
+.aba-carregando.indo {
+  position: absolute;
+  inset: 0;
+  background: rgb(200 240 106 / 0.18);
+  animation: aba-indo 0.8s ease-in-out infinite alternate;
+}
+@keyframes aba-indo {
+  to {
+    background: rgb(200 240 106 / 0.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aba-carregando.indo {
+    animation: none;
+  }
 }

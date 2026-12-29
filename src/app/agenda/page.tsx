@@ -301,11 +301,6 @@ async function Conteudo() {
       {paraDecidir.length > 0 && <PedidosDeFrequencia lista={paraDecidir} coordenacao />}
       {concluidas.length > 0 && <ExperimentaisConcluidas lista={concluidas} />}
 
-      <InstalarApp />
-      <AtivarNotificacoes texto="Receba na hora os pedidos e avisos dos alunos, os pagamentos e as mensalidades que vencem hoje." />
-
-      <EstudioNoInicio estudios={estudios} aulasHoje={turmasHoje} agora={agora} />
-
       {/* Fase 1: as contas nascem liberadas (sem conferência do CREF); só a suspensão avisa. */}
       {personal.situacao === "suspenso" && (
         <section className="rounded-[24px] bg-gold-soft p-4 text-[15px] text-gold">
@@ -380,6 +375,8 @@ async function Conteudo() {
         )}
       </section>
 
+      <EstudioNoInicio estudios={estudios} aulasHoje={turmasHoje} agora={agora} />
+
       {depois.length > 0 && (
         <section className="flex flex-col gap-1 rounded-[24px] border border-line bg-surface px-4 py-3" aria-label="Próximas aulas">
           <div className="flex items-center gap-2 pb-1">
@@ -416,6 +413,9 @@ async function Conteudo() {
       <Suspense fallback={<div className="h-[70px] rounded-[24px] border border-line bg-surface" />}>
         <EstaSemana hoje={hoje} />
       </Suspense>
+
+      <InstalarApp />
+      <AtivarNotificacoes texto="Receba na hora os pedidos e avisos dos alunos, os pagamentos e as mensalidades que vencem hoje." />
 
       <Link href="/agenda/financeiro" className="order-2 grid grid-cols-2 gap-2 lg:order-none" aria-label="Financeiro do mês">
         <span className="flex flex-col gap-0.5 rounded-[24px] border border-line bg-surface p-3.5">

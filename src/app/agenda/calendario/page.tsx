@@ -156,7 +156,18 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
 
   return (
     <>
-    <TopoDaArea titulo="Agenda">
+    <TopoDaArea
+      titulo="Agenda"
+      aoLado={
+          <Link
+            href={expandida ? `/agenda/calendario?ver=semana&dia=${dia}` : `/agenda/calendario?dia=${dia}`}
+            scroll={false}
+            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold"
+          >
+            {expandida ? "Ver semana" : "Ver mês"}
+          </Link>
+      }
+    >
         <div className="flex items-center gap-2">
           {expandida ? (
             <>
@@ -214,13 +225,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/agenda/cal
               )}
             </span>
           )}
-          <Link
-            href={expandida ? `/agenda/calendario?ver=semana&dia=${dia}` : `/agenda/calendario?dia=${dia}`}
-            scroll={false}
-            className="rounded-full border border-line bg-surface px-3 py-1.5 text-[15px] font-semibold"
-          >
-            {expandida ? "Ver semana" : "Ver mês"}
-          </Link>
         </div>
     </TopoDaArea>
     <div className="flex flex-col gap-4 px-[18px] pt-4 pb-32 lg:px-8 lg:pt-6 lg:pb-12">
